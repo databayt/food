@@ -56,6 +56,15 @@ await check("old cart link", "/en/order/cart", (res) =>
   res.status === 307 && res.headers.get("location")?.endsWith("/en/order/checkout") ? null : `HTTP ${res.status} → ${res.headers.get("location")}`
 )
 await check("login form posts, never GETs", "/en/login", expect200('action="/api/staff-login"'))
+// Locked doors: each must refuse a caller without its secret, and never 500.
+const status = (want) => (res) => (res.status === want ? null : `HTTP ${res.status}, want ${want}`)
+await check("cron without secret", "/api/cron/settle", status(401))
+await check("WhatsApp webhook, wrong secret", "/api/whatsapp/webhook/not-the-secret", status(404), {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: "{}",
+})
+await check("device API without token", "/api/pos/menu", status(401))
 if (process.env.SMOKE_TRACK_TOKEN) {
   await check("tracking a real order", `/en/track/${process.env.SMOKE_TRACK_TOKEN}`, expect200('data-testid="order-number"'))
 }
@@ -86,6 +95,11 @@ if (process.env.SMOKE_STAFF_EMAIL && process.env.SMOKE_STAFF_PASSWORD) {
       ["admin settings", "/en/admin/settings", 'data-testid="save-settings"'],
       ["admin staff", "/en/admin/staff", 'id="sn-'],
       ["admin orders", "/en/admin/orders", "<table"],
+      ["admin tables", "/en/admin/tables", null],
+      ["admin riders", "/en/admin/riders", null],
+      ["admin devices", "/en/admin/devices", null],
+      ["admin QR", "/en/admin/qr", null],
+      ["WhatsApp inbox", "/en/cashier/inbox", null],
     ]) {
       await check(name, path, expect200(marker), staff)
     }
