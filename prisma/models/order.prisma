@@ -16,6 +16,8 @@ enum OrderStatus {
 enum FulfillmentType {
   PICKUP
   DELIVERY
+  /// Eaten at a table; the QR code on the table identifies it (Table).
+  DINE_IN
 }
 
 enum PaymentMethod {
@@ -75,6 +77,19 @@ model Order {
   deliveryAccuracy Int?
   note             String?
 
+  /// DINE_IN: the table the guest ordered from, plus its label at order time
+  /// (labels are renamed; history must not change).
+  tableId       String?
+  tableLabel    String?
+  /// DELIVERY: who carried it, and the unguessable link for their
+  /// "delivered" button.
+  riderId       String?
+  riderToken    String? @unique
+  /// POS terminal that took the order, and its local ticket number (e.g.
+  /// D1-0042) when it was rung up offline.
+  deviceId      String?
+  offlineTicket String?
+
   subtotal    Int
   deliveryFee Int @default(0)
   total       Int
@@ -93,14 +108,21 @@ model Order {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  customer Customer?            @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  items    OrderItem[]
-  payment  Payment?
-  history  OrderStatusHistory[]
+  customer   Customer?            @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  table      Table?               @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  rider      Rider?               @relation(fields: [riderId], references: [id], onDelete: SetNull)
+  device     Device?              @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  waMessages WaMessage[]
+  items      OrderItem[]
+  payment    Payment?
+  history    OrderStatusHistory[]
 
   @@index([status, createdAt])
   @@index([customerPhone])
   @@index([createdAt])
+  @@index([tableId])
+  @@index([riderId])
+  @@index([deviceId])
   @@map("orders")
 }
 
@@ -197,11 +219,14 @@ model OrderStatusHistory {
   to        OrderStatus?
   event     String       @default("STATUS") // STATUS | DISPATCHED | PAYMENT_PAID | PAYMENT_REFUNDED
   actorId   String?
+  /// DISPATCHED: the rider who took it.
+  riderId   String?
   note      String?
   createdAt DateTime     @default(now())
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  order Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  actor User?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  rider Rider? @relation(fields: [riderId], references: [id], onDelete: SetNull)
 
   @@index([orderId, createdAt])
   @@map("order_status_history")

@@ -20,5 +20,10 @@ model Restaurant {
   menuImages      Json     @default("[]")
   updatedAt       DateTime @updatedAt
 
+  tables     Table[]
+  riders     Rider[]
+  waContacts WaContact[]
+  devices    Device[]
+
   @@map("restaurants")
 }
