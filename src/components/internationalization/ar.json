@@ -135,6 +135,8 @@
     "momoNumber": "رقم MoMo",
     "momoNumberHint": "اتركه فارغًا لاستخدام رقم الهاتف أعلاه. أرقام MTN فقط (078/079).",
     "payWithMomo": "ادفع {total} عبر MoMo",
+    "payCashCounter": "ادفع نقدًا عند الكاونتر",
+    "payCashDelivery": "ادفع نقدًا عند الاستلام",
     "sendingPrompt": "جارٍ إرسال طلب الرمز السري…",
     "addNote": "أضف ملاحظة للمطبخ",
     "momoOtherNumber": "ادفع من رقم MoMo آخر",
@@ -175,7 +177,7 @@
     "directions": "الاتجاهات",
     "momoPaid": "تم الدفع عبر MTN MoMo",
     "momoReceipt": "رقم الإيصال",
-    "momoCheckPhone": "تحقق من هاتفك",
+    "momoCheckPhone": "أدخل الرقم السري لـ MoMo على هاتفك",
     "momoApprove": "وافق على دفع {price} برمز MoMo السري.",
     "momoFailed": {
       "FAILED": "لم تتم عملية الدفع.",
@@ -471,7 +473,8 @@
     },
     "fulfillment": {
       "PICKUP": "استلام",
-      "DELIVERY": "توصيل"
+      "DELIVERY": "توصيل",
+      "DINE_IN": "طاولة"
     },
     "userRole": {
       "ADMIN": "مدير",

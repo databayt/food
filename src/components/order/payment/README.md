@@ -16,10 +16,11 @@ guest's SMS) becomes `payment.reference`. The counter POS uses the same path.
 | `../../../lib/momo/` | Env config plus a thin MTN client (token cache, request, status). |
 | `../../../app/api/momo/callback` | MTN's PUT. The body is untrusted; `?ref=` says which request to re-read. |
 
-**How a payment settles** (there are no crons):
+**How a payment settles:**
 1. MTN's callback.
 2. The guest's tracking poll, every 4 s while a prompt is out.
 3. The cashier queue poll, so the payment still settles after the guest closes the tab.
+4. The Worker cron (every 5 min) → `app/api/cron/settle` (`x-cron-secret`): re-checks every pending prompt, then `expireUnpaidOrders`.
 
 A prompt that is unanswered after 10 min becomes `TIMEOUT`; a waiting order with no prompt out
 for 15 min is cancelled (`UNPAID`, never shown to staff). If money arrives on an order already

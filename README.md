@@ -72,6 +72,12 @@ curl -s https://bu.databayt.org/api/health  # uptime resets when the new version
 
 `CF_WORKER_NAME=food-next` deploys a trial Worker (no route) for verification; roll back with `wrangler rollback`.
 
+**Cron.** `wrangler.jsonc` schedules `*/5 * * * *`; `cf/worker.js#scheduled` calls `/api/cron/settle`
+(through the `WORKER_SELF_REFERENCE` binding) with `x-cron-secret: $CRON_SECRET`. The route re-checks every
+pending MoMo prompt with MTN, then cancels unpaid orders (503 while `CRON_SECRET` is unset, 401 on a wrong
+one). Set it once, before deploying: `security add-generic-password -a "$USER" -s cf-food-CRON_SECRET -U -w "$(openssl rand -hex 32)"`
+(`scripts/cf-keychain-env.sh` picks it up; the deploy pushes it as a Worker secret).
+
 The Worker uses Smart Placement (`wrangler.jsonc`): it runs next to the Neon database in
 Frankfurt rather than at the visitor's edge, so the menu's sequential queries stay local.
 
@@ -93,7 +99,7 @@ The production admin is `admin@charles.com`; its password is Keychain `cf-food-S
 - **Order creation** is one transaction, prices come only from the database, and an idempotency key makes double-submits return the same order.
 - **Status**: `NEW → CONFIRMED → PREPARING → READY → COMPLETED`, plus `CANCELLED`. Transitions are checked against the role table and the status the staff member saw. Payment status is separate. `AWAITING_PAYMENT` comes before the flow: a MoMo order waiting for the guest's PIN, invisible to staff (`placedAt` is null until it's placed).
 - **Delivery**: the guest types an address and can attach a map pin ("Share my location"). The cashier card opens the pin in Google Maps, messages the customer on WhatsApp, and sends the rider one WhatsApp message with address, pin, items and the amount to collect. "Out for delivery" stamps `dispatchedAt` (the status stays READY) and the guest sees "On the way"; "Delivered" completes it.
-- **MoMo pay-then-place**: with the `MOMO_*` keys set, MoMo is the default and "Pay with MoMo" sends an MTN Request-to-Pay PIN prompt from checkout — the PIN is the guest's last step. MTN's status read-back (callback or poll) marks it paid, stores the receipt number and places the order as CONFIRMED, straight to the kitchen. A declined guest can retry, use another number or pay cash instead; an unpaid order is cancelled after 15 min. Without the keys, the guest pays to the merchant code by hand. See `src/components/order/payment/README.md`.
+- **MoMo pay-then-place**: with the `MOMO_*` keys set, MoMo is the default and "Pay {total} with MoMo" (one press for a returning guest — name optional, everything prefilled from this device; cash is a small link) sends an MTN Request-to-Pay PIN prompt from checkout — the PIN is the guest's last step. MTN's status read-back (callback or poll) marks it paid, stores the receipt number and places the order as CONFIRMED, straight to the kitchen. A declined guest can retry, use another number or pay cash instead; an unpaid order is cancelled after 15 min (the 5-minute cron backs up the callback and polls). Without the keys, the guest pays to the merchant code by hand. See `src/components/order/payment/README.md`.
 - **Counter POS**: the cashier rings up a ticket in a few taps. Cash pickup is paid on the spot with change shown and goes straight to the kitchen; a delivery is collected by the rider; MoMo pushes the PIN prompt to the customer's phone and places the order once paid. Prints an 80 mm receipt. See `src/components/cashier/README.md`.
 - **Menu cache**: the menu (per locale) and the restaurant settings are cached with tags
   (`lib/cache-tags.ts`) — the nested menu read is nine sequential queries. Every admin write

@@ -48,11 +48,15 @@ export type RememberedCustomer = {
   fulfillment?: "PICKUP" | "DELIVERY"
   paymentMethod?: "CASH" | "MOMO"
   address?: string
+  /** Delivery pin from "Share my location", reused for the next delivery. */
+  location?: { lat: number; lng: number; accuracy: number | null }
+  /** The MoMo number when it differs from `phone` ("Pay from another number"). */
+  momoPhone?: string
 }
 
 export function getRememberedCustomer(): RememberedCustomer | null {
   const c = readJson<RememberedCustomer | null>(STORAGE_KEYS.customer, null)
-  return c && typeof c.name === "string" && typeof c.phone === "string" ? c : null
+  return c && typeof c.phone === "string" && (c.name === undefined || typeof c.name === "string") ? { ...c, name: c.name ?? "" } : null
 }
 
 export function rememberCustomer(customer: RememberedCustomer): void {

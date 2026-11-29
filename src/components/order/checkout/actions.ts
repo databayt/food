@@ -17,6 +17,11 @@ import { CreateOrderSchema, fieldErrors } from "./validation"
 /** `awaitingPayment`: a MoMo PIN prompt is on the guest's phone; the order is placed once MTN confirms. */
 export type CreatedOrder = { number: number; token: string; awaitingPayment?: true }
 
+/** Display name for a guest who left the name empty, e.g. "Guest ·· 4567". */
+function guestLabel(phone: string): string {
+  return `Guest ··${phone.replace(/\D/g, "").slice(-4)}`
+}
+
 function toCreated(order: Pick<OrderRef, "number" | "publicToken" | "status">): CreatedOrder {
   return {
     number: order.number,
@@ -86,6 +91,11 @@ export async function createOrder(input: unknown): Promise<ActionResponse<Create
     isDelivery ? settings.deliveryFee : 0
   )
 
+  // No name typed: keep the one we already know for this phone (insertOrder upserts the customer),
+  // else show the guest by their last 4 digits.
+  const knownName = data.name ? null : (await db.customer.findUnique({ where: { phone: data.phone }, select: { name: true } }))?.name
+  const customerName = data.name || knownName || guestLabel(data.phone)
+
   let order: Awaited<ReturnType<typeof insertOrder>>
   try {
     order = await insertOrder({
@@ -93,7 +103,8 @@ export async function createOrder(input: unknown): Promise<ActionResponse<Create
       locale: data.locale,
       stage: momo ? "AWAITING_PAYMENT" : "NEW",
       fulfillment: data.fulfillment,
-      customer: { name: data.name, phone: data.phone },
+      // Orders.customerName is required: a guest who gave no name is shown by their phone's last 4 digits.
+      customer: { name: customerName, phone: data.phone },
       delivery: isDelivery
         ? { address: data.address, lat: data.location?.lat ?? null, lng: data.location?.lng ?? null, accuracy: data.location?.accuracy ?? null }
         : null,

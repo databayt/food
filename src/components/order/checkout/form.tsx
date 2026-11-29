@@ -83,8 +83,16 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
     form.setValue("name", c.name)
     form.setValue("phone", c.phone)
     if (c.address) form.setValue("address", c.address)
+    // localStorage is only readable after mount, so these two states are set here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (c.location) setLocation(c.location)
+    if (c.momoPhone) {
+      form.setValue("momoPhone", c.momoPhone)
+      setShowMomoNumber(true)
+    }
     if (c.fulfillment && fulfillments.includes(c.fulfillment)) form.setValue("fulfillment", c.fulfillment)
-    if (c.paymentMethod && methods.includes(c.paymentMethod)) form.setValue("paymentMethod", c.paymentMethod)
+    // With push-to-pay live, MoMo always leads (one press); cash is the small link.
+    if (!settings.momoApi && c.paymentMethod && methods.includes(c.paymentMethod)) form.setValue("paymentMethod", c.paymentMethod)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -97,6 +105,8 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
   const hasBlocking = resolved.some((r) => r.unavailable)
 
   const onSubmit = (values: CheckoutFormValues) => {
+    // Read the method from the submitted values: "Pay cash" flips it just before submitting.
+    const momoPush = values.paymentMethod === "MOMO" && settings.momoApi
     if (hasBlocking) {
       toast.error(errorText("ITEM_UNAVAILABLE"))
       return
@@ -110,7 +120,7 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
           idempotencyKey,
           locale: lang,
           ...values,
-          momoPhone: pushToPay ? values.momoPhone.trim() : "",
+          momoPhone: momoPush ? values.momoPhone.trim() : "",
           location: values.fulfillment === "DELIVERY" ? location : null,
           lines: lines.map(({ itemId, optionIds, quantity, note }) => ({ itemId, optionIds, quantity, note })),
         })
@@ -144,6 +154,8 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
         fulfillment: values.fulfillment,
         paymentMethod: values.paymentMethod,
         address: values.address.trim() || undefined,
+        location: values.fulfillment === "DELIVERY" && location ? location : undefined,
+        momoPhone: momoPush && values.momoPhone.trim() ? values.momoPhone.trim() : undefined,
       })
       clearCheckoutKey()
       clearCart()
@@ -203,7 +215,10 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
                 name="name"
                 render={({ field, fieldState }) => (
                   <FormItem>
-                    <FormLabel>{dict?.checkout?.name ?? "Name"}</FormLabel>
+                    <FormLabel>
+                      {dict?.checkout?.name ?? "Name"}{" "}
+                      <span className="font-normal text-muted-foreground">({dict?.common?.optional ?? "Optional"})</span>
+                    </FormLabel>
                     <FormControl>
                       <Input {...field} autoComplete="name" className="h-12 text-base" placeholder={dict?.checkout?.namePlaceholder ?? "Your name"} />
                     </FormControl>
@@ -395,6 +410,7 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
 
             <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
               {canSubmit ? (
+                <>
                 <Button
                   type="submit"
                   size="lg"
@@ -417,6 +433,23 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
                     <Priced template={(dict?.checkout?.placeOrder ?? "Place order · {total}").replace("{total}", "{price}")} amount={total} />
                   )}
                 </Button>
+                {pushToPay && settings.cashEnabled && (
+                  <button
+                    type="button"
+                    disabled={pending || hasBlocking}
+                    className="mx-auto mt-2 block text-sm font-medium underline underline-offset-2 disabled:opacity-50"
+                    onClick={() => {
+                      form.setValue("paymentMethod", "CASH")
+                      void form.handleSubmit(onSubmit)()
+                    }}
+                    data-testid="pay-cash"
+                  >
+                    {fulfillment === "DELIVERY"
+                      ? (dict?.checkout?.payCashDelivery ?? "Pay cash on delivery")
+                      : (dict?.checkout?.payCashCounter ?? "Pay cash at the counter")}
+                  </button>
+                )}
+                </>
               ) : (
                 <p className="mx-auto max-w-lg text-center text-sm font-medium">
                   {settings.isOpen ? dict?.checkout?.noMethods : dict?.checkout?.closed}

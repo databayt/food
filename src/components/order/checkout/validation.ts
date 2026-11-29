@@ -28,10 +28,12 @@ export const CreateOrderSchema = z
   .object({
     idempotencyKey: z.uuid(),
     locale: z.enum(i18n.locales),
+    /** Optional: a returning guest pays with a phone number alone. Empty is fine; one letter is not. */
     name: z
       .string()
-      .transform(sanitizeInput)
-      .pipe(z.string().min(2, "NAME_INVALID").max(60, "NAME_INVALID")),
+      .optional()
+      .transform((v) => (v ? sanitizeInput(v) : ""))
+      .pipe(z.string().max(60, "NAME_INVALID").refine((v) => v === "" || v.length >= 2, "NAME_INVALID")),
     phone: z.string().max(20, "PHONE_INVALID").transform((value, ctx) => {
       const normalized = normalizeRwandaPhone(value)
       if (!normalized) {
@@ -74,7 +76,11 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
  */
 export const CheckoutFormSchema = z
   .object({
-    name: z.string().trim().min(2, "NAME_INVALID").max(60, "NAME_INVALID"),
+    name: z
+      .string()
+      .trim()
+      .max(60, "NAME_INVALID")
+      .refine((v) => v === "" || v.length >= 2, "NAME_INVALID"),
     phone: z.string().refine((v) => !!normalizeRwandaPhone(v), "PHONE_INVALID"),
     fulfillment: z.enum(["PICKUP", "DELIVERY"]),
     address: z.string().max(200, "TOO_LONG"),

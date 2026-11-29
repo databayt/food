@@ -41,6 +41,9 @@
     // The container is gone: drop its class and add the OpenNext tag cache.
     { "tag": "v2", "deleted_classes": ["FoodContainer"], "new_sqlite_classes": ["DOShardedTagCache"] }
   ],
+  // Settle pending MoMo prompts and expire unpaid orders (cf/worker.js scheduled → /api/cron/settle).
+  // Needs the CRON_SECRET secret (Keychain cf-food-CRON_SECRET).
+  "triggers": { "crons": ["*/5 * * * *"] },
   // OpenNext calls back into its own Worker when revalidating.
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "food" }],
   // bu.databayt.org is a proxied AAAA 100:: placeholder in the databayt.org zone;

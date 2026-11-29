@@ -135,6 +135,8 @@
     "momoNumber": "MoMo number",
     "momoNumberHint": "Leave empty to use the phone number above. MTN numbers only (078/079).",
     "payWithMomo": "Pay {total} with MoMo",
+    "payCashCounter": "Pay cash at the counter",
+    "payCashDelivery": "Pay cash on delivery",
     "sendingPrompt": "Sending the PIN prompt…",
     "addNote": "Add a note for the kitchen",
     "momoOtherNumber": "Pay from another MoMo number",
@@ -175,7 +177,7 @@
     "directions": "Directions",
     "momoPaid": "Paid with MTN MoMo",
     "momoReceipt": "Receipt",
-    "momoCheckPhone": "Check your phone",
+    "momoCheckPhone": "Enter your MoMo PIN on your phone",
     "momoApprove": "Approve {price} with your MoMo PIN.",
     "momoFailed": {
       "FAILED": "The payment didn't go through.",
@@ -471,7 +473,8 @@
     },
     "fulfillment": {
       "PICKUP": "Pickup",
-      "DELIVERY": "Delivery"
+      "DELIVERY": "Delivery",
+      "DINE_IN": "Table"
     },
     "userRole": {
       "ADMIN": "Admin",

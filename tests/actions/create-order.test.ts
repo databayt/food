@@ -12,6 +12,8 @@ const state = vi.hoisted(() => ({
   rateLimited: false,
   /** MTN Request-to-Pay configured (sandbox). */
   momo: false,
+  /** The customer row already stored for the phone, if any. */
+  knownCustomer: null as { name: string } | null,
 }))
 
 vi.mock("@/lib/momo/config", async (importOriginal) => {
@@ -69,6 +71,7 @@ vi.mock("@/lib/db", async () => {
         (state.menu as Array<{ id: string }>).filter((i) => where.id.in.includes(i.id))
       ),
     },
+    customer: { findUnique: vi.fn(async () => state.knownCustomer) },
     order: {
       findUnique: vi.fn(async ({ where }: { where: { idempotencyKey: string } }) => state.existingByKey.get(where.idempotencyKey) ?? null),
     },
@@ -161,6 +164,7 @@ beforeEach(() => {
   state.menu = structuredClone(MENU)
   state.rateLimited = false
   state.momo = false
+  state.knownCustomer = null
 })
 
 // ---- tests -----------------------------------------------------------------
@@ -227,6 +231,31 @@ describe("createOrder — server-side totals", () => {
   it("stores the phone in E.164", async () => {
     await createOrder(input())
     expect(committedOrder().customerPhone).toBe("+250781234567")
+  })
+})
+
+describe("createOrder — optional name", () => {
+  const customerName = () => ((state.committed.find(([k]) => k === "order.create")![1] as { data: { customerName: string } }).data.customerName)
+
+  it("accepts an empty name and labels the guest by the phone's last 4 digits", async () => {
+    expect((await createOrder(input({ name: "" }))).success).toBe(true)
+    expect(customerName()).toBe("Guest ··4567")
+  })
+
+  it("accepts a missing name", async () => {
+    const rest: Record<string, unknown> = input()
+    delete rest.name
+    expect((await createOrder(rest)).success).toBe(true)
+  })
+
+  it("keeps the name already known for that phone", async () => {
+    state.knownCustomer = { name: "Aline Uwase" }
+    await createOrder(input({ name: "" }))
+    expect(customerName()).toBe("Aline Uwase")
+  })
+
+  it("still rejects a one-letter name", async () => {
+    expect(await createOrder(input({ name: "A" }))).toMatchObject({ success: false, errors: { name: "NAME_INVALID" } })
   })
 })
 

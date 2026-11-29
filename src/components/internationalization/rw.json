@@ -135,6 +135,8 @@
     "momoNumber": "Nimero ya MoMo",
     "momoNumberHint": "Siga ubusa ukoreshe nimero iri hejuru. Nimero za MTN gusa (078/079).",
     "payWithMomo": "Ishyura {total} na MoMo",
+    "payCashCounter": "Ishyura amafaranga ku kabaho",
+    "payCashDelivery": "Ishyura amafaranga igihe bakuzaniye",
     "sendingPrompt": "Turohereza ubutumwa bwa PIN…",
     "addNote": "Ongeraho ubutumwa ku gikoni",
     "momoOtherNumber": "Ishyura ukoresheje indi nimero ya MoMo",
@@ -175,7 +177,7 @@
     "directions": "Inzira",
     "momoPaid": "Wishyuye na MTN MoMo",
     "momoReceipt": "Inyemezabwishyu",
-    "momoCheckPhone": "Reba kuri telefone yawe",
+    "momoCheckPhone": "Shyiramo PIN ya MoMo kuri telefone yawe",
     "momoApprove": "Emeza {price} ukoresheje PIN ya MoMo.",
     "momoFailed": {
       "FAILED": "Kwishyura ntibyakunze.",
@@ -471,7 +473,8 @@
     },
     "fulfillment": {
       "PICKUP": "Kuza kubifata",
-      "DELIVERY": "Kukugezaho"
+      "DELIVERY": "Kukugezaho",
+      "DINE_IN": "Ameza"
     },
     "userRole": {
       "ADMIN": "Umuyobozi",

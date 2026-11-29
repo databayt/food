@@ -66,3 +66,38 @@ test("@desktop a declined MoMo payment never reaches staff, and can switch to ca
   const [released] = await ordersFor(name)
   expect(released?.payment).toMatchObject({ method: "CASH", status: "PENDING" })
 })
+
+test("@desktop a returning guest pays in one press: prefilled checkout, prompt sent on submit", async ({ page }) => {
+  const name = testCustomer("OnePress")
+  await page.goto("/en/order")
+  await addBurgerWithCheese(page)
+  await goToCheckout(page)
+  await fillCheckout(page, { name, payment: "MOMO" })
+  await page.getByTestId("place-order").click()
+  await page.waitForURL(/\/en\/track\/[\w-]{22}\?new=1/)
+
+  // Second visit: the device remembers phone + name; nothing to type.
+  await page.goto("/en/order")
+  await addBurgerWithCheese(page)
+  await goToCheckout(page)
+  await expect(page.locator('input[name="name"]')).toHaveValue(name)
+  await expect(page.locator('input[name="phone"]')).not.toHaveValue("")
+  await expect(page.getByTestId("place-order")).toContainText("with MoMo")
+  await expect(page.getByTestId("pay-cash")).toBeVisible()
+  await page.getByTestId("place-order").click()
+  await page.waitForURL(/\/en\/track\/[\w-]{22}\?new=1/)
+
+  // One press: the order exists with a prompt already attempted, no extra "Pay" tap.
+  const orders = await ordersFor(name)
+  expect(orders).toHaveLength(2)
+  await expect(page.getByTestId("momo-send")).toHaveCount(0)
+})
+
+test("@desktop name is optional: phone alone pays", async ({ page }) => {
+  await page.goto("/en/order")
+  await addBurgerWithCheese(page)
+  await goToCheckout(page)
+  await page.locator('input[name="phone"]').fill(`07${Math.floor(10_000_000 + Math.random() * 89_999_999)}`)
+  await page.getByTestId("place-order").click()
+  await page.waitForURL(/\/en\/track\/[\w-]{22}\?new=1/)
+})
