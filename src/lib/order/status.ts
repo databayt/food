@@ -64,3 +64,11 @@ export const STATUS_TIMESTAMP: Partial<Record<OrderStatus, "confirmedAt" | "prep
   COMPLETED: "completedAt",
   CANCELLED: "cancelledAt",
 }
+
+/**
+ * The rider's "Delivered" button on /r/[token] has no user account: the link's
+ * token is the credential, and it may only close a READY order.
+ */
+export function canRiderComplete(from: OrderStatus, to: OrderStatus): boolean {
+  return from === "READY" && to === "COMPLETED"
+}

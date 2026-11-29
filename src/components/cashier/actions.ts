@@ -1,18 +1,19 @@
 "use server"
 
 import { toLocale } from "@/components/internationalization/config"
-import { refreshRecentPendingAttempts } from "@/components/order/payment/settle"
 import { fail, ok, type ActionResponse } from "@/lib/action-response"
 import { getStaffSession } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { canTransition, isValidTransition, STATUS_TIMESTAMP } from "@/lib/order/status"
+import { changeOrderStatus } from "@/lib/pos/status"
+import { fetchQueue } from "@/lib/pos/queue"
+import { dispatchToRider as dispatchCore, type DispatchResult } from "@/lib/riders/dispatch"
 import { assertRateLimit, RateLimitError } from "@/lib/rate-limit"
 import { sanitizeInput } from "@/lib/sanitization"
+import { notifyOrderLater } from "@/lib/whatsapp/order-updates"
 import { ROUTE_ROLES } from "@/routes"
 
-import { getCashierQueue } from "./queries"
 import type { CashierOrder } from "./types"
-import { DispatchSchema, MarkPaidSchema, RefundSchema, TransitionSchema } from "./validation"
+import { DispatchSchema, DispatchToRiderSchema, MarkPaidSchema, RefundSchema } from "./validation"
 
 class StaleStateError extends Error {}
 
@@ -30,53 +31,18 @@ async function limited(userId: string): Promise<boolean> {
 export async function fetchCashierQueue(locale: string): Promise<ActionResponse<CashierOrder[]>> {
   const session = await getStaffSession(ROUTE_ROLES.cashier)
   if (!session) return fail("FORBIDDEN")
-  // Settle MoMo prompts the guest answered after closing their tab. Not
-  // awaited: an MTN hiccup must never slow the queue; the next poll shows it.
-  void refreshRecentPendingAttempts().catch((error) => console.error("[cashier] momo refresh failed", error))
-  return ok(await getCashierQueue(toLocale(locale)))
+  return fetchQueue(toLocale(locale))
 }
 
 /**
  * Move an order along NEW → CONFIRMED → PREPARING → READY → COMPLETED, or to
- * CANCELLED. The state machine and role rules live in lib/order/status.ts.
- * The write is conditional on the status the staff member saw, so two people
- * tapping at once can't skip or double-apply a step (STALE_STATE).
+ * CANCELLED. The rules live in `changeOrderStatus` (lib/pos/status.ts), shared
+ * with the desktop POS API; kitchen staff may also move their own steps.
  */
 export async function transitionOrder(input: unknown): Promise<ActionResponse<{ status: string }>> {
   const session = await getStaffSession(["ADMIN", "CASHIER", "KITCHEN"])
   if (!session) return fail("FORBIDDEN")
-  if (await limited(session.user.id)) return fail("RATE_LIMITED")
-
-  const parsed = TransitionSchema.safeParse(input)
-  if (!parsed.success) return fail("VALIDATION")
-  const { orderId, from, to } = parsed.data
-
-  if (!isValidTransition(from, to)) return fail("INVALID_TRANSITION")
-  if (!canTransition(from, to, session.user.role)) return fail("FORBIDDEN")
-
-  const reason = to === "CANCELLED" && parsed.data.reason ? sanitizeInput(parsed.data.reason) || null : null
-  const stamp = STATUS_TIMESTAMP[to]
-
-  try {
-    await db.$transaction(async (tx) => {
-      const updated = await tx.order.updateMany({
-        where: { id: orderId, status: from },
-        data: { status: to, ...(stamp ? { [stamp]: new Date() } : {}), ...(to === "CANCELLED" ? { cancelReason: reason } : {}) },
-      })
-      if (updated.count !== 1) throw new StaleStateError()
-      await tx.orderStatusHistory.create({
-        data: { orderId, from, to, event: "STATUS", actorId: session.user.id, note: reason },
-      })
-    })
-  } catch (error) {
-    if (error instanceof StaleStateError) {
-      const exists = await db.order.findUnique({ where: { id: orderId }, select: { id: true } })
-      return fail(exists ? "STALE_STATE" : "NOT_FOUND")
-    }
-    console.error("[transitionOrder] failed", error)
-    return fail("GENERIC")
-  }
-  return ok({ status: to })
+  return changeOrderStatus({ kind: "staff", userId: session.user.id, role: session.user.role }, input)
 }
 
 /**
@@ -110,7 +76,27 @@ export async function markDispatched(input: unknown): Promise<ActionResponse<nul
     console.error("[markDispatched] failed", error)
     return fail("GENERIC")
   }
+  notifyOrderLater(orderId, "on_the_way")
   return ok(null)
+}
+
+/**
+ * "Send to rider": hand a READY delivery to one of our riders — rider, link,
+ * pin and WhatsApp in one tap (core: lib/riders/dispatch.ts). When Evolution
+ * can't send, the result carries a wa.me `fallbackUrl` for the client to open.
+ */
+export async function dispatchToRider(
+  orderId: string,
+  riderId: string,
+  expectedStatus: string,
+  lang?: string
+): Promise<ActionResponse<DispatchResult>> {
+  const session = await getStaffSession(ROUTE_ROLES.cashier)
+  if (!session) return fail("FORBIDDEN")
+  if (await limited(session.user.id)) return fail("RATE_LIMITED")
+  const parsed = DispatchToRiderSchema.safeParse({ orderId, riderId, expectedStatus })
+  if (!parsed.success) return fail("VALIDATION")
+  return dispatchCore({ ...parsed.data, actorId: session.user.id, lang })
 }
 
 /** Record a cash or MoMo payment (PENDING → PAID). Cashier/admin only. */

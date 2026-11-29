@@ -6,6 +6,7 @@ import { getCashierQueue } from "@/components/cashier/queries"
 import { isLocale } from "@/components/internationalization/config"
 import { getDictionary } from "@/components/internationalization/dictionaries"
 import { requireRole } from "@/lib/auth"
+import { listActiveRiders } from "@/lib/riders/dispatch"
 import { ROUTE_ROLES } from "@/routes"
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/cashier">): Promise<Metadata> {
@@ -18,6 +19,6 @@ export default async function CashierPage({ params }: PageProps<"/[lang]/cashier
   const { lang } = await params
   if (!isLocale(lang)) notFound()
   await requireRole(lang, ROUTE_ROLES.cashier)
-  const orders = await getCashierQueue(lang)
-  return <CashierContent lang={lang} initial={orders} />
+  const [orders, riders] = await Promise.all([getCashierQueue(lang), listActiveRiders()])
+  return <CashierContent lang={lang} initial={orders} riders={riders} />
 }

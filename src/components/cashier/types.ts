@@ -27,6 +27,10 @@ export type CashierOrder = {
   deliveryAccuracy: number | null
   /** Delivery only: when the rider left (the order stays READY until delivered). */
   dispatchedAt: string | null
+  /** Dine-in: the table the guest ordered from. */
+  tableLabel?: string | null
+  /** Delivery: who carries it (set when dispatched through the rider list). */
+  riderName?: string | null
   note: string | null
   total: number
   cancelReason: string | null
@@ -46,3 +50,6 @@ export type KitchenOrder = {
   note: string | null
   items: QueueItem[]
 }
+
+/** An active rider the cashier can hand a delivery to. */
+export type RiderOption = { id: string; name: string }

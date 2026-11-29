@@ -32,6 +32,23 @@ describe("checkout validation — one-press MoMo", () => {
   })
 })
 
+describe("checkout validation — dine-in", () => {
+  it("DINE_IN needs no address on the form", () => {
+    expect(CheckoutFormSchema.safeParse({ ...form, fulfillment: "DINE_IN" }).success).toBe(true)
+  })
+  it("the server requires a table code for DINE_IN, and only then", () => {
+    const missing = CreateOrderSchema.safeParse({ ...order, fulfillment: "DINE_IN" })
+    expect(missing.success).toBe(false)
+    expect(!missing.success && missing.error.issues[0]).toMatchObject({ path: ["tableCode"], message: "TABLE_REQUIRED" })
+    const ok = CreateOrderSchema.parse({ ...order, fulfillment: "DINE_IN", tableCode: " ABCDEFGH23 " })
+    expect(ok).toMatchObject({ fulfillment: "DINE_IN", tableCode: "abcdefgh23", address: "" })
+    expect(CreateOrderSchema.parse(order).tableCode).toBe("")
+  })
+  it("delivery still needs an address", () => {
+    expect(CreateOrderSchema.safeParse({ ...order, fulfillment: "DELIVERY" }).success).toBe(false)
+  })
+})
+
 describe("remembered customer (cb:customer)", () => {
   it("round-trips name, address, pin and payer number", () => {
     window.localStorage.clear()

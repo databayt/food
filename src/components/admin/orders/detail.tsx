@@ -38,7 +38,10 @@ export function OrderDetail({ lang, dict, order }: { lang: Locale; dict: Diction
               </a>
             </p>
           )}
-          <p>{dict.enums.fulfillment[order.fulfillment]}</p>
+          <p>
+            {dict.enums.fulfillment[order.fulfillment]}
+            {order.tableLabel ? ` · ${interpolate(dict.order.tableChip, { label: order.tableLabel })}` : ""}
+          </p>
           {order.deliveryAddress && <p>{order.deliveryAddress}</p>}
           {pin && (
             <p>

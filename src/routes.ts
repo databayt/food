@@ -11,6 +11,9 @@ export const protectedPrefixes = ["/cashier", "/kitchen", "/admin"]
 
 export const apiAuthPrefix = "/api/auth"
 
+/** Desktop POS API: bearer-token auth (lib/pos/device-auth.ts), no staff session, no origin check. */
+export const posApiPrefix = "/api/pos"
+
 /** Which roles may open each staff surface. */
 export const ROUTE_ROLES = {
   cashier: ["ADMIN", "CASHIER"],

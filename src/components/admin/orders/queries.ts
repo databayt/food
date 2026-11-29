@@ -62,6 +62,7 @@ export async function searchOrders(f: OrderFilters) {
         status: true,
         total: true,
         fulfillment: true,
+        tableLabel: true,
         payment: { select: { method: true, status: true } },
       },
     }),

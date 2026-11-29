@@ -19,7 +19,8 @@ import type { PosResult } from "./types"
  */
 export function Receipt({ lang, result, restaurant }: { lang: Locale; result: PosResult; restaurant: { name: string; address: string | null; phone: string | null } }) {
   const dict = useDictionary()
-  const r = result.receipt
+  // `tableLabel` rides on the receipt for dine-in tickets (the order's snapshot).
+  const r = result.receipt as (PosResult["receipt"] & { tableLabel?: string | null }) | null
   if (!r) return null
   const when = new Intl.DateTimeFormat(localeConfig[lang].intl, { dateStyle: "short", timeStyle: "short", timeZone: TIME_ZONE }).format(new Date(r.placedAt))
   const paid = result.payment.status === "PAID"
@@ -39,6 +40,7 @@ export function Receipt({ lang, result, restaurant }: { lang: Locale; result: Po
         <span>{interpolate(dict?.track?.title ?? "Order #{number}", { number: r.number })}</span>
         <span dir="ltr">{when}</span>
       </p>
+      {r.tableLabel && <p className="text-[15px] font-bold">{interpolate(dict?.order?.tableChip ?? "Table {label}", { label: r.tableLabel })}</p>}
       <p>
         {dict?.enums?.fulfillment?.[r.fulfillment]}
         {r.customerName ? ` · ${r.customerName}` : ""}

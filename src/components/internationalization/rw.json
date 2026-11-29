@@ -83,7 +83,10 @@
     "orderAgain": "Ongera utumize",
     "track": "Kurikirana",
     "reorderSkipped": "Bimwe ntibikiboneka, ntibyongewemo.",
-    "reorderAdded": "Byongewe muri komande yawe"
+    "reorderAdded": "Byongewe muri komande yawe",
+    "tableChip": "Meza {label}",
+    "tableSwitch": "Tegeka kujyana aho kurya hano",
+    "tableInvalid": "Iyo kode y'meza ntikora, ni cyo gitumye ubona menu isanzwe. Saba abakozi bacu ubufasha."
   },
   "cart": {
     "title": "Komande yawe",
@@ -140,7 +143,8 @@
     "sendingPrompt": "Turohereza ubutumwa bwa PIN…",
     "addNote": "Ongeraho ubutumwa ku gikoni",
     "momoOtherNumber": "Ishyura ukoresheje indi nimero ya MoMo",
-    "momoPayHint": "Ubutaha, emeza kwishyura ukoresheje PIN ya MoMo. Komande yoherezwa ukimara kwishyura."
+    "momoPayHint": "Ubutaha, emeza kwishyura ukoresheje PIN ya MoMo. Komande yoherezwa ukimara kwishyura.",
+    "tableHint": "Turakuzanira ku meza yawe."
   },
   "track": {
     "title": "Komande #{number}",
@@ -194,7 +198,9 @@
     "momoPlaceHint": "Komande yawe ijya mu gikoni ukimara kwishyura.",
     "momoOtherNumber": "Ishyura ukoresheje indi nimero",
     "payCashInstead": "Nzishyura mu ntoki",
-    "paidPlaced": "Wishyuye — komande yawe yoherejwe!"
+    "paidPlaced": "Wishyuye — komande yawe yoherejwe!",
+    "withRider": "Iri mu nzira na {name}",
+    "table": "Ameza {label}"
   },
   "auth": {
     "title": "Kwinjira kw'abakozi",
@@ -269,10 +275,31 @@
       "items": "Ibyatumijwe:",
       "note": "Icyitonderwa: {note}",
       "collect": "Akira: {amount} ({method})",
-      "paid": "Byishyuwe — ntacyo wakira."
+      "paid": "Byishyuwe — ntacyo wakira.",
+      "link": "Nimara kuyitanga, kanda hano: {url}"
     },
     "momoAuto": "MoMo yikora",
-    "walkIn": "Umukiriya wa hano"
+    "walkIn": "Umukiriya wa hano",
+    "table": "Ameza {label}",
+    "onTheWayWith": "Iri mu nzira na {rider}",
+    "sentToRider": "Byoherejwe kuri {rider}",
+    "openChat": "WhatsApp ntiriahuzwa: ohereza ubutumwa kuri {rider} ubwawe.",
+    "pickRider": "Ni nde ujyana komande #{number}?",
+    "pickRiderHint": "Abona akazi kuri WhatsApp hamwe n'ikarita.",
+    "inbox": {
+      "title": "Ubutumwa",
+      "notConfigured": "WhatsApp ntiratunganywa, bityo gusubiza bifungura WhatsApp kuri iki gikoresho.",
+      "notPaired": "Telefoni ya resitora ntiraba ihujwe na WhatsApp. Gusubiza bifungura WhatsApp.",
+      "unreachable": "Ntitubasha kugera kuri serivisi ya WhatsApp ubu. Gusubiza bifungura WhatsApp.",
+      "empty": "Nta butumwa buraboneka.",
+      "you": "Wowe:",
+      "thread": "Ikiganiro",
+      "pick": "Hitamo ikiganiro.",
+      "send": "Ohereza",
+      "failed": "Ntibyoherejwe",
+      "sendFailed": "Ntibyoherejwe hano: WhatsApp yafunguwe.",
+      "placeholder": "Subiza {name}"
+    }
   },
   "kitchen": {
     "title": "Igikoni",
@@ -330,7 +357,10 @@
       "modifiers": "Ibyongerwaho n'amahitamo",
       "orders": "Amateka ya komande",
       "staff": "Abakozi",
-      "qr": "Kode ya QR"
+      "devices": "Ibikoresho",
+      "qr": "Kode ya QR",
+      "tables": "Ameza",
+      "riders": "Abamotari"
     },
     "settings": {
       "title": "Igenamiterere rya resitora",
@@ -443,13 +473,64 @@
       "active": "Arakora",
       "you": "Wowe"
     },
+    "devices": {
+      "title": "Ibikoresho",
+      "add": "Ongeraho igikoresho",
+      "hint": "Porogaramu z'abakira amafaranga zahujwe n'iri funguro. Hagarika mudasobwa yazimiye cyangwa itagikoreshwa hano.",
+      "empty": "Nta gikoresho kirabaho.",
+      "name": "Igikoresho",
+      "lastSeen": "Ubushize cyagaragaye",
+      "never": "Ntabwo",
+      "statusLabel": "Imiterere",
+      "pending": "Gitegereje guhuzwa",
+      "expired": "Kode yarangiye",
+      "active": "Kirakora",
+      "revoked": "Cyahagaritswe",
+      "unpaired": "Ntikirahuzwa",
+      "codeTitle": "Kode yo guhuza",
+      "codeHint": "Andika iyi kode muri porogaramu ya mudasobwa mu minota 10. Ikora rimwe gusa.",
+      "close": "Byarangiye",
+      "revoke": "Hagarika",
+      "revokeConfirm": "Hagarika iki gikoresho? Kizahita gihagarara gukora.",
+      "expiresAt": "Ikora kugeza {time}"
+    },
     "qr": {
       "title": "Kode ya QR ya menu",
       "hint": "Yicapure uyishyire ku meza, kuri kontwari no ku mpapuro. Kuyiskana bifungura menu.",
       "language": "Ururimi rwa menu",
       "print": "Capa",
       "download": "Kuramo PNG",
-      "scan": "Skana utumize"
+      "scan": "Skana utumize",
+      "kind": "Ubwoko bwa QR",
+      "takeaway": "Kujyana",
+      "tables": "Ameza",
+      "noTables": "Nta meza akora. Ongeramo imwe muri Ameza."
+    },
+    "tables": {
+      "title": "Ameza",
+      "hint": "Kode ya QR imwe kuri buri meza. Umukiriya uyisikanye ategeka kuri iyo meza, maze abakozi bakamuzanira ibiryo, nta kujyana cyangwa aderesi.",
+      "add": "Ongeramo meza",
+      "label": "Izina cyangwa nomero y'meza",
+      "labelPlaceholder": "4",
+      "code": "Kode",
+      "active": "Irakora",
+      "sortOrder": "Urutonde",
+      "empty": "Nta meza arimo. Ongeramo imwe kugira ngo ucape kode yayo ya QR.",
+      "regenerate": "Kora kode nshya",
+      "regenerateTitle": "Gukora kode nshya y'iyi meza?",
+      "regenerateBody": "Kode ya QR yacapwe ku meza {label} ntizongera gukora. Capa kandi ushyire nshya.",
+      "regenerateConfirm": "Kora nshya",
+      "regenerated": "Kode nshya irateguye. Ongera ucape QR."
+    },
+    "riders": {
+      "title": "Abamotari",
+      "hint": "Abamotari bawe bwite. Uwakira amafaranga abohereza komande akanze rimwe.",
+      "add": "Ongeraho umumotari",
+      "name": "Izina",
+      "phone": "Telefoni ya WhatsApp",
+      "active": "Arakora",
+      "remove": "Siba umumotari",
+      "empty": "Nta mumotari uraboneka."
     }
   },
   "enums": {
@@ -525,7 +606,10 @@
     "MOMO_NUMBER_INVALID": "Andika nimero ya MTN MoMo, urugero 078 123 4567.",
     "MOMO_NOT_FOUND": "MoMo ntiyabonye uko kwishyura.",
     "TENDER_SHORT": "Amafaranga yakiriwe ari munsi y'igiteranyo.",
-    "PHONE_REQUIRED": "Andika nimero ya telefoni y'umukiriya."
+    "PHONE_REQUIRED": "Andika nimero ya telefoni y'umukiriya.",
+    "LABEL_REQUIRED": "Andika izina cyangwa nomero y'meza.",
+    "TABLE_UNAVAILABLE": "Iyi meza ntikiboneka. Tegeka kujyana, cyangwa ubaze abakozi bacu.",
+    "TABLE_REQUIRED": "Sikana QR iri ku meza yawe kugira ngo utegeke ukirira hano."
   },
   "pwa": {
     "appDesc": "Tumiza vuba. Ifunguka yuzuye nka porogaramu.",
@@ -542,5 +626,29 @@
     },
     "offlineTitle": "Nta murandasi",
     "offlineBody": "Reba ko ufite murandasi, hanyuma wongere ugerageze. Ibyo watoranyije biracyabitswe kuri iyi telefoni."
+  },
+  "whatsapp": {
+    "autoReply": "Muraho! Murakaza neza kuri {restaurant}. Reba ifunguro hanyuma utumize hano: {url}",
+    "confirmed": "Muraho {name}, twakiriye komande #{number} kandi yemejwe.Yikurikirane hano: {url}",
+    "readyPickup": "Muraho {name}, komande #{number} yiteguye kuyifata. {url}",
+    "onTheWay": "Muraho {name}, komande #{number} iri mu nzira na {rider}. Yikurikirane hano: {url}",
+    "onTheWayNoRider": "Muraho {name}, komande #{number} iri mu nzira. Yikurikirane hano: {url}",
+    "completed": "Murakoze {name}! Komande #{number} yarangiye. Mugire ifunguro ryiza, tuzongera kubonana.",
+    "riderLink": "Nimara kuyitanga, kanda hano: {url}"
+  },
+  "rider": {
+    "title": "Komande #{number}",
+    "address": "Aderesi",
+    "openMap": "Fungura ikarita",
+    "noPin": "Nta kimenyetso cy'ikarita: saba umucungamutungo kwemeza aho ari.",
+    "items": "Ibyo atumije",
+    "collect": "Cyaka ku mukiriya",
+    "paid": "Yamaze kwishyurwa: ntacyo wakira.",
+    "delivered": "Yatanzwe",
+    "deliveredCash": "Yatanzwe, amafaranga yakiriwe",
+    "done": "Yatanzwe. Murakoze!",
+    "doneHint": "Ushobora gufunga uru rupapuro.",
+    "invalid": "Iyi link ntigikora.",
+    "invalidHint": "Wenda komande yamaze gutangwa. Baza resitora niba utazi neza."
   }
 }

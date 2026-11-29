@@ -1,13 +1,13 @@
 "use client"
 
 import { useTransition } from "react"
-import { Bike, Loader2, Store } from "lucide-react"
+import { Bike, Loader2, Store, UtensilsCrossed } from "lucide-react"
 import { toast } from "sonner"
 
 import { ChefGlyph } from "@/components/atom/icons"
 import { transitionOrder } from "@/components/cashier/actions"
-import type { KitchenOrder } from "@/components/cashier/types"
 import type { Locale } from "@/components/internationalization/config"
+import { interpolate } from "@/components/internationalization/interpolate"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
 import { Elapsed, LiveBadge } from "@/components/staff/elapsed"
 import { useLiveQueue } from "@/components/staff/live-queue"
@@ -18,9 +18,10 @@ import { useNow } from "@/hooks/use-now"
 import { cn } from "@/lib/utils"
 
 import { fetchKitchenQueue } from "./actions"
+import type { KitchenTicket } from "./types"
 
 /** Kitchen display: two large columns, one action per ticket. */
-export function KitchenContent({ lang, initial }: { lang: Locale; initial: KitchenOrder[] }) {
+export function KitchenContent({ lang, initial }: { lang: Locale; initial: KitchenTicket[] }) {
   const dict = useDictionary()
   const now = useNow()
   const { orders, offline, fresh, acknowledge, refresh } = useLiveQueue(initial, () => fetchKitchenQueue(lang), {
@@ -76,7 +77,7 @@ function KitchenTicket({
   isFresh,
   onChanged,
 }: {
-  order: KitchenOrder
+  order: KitchenTicket
   now: number
   isFresh: boolean
   onChanged: () => void
@@ -115,9 +116,20 @@ function KitchenTicket({
             )}
             data-testid="kitchen-fulfillment"
           >
-            {order.fulfillment === "PICKUP" ? <Store className="size-4" /> : <Bike className="size-4" />}
+            {order.fulfillment === "PICKUP" ? (
+              <Store className="size-4" />
+            ) : order.fulfillment === "DINE_IN" ? (
+              <UtensilsCrossed className="size-4" />
+            ) : (
+              <Bike className="size-4" />
+            )}
             {dict?.enums?.fulfillment?.[order.fulfillment]}
           </span>
+          {order.fulfillment === "DINE_IN" && order.tableLabel && (
+            <span className="rounded-xl bg-primary px-3 py-1 text-2xl font-black leading-none text-primary-foreground" data-testid="kitchen-table">
+              {interpolate(dict?.order?.tableChip ?? "Table {label}", { label: order.tableLabel })}
+            </span>
+          )}
           <Elapsed since={order.placedAt} now={now} className="text-sm" />
         </div>
       </header>

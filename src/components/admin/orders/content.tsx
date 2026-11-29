@@ -79,7 +79,14 @@ export function OrdersContent({
                     </Link>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{fmt.format(o.createdAt)}</TableCell>
-                  <TableCell>{o.customerName || dict.cashier.walkIn}</TableCell>
+                  <TableCell>
+                    {o.customerName || dict.cashier.walkIn}
+                    {o.tableLabel && (
+                      <span className="ms-2 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground" data-testid="order-table">
+                        {interpolate(dict.order.tableChip, { label: o.tableLabel })}
+                      </span>
+                    )}
+                  </TableCell>
                   <TableCell>{dict.enums.orderStatus[o.status]}</TableCell>
                   <TableCell className="whitespace-nowrap">
                     {o.payment ? `${dict.enums.paymentMethod[o.payment.method]} · ${dict.enums.paymentStatus[o.payment.status]}` : "—"}

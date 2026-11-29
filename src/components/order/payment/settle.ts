@@ -5,6 +5,7 @@ import type { PaymentAttemptStatus } from "@/generated/prisma/client"
 import { db } from "@/lib/db"
 import { getRequestToPayStatus, MomoError } from "@/lib/momo/client"
 import { getMomoConfig } from "@/lib/momo/config"
+import { notifyOrderLater } from "@/lib/whatsapp/order-updates"
 
 /**
  * The only code path that marks a MoMo payment PAID. It always re-reads the
@@ -65,6 +66,7 @@ async function closeAttempt(id: string, status: Exclude<PaymentAttemptStatus, "P
 }
 
 async function settlePaid(attempt: AttemptRow, receipt: string | null): Promise<void> {
+  let placedOrderId: string | null = null
   await db.$transaction(async (tx) => {
     const now = new Date()
     const moved = await tx.paymentAttempt.updateMany({
@@ -95,6 +97,7 @@ async function settlePaid(attempt: AttemptRow, receipt: string | null): Promise<
       data: { status: "CONFIRMED", confirmedAt: now, placedAt: now },
     })
     if (placed.count === 1) {
+      placedOrderId = orderId
       await tx.orderStatusHistory.create({
         data: { orderId, from: "AWAITING_PAYMENT", to: "CONFIRMED", event: "STATUS", note: "MoMo paid" },
       })
@@ -103,6 +106,8 @@ async function settlePaid(attempt: AttemptRow, receipt: string | null): Promise<
       await tx.order.updateMany({ where: { id: orderId, placedAt: null }, data: { placedAt: now } })
     }
   })
+  // Paid and placed: tell the guest (best effort, after the money is safe).
+  if (placedOrderId) notifyOrderLater(placedOrderId, "confirmed")
 }
 
 /**

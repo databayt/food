@@ -33,6 +33,10 @@ const TIER_CONFIG = {
    * with bcrypt and real passwords 20 per 10 min is still no brute force.
    */
   auth: { limit: 20, windowMs: 10 * 60_000, window: "10 m" },
+  /** Desktop POS pairing attempts — per client IP (a 6-digit code must not be guessable). */
+  pair: { limit: 10, windowMs: 10 * 60_000, window: "10 m" },
+  /** Desktop POS pairing attempts — all clients together. */
+  "pair-all": { limit: 60, windowMs: 10 * 60_000, window: "10 m" },
   /** Staff mutations — per user. */
   mutation: { limit: 60, windowMs: 60_000, window: "1 m" },
   /** Image uploads — per user. */

@@ -26,14 +26,22 @@ export type NewOrder = {
   fulfillment: FulfillmentType
   /** A phone links the order to a Customer row; a counter walk-in may have none. */
   customer: { name: string; phone: string | null }
+  /** DINE_IN: the table the guest scanned; the label is stored as it reads today. */
+  table?: { id: string; label: string } | null
   delivery: { address: string; lat: number | null; lng: number | null; accuracy: number | null } | null
   note: string | null
   lines: ResolvedOrderLine[]
   totals: { subtotal: number; deliveryFee: number; total: number }
   /** `paid` = the cashier took the money at the counter, right now. */
-  payment: { method: PaymentMethod; paid?: { recordedById: string; reference: string | null } }
-  /** Staff member who rang the order up (POS); null for a guest. */
+  payment: { method: PaymentMethod; paid?: { recordedById: string | null; reference: string | null } }
+  /** Staff member who rang the order up (POS); null for a guest or a paired device. */
   actorId?: string | null
+  /** Paired desktop POS that rang the order up (api/pos). */
+  deviceId?: string | null
+  /** The desktop's own ticket number for an order rung up offline. */
+  offlineTicket?: string | null
+  /** Free text on the first history row (who/where it came from). */
+  historyNote?: string | null
 }
 
 const ORDER_REF = { id: true, number: true, publicToken: true, status: true, payment: { select: { id: true } } } as const
@@ -56,7 +64,7 @@ function isUniqueViolation(error: unknown, field: string): boolean {
 export async function insertOrder(input: NewOrder): Promise<OrderRef & { created: boolean }> {
   const now = new Date()
   const { stage, customer, delivery, payment, actorId = null } = input
-  const statusRow = { from: null, to: stage, event: "STATUS", actorId }
+  const statusRow = { from: null, to: stage, event: "STATUS", actorId, note: input.historyNote ?? null }
   try {
     const order = await db.$transaction(async (tx) => {
       const customerRow = customer.phone
@@ -70,10 +78,14 @@ export async function insertOrder(input: NewOrder): Promise<OrderRef & { created
         data: {
           publicToken: generateTrackingToken(),
           idempotencyKey: input.idempotencyKey,
+          deviceId: input.deviceId ?? null,
+          offlineTicket: input.offlineTicket ?? null,
           status: stage,
           placedAt: stage === "AWAITING_PAYMENT" ? null : now,
           confirmedAt: stage === "CONFIRMED" ? now : null,
           fulfillment: input.fulfillment,
+          tableId: input.table?.id ?? null,
+          tableLabel: input.table?.label ?? null,
           locale: input.locale,
           customerId: customerRow?.id ?? null,
           customerName: customer.name,

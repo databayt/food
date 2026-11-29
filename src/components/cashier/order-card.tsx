@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { Bike, Loader2, MapPin, Phone, Send, Store } from "lucide-react"
+import { Armchair, Bike, Loader2, MapPin, Phone, Send, Store } from "lucide-react"
 import { toast } from "sonner"
 
 import { WhatsAppIcon } from "@/components/atom/icons"
@@ -32,8 +32,9 @@ import { BRAND_NAME } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 import { markDispatched, markPaid, refundPayment, transitionOrder } from "./actions"
+import { RiderPicker } from "./rider-picker"
 import { riderMessage, shareOnWhatsApp, type RiderTemplates } from "./rider-message"
-import type { CashierOrder } from "./types"
+import type { CashierOrder, RiderOption } from "./types"
 
 const STATUS_TONE: Record<string, string> = {
   AWAITING_PAYMENT: "bg-muted text-muted-foreground",
@@ -50,11 +51,16 @@ export function OrderCard({
   now,
   isFresh,
   onChanged,
+  riders = [],
+  lang = "en",
 }: {
   order: CashierOrder
   now: number
   isFresh: boolean
   onChanged: () => void
+  /** Our own active riders; empty = fall back to sharing through WhatsApp's chat picker. */
+  riders?: RiderOption[]
+  lang?: string
 }) {
   const dict = useDictionary()
   const [pending, startTransition] = useTransition()
@@ -167,8 +173,16 @@ export function OrderCard({
           </a>
         )}
         <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
-          {order.fulfillment === "PICKUP" ? <Store className="size-3.5" /> : <Bike className="size-3.5" />}
-          {dict?.enums?.fulfillment?.[order.fulfillment]}
+          {order.fulfillment === "PICKUP" ? (
+            <Store className="size-3.5" />
+          ) : order.fulfillment === "DINE_IN" ? (
+            <Armchair className="size-3.5" />
+          ) : (
+            <Bike className="size-3.5" />
+          )}
+          {order.fulfillment === "DINE_IN" && order.tableLabel
+            ? interpolate(dict?.cashier?.table ?? "Table {label}", { label: order.tableLabel })
+            : dict?.enums?.fulfillment?.[order.fulfillment]}
         </span>
       </div>
       {order.deliveryAddress && (
@@ -180,7 +194,7 @@ export function OrderCard({
       {order.dispatchedAt && order.status === "READY" && (
         <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-900" data-testid="on-the-way">
           <Bike className="size-3.5" />
-          {dict?.cashier?.onTheWay} · <Elapsed since={order.dispatchedAt} now={now} className="text-sky-900" />
+          {order.riderName ? interpolate(dict?.cashier?.onTheWayWith ?? "On the way with {rider}", { rider: order.riderName }) : dict?.cashier?.onTheWay} · <Elapsed since={order.dispatchedAt} now={now} className="text-sky-900" />
         </p>
       )}
 
@@ -210,7 +224,27 @@ export function OrderCard({
               {dict?.cashier?.whatsapp}
             </a>
           )}
-          {riderChat && (
+          {riderChat && awaitingRider && riders.length > 0 && (
+            <RiderPicker
+              orderId={order.id}
+              number={order.number}
+              status={order.status}
+              riders={riders}
+              lang={lang}
+              onDone={onChanged}
+              trigger={
+                <button
+                  type="button"
+                  className="flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 text-xs font-medium"
+                  data-testid="send-to-rider"
+                >
+                  <Send className="size-4" />
+                  {dict?.cashier?.sendToRider}
+                </button>
+              }
+            />
+          )}
+          {riderChat && !(awaitingRider && riders.length > 0) && (
             <a
               href={riderChat}
               target="_blank"

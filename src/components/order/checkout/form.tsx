@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ArrowLeft, ArrowRight, Bike, Loader2, LocateFixed, MapPin, Store, Banknote, Smartphone, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, Bike, Loader2, LocateFixed, MapPin, Store, Banknote, Smartphone, UtensilsCrossed, X } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
@@ -47,6 +47,9 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
   const hydrated = useCartHydrated()
   const lines = useCart((s) => s.lines)
   const clearCart = useCart((s) => s.clear)
+  // A guest who scanned a table QR eats in: no pickup/delivery choice, no address.
+  const table = useCart((s) => s.table)
+  const clearTable = useCart((s) => s.clearTable)
   const items = useMemo(() => indexMenu(menu), [menu])
   const resolved = resolveCart(lines, items)
   const subtotal = cartSubtotal(resolved)
@@ -96,7 +99,15 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const fulfillment = useWatch({ control: form.control, name: "fulfillment" })
+  // The table QR decides the fulfillment; clearing it restores the guest's own choice.
+  useEffect(() => {
+    if (table) form.setValue("fulfillment", "DINE_IN")
+    else if (form.getValues("fulfillment") === "DINE_IN") form.setValue("fulfillment", fulfillments[0] ?? "PICKUP")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [table])
+
+  const chosenFulfillment = useWatch({ control: form.control, name: "fulfillment" })
+  const fulfillment: CheckoutFormValues["fulfillment"] = table ? "DINE_IN" : chosenFulfillment
   const paymentMethod = useWatch({ control: form.control, name: "paymentMethod" })
   const deliveryFee = fulfillment === "DELIVERY" ? settings.deliveryFee : 0
   const total = subtotal + deliveryFee
@@ -111,8 +122,10 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
       toast.error(errorText("ITEM_UNAVAILABLE"))
       return
     }
-    // A different payment or fulfillment is a different order, not a retry.
-    const idempotencyKey = getCheckoutKey(`${cartSignature(lines)}|${values.paymentMethod}|${values.fulfillment}`)
+    const dineIn = !!table
+    const fulfillmentType = dineIn ? "DINE_IN" : values.fulfillment
+    // A different payment, fulfillment or table is a different order, not a retry.
+    const idempotencyKey = getCheckoutKey(`${cartSignature(lines)}|${values.paymentMethod}|${fulfillmentType}|${table?.code ?? ""}`)
     startTransition(async () => {
       let res: Awaited<ReturnType<typeof createOrder>>
       try {
@@ -120,8 +133,11 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
           idempotencyKey,
           locale: lang,
           ...values,
+          fulfillment: fulfillmentType,
+          tableCode: table?.code,
+          address: dineIn ? "" : values.address,
           momoPhone: momoPush ? values.momoPhone.trim() : "",
-          location: values.fulfillment === "DELIVERY" ? location : null,
+          location: fulfillmentType === "DELIVERY" ? location : null,
           lines: lines.map(({ itemId, optionIds, quantity, note }) => ({ itemId, optionIds, quantity, note })),
         })
       } catch {
@@ -137,6 +153,8 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
           if (res.errors.momoPhone) setShowMomoNumber(true)
         }
         toast.error(errorText(res.error) ?? errorText("GENERIC"))
+        // The table was switched off or its QR reissued: the guest orders takeaway instead.
+        if (res.error === "TABLE_UNAVAILABLE") clearTable()
         // Fresh menu rows mark the sold-out lines right here in the list.
         if (res.error === "ITEM_UNAVAILABLE" || res.error === "INVALID_MODIFIER") router.refresh()
         return
@@ -151,10 +169,11 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
       rememberCustomer({
         name: values.name.trim(),
         phone: values.phone.trim(),
-        fulfillment: values.fulfillment,
+        // Dine-in is a visit, not a preference: keep the pickup/delivery choice from last time.
+        fulfillment: dineIn ? (getRememberedCustomer()?.fulfillment ?? undefined) : values.fulfillment === "DINE_IN" ? undefined : values.fulfillment,
         paymentMethod: values.paymentMethod,
-        address: values.address.trim() || undefined,
-        location: values.fulfillment === "DELIVERY" && location ? location : undefined,
+        address: dineIn ? undefined : values.address.trim() || undefined,
+        location: fulfillmentType === "DELIVERY" && location ? location : undefined,
         momoPhone: momoPush && values.momoPhone.trim() ? values.momoPhone.trim() : undefined,
       })
       clearCheckoutKey()
@@ -165,7 +184,7 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
     })
   }
 
-  const canSubmit = settings.isOpen && fulfillments.length > 0 && methods.length > 0
+  const canSubmit = settings.isOpen && (!!table || fulfillments.length > 0) && methods.length > 0
 
   return (
     <main id="main-content" className="mx-auto max-w-lg px-4 pb-40 pt-4">
@@ -253,7 +272,24 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
               />
             </section>
 
-            {fulfillments.length > 0 && (
+            {table && (
+              <section className="space-y-2" data-testid="dine-in-table">
+                <h2 className="text-lg font-semibold sm:text-lg lg:text-lg">{dict?.checkout?.fulfillment ?? "How do you want it?"}</h2>
+                <div className="flex items-start gap-3 rounded-xl border border-foreground bg-muted/60 p-3 ring-1 ring-foreground">
+                  <UtensilsCrossed className="mt-0.5 size-5 text-foreground" />
+                  <div className="flex-1">
+                    <p className="font-semibold text-foreground">{interpolate(dict?.order?.tableChip ?? "Table {label}", { label: table.label })}</p>
+                    <p className="text-sm text-muted-foreground">{dict?.checkout?.tableHint}</p>
+                  </div>
+                  <Button type="button" variant="ghost" size="sm" className="shrink-0 rounded-full" onClick={clearTable} data-testid="table-clear">
+                    <X />
+                    {dict?.order?.tableSwitch}
+                  </Button>
+                </div>
+              </section>
+            )}
+
+            {!table && fulfillments.length > 0 && (
               <section className="space-y-3">
                 <h2 className="text-lg font-semibold sm:text-lg lg:text-lg">{dict?.checkout?.fulfillment ?? "How do you want it?"}</h2>
                 <ChoiceGroup

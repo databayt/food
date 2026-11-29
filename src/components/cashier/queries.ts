@@ -1,5 +1,6 @@
 import "server-only"
 
+import type { Prisma } from "@/generated/prisma/client"
 import type { Locale } from "@/components/internationalization/config"
 import { db } from "@/lib/db"
 import { snapshotName } from "@/lib/order/localize"
@@ -32,6 +33,48 @@ export function toQueueItems(
   }))
 }
 
+export const cashierOrderSelect = {
+  id: true,
+  number: true,
+  status: true,
+  fulfillment: true,
+  createdAt: true,
+  placedAt: true,
+  customerName: true,
+  customerPhone: true,
+  deliveryAddress: true,
+  deliveryLat: true,
+  deliveryLng: true,
+  deliveryAccuracy: true,
+  dispatchedAt: true,
+  tableLabel: true,
+  rider: { select: { name: true } },
+  note: true,
+  total: true,
+  cancelReason: true,
+  payment: { select: { method: true, status: true, reference: true, provider: true } },
+  items: itemSelect,
+} as const
+
+type CashierOrderRow = Prisma.OrderGetPayload<{ select: typeof cashierOrderSelect }>
+
+export function toCashierOrder(o: CashierOrderRow, locale: Locale): CashierOrder {
+  const { rider, ...rest } = o
+  return {
+    ...rest,
+    riderName: rider?.name ?? null,
+    createdAt: o.createdAt.toISOString(),
+    placedAt: (o.placedAt ?? o.createdAt).toISOString(),
+    dispatchedAt: o.dispatchedAt?.toISOString() ?? null,
+    items: toQueueItems(o.items, locale),
+  }
+}
+
+export async function getCashierOrder(id: string, locale: Locale): Promise<CashierOrder | null> {
+  const row = await db.order.findUnique({ where: { id }, select: cashierOrderSelect })
+  return row ? toCashierOrder(row, locale) : null
+}
+
 /**
  * Active orders (oldest first) plus today's completed/cancelled ones. Only
  * PLACED orders: a MoMo order waiting for its PIN (or one never paid) is not
@@ -48,32 +91,7 @@ export async function getCashierQueue(locale: Locale): Promise<CashierOrder[]> {
     },
     orderBy: { placedAt: "asc" },
     take: 200,
-    select: {
-      id: true,
-      number: true,
-      status: true,
-      fulfillment: true,
-      createdAt: true,
-      placedAt: true,
-      customerName: true,
-      customerPhone: true,
-      deliveryAddress: true,
-      deliveryLat: true,
-      deliveryLng: true,
-      deliveryAccuracy: true,
-      dispatchedAt: true,
-      note: true,
-      total: true,
-      cancelReason: true,
-      payment: { select: { method: true, status: true, reference: true, provider: true } },
-      items: itemSelect,
-    },
+    select: cashierOrderSelect,
   })
-  return orders.map((o) => ({
-    ...o,
-    createdAt: o.createdAt.toISOString(),
-    placedAt: (o.placedAt ?? o.createdAt).toISOString(),
-    dispatchedAt: o.dispatchedAt?.toISOString() ?? null,
-    items: toQueueItems(o.items, locale),
-  }))
+  return orders.map((o) => toCashierOrder(o, locale))
 }

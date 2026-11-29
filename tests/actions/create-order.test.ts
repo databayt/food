@@ -14,6 +14,8 @@ const state = vi.hoisted(() => ({
   momo: false,
   /** The customer row already stored for the phone, if any. */
   knownCustomer: null as { name: string } | null,
+  /** Tables the QR codes point at (code → row). */
+  tables: new Map<string, { id: string; code: string; label: string; active: boolean }>(),
 }))
 
 vi.mock("@/lib/momo/config", async (importOriginal) => {
@@ -72,6 +74,12 @@ vi.mock("@/lib/db", async () => {
       ),
     },
     customer: { findUnique: vi.fn(async () => state.knownCustomer) },
+    table: {
+      findFirst: vi.fn(async ({ where }: { where: { code: string; active: boolean } }) => {
+        const t = state.tables.get(where.code)
+        return t && t.active === where.active ? { id: t.id, code: t.code, label: t.label } : null
+      }),
+    },
     order: {
       findUnique: vi.fn(async ({ where }: { where: { idempotencyKey: string } }) => state.existingByKey.get(where.idempotencyKey) ?? null),
     },
@@ -165,6 +173,10 @@ beforeEach(() => {
   state.rateLimited = false
   state.momo = false
   state.knownCustomer = null
+  state.tables = new Map([
+    ["abcdefgh23", { id: "t-4", code: "abcdefgh23", label: "4", active: true }],
+    ["inactive23", { id: "t-9", code: "inactive23", label: "9", active: false }],
+  ])
 })
 
 // ---- tests -----------------------------------------------------------------
@@ -460,5 +472,48 @@ describe("createOrder — MoMo pay-then-place", () => {
     expect(res.success && res.data.awaitingPayment).toBeFalsy()
     expect(momoOrder().status).toBe("NEW")
     expect(sendMomoPrompt).not.toHaveBeenCalled()
+  })
+})
+
+describe("createOrder — dine-in by table QR", () => {
+  const dineIn = (over: Record<string, unknown> = {}) => input({ fulfillment: "DINE_IN", tableCode: "abcdefgh23", ...over })
+
+  it("resolves the table by code and snapshots its label", async () => {
+    const res = await createOrder(dineIn())
+    expect(res.success).toBe(true)
+    const order = committedOrder() as unknown as { fulfillment: string; tableId: string; tableLabel: string; deliveryFee: number; deliveryAddress: string | null; status: string; total: number }
+    expect(order).toMatchObject({ fulfillment: "DINE_IN", tableId: "t-4", tableLabel: "4", deliveryFee: 0, deliveryAddress: null, status: "NEW", total: 7000 })
+  })
+
+  it("cash dine-in waits for the cashier even when pickup and delivery are switched off", async () => {
+    state.settings = { ...SETTINGS, pickupEnabled: false, deliveryEnabled: false }
+    const res = await createOrder(dineIn({ paymentMethod: "CASH" }))
+    expect(res.success).toBe(true)
+    expect((committedOrder() as unknown as { status: string }).status).toBe("NEW")
+  })
+
+  it("takes MoMo push-to-pay like any order", async () => {
+    state.momo = true
+    const res = await createOrder(dineIn({ paymentMethod: "MOMO" }))
+    expect(res.success && res.data.awaitingPayment).toBe(true)
+    expect(sendMomoPrompt).toHaveBeenCalledTimes(1)
+  })
+
+  it("rejects an unknown, malformed or switched-off table", async () => {
+    for (const tableCode of ["zzzzzzzzzz", "inactive23", "x"]) {
+      const res = await createOrder(dineIn({ tableCode }))
+      expect(res).toMatchObject({ success: false, error: "TABLE_UNAVAILABLE" })
+    }
+    expect(state.committed).toHaveLength(0)
+  })
+
+  it("requires a code for DINE_IN", async () => {
+    const res = await createOrder(dineIn({ tableCode: undefined }))
+    expect(res).toMatchObject({ success: false, errors: { tableCode: "TABLE_REQUIRED" } })
+  })
+
+  it("ignores a table code on a pickup order", async () => {
+    await createOrder(input({ tableCode: "abcdefgh23" }))
+    expect(committedOrder()).not.toMatchObject({ tableId: "t-4" })
   })
 })

@@ -83,7 +83,10 @@
     "orderAgain": "Order again",
     "track": "Track",
     "reorderSkipped": "Some items are no longer available and were not added.",
-    "reorderAdded": "Items added to your order"
+    "reorderAdded": "Items added to your order",
+    "tableChip": "Table {label}",
+    "tableSwitch": "Order for takeaway instead",
+    "tableInvalid": "That table code isn't active, so this is the normal menu. Ask our staff for help."
   },
   "cart": {
     "title": "Your order",
@@ -140,7 +143,8 @@
     "sendingPrompt": "Sending the PIN prompt…",
     "addNote": "Add a note for the kitchen",
     "momoOtherNumber": "Pay from another MoMo number",
-    "momoPayHint": "Next, approve the payment with your MoMo PIN. Your order is placed as soon as it is paid."
+    "momoPayHint": "Next, approve the payment with your MoMo PIN. Your order is placed as soon as it is paid.",
+    "tableHint": "We bring it to your table."
   },
   "track": {
     "title": "Order #{number}",
@@ -194,7 +198,9 @@
     "momoPlaceHint": "Your order goes to the kitchen as soon as it's paid.",
     "momoOtherNumber": "Pay from another number",
     "payCashInstead": "Pay cash instead",
-    "paidPlaced": "Paid — your order is placed!"
+    "paidPlaced": "Paid — your order is placed!",
+    "withRider": "On the way with {name}",
+    "table": "Table {label}"
   },
   "auth": {
     "title": "Staff sign in",
@@ -269,10 +275,31 @@
       "items": "Items:",
       "note": "Note: {note}",
       "collect": "Collect: {amount} ({method})",
-      "paid": "Paid — collect nothing."
+      "paid": "Paid — collect nothing.",
+      "link": "When delivered, tap here: {url}"
     },
     "momoAuto": "MoMo auto",
-    "walkIn": "Walk-in"
+    "walkIn": "Walk-in",
+    "table": "Table {label}",
+    "onTheWayWith": "On the way with {rider}",
+    "sentToRider": "Sent to {rider}",
+    "openChat": "WhatsApp isn't linked: send the message to {rider} yourself.",
+    "pickRider": "Who takes order #{number}?",
+    "pickRiderHint": "They get the job on WhatsApp with the map pin.",
+    "inbox": {
+      "title": "Inbox",
+      "notConfigured": "WhatsApp isn't set up yet, so replies open a WhatsApp chat on this device.",
+      "notPaired": "The restaurant phone isn't linked to WhatsApp yet. Replies open a WhatsApp chat instead.",
+      "unreachable": "Can't reach the WhatsApp service right now. Replies open a WhatsApp chat instead.",
+      "empty": "No messages yet.",
+      "you": "You:",
+      "thread": "Conversation",
+      "pick": "Pick a conversation.",
+      "send": "Send",
+      "failed": "Not sent",
+      "sendFailed": "Not sent from here: the WhatsApp chat opened instead.",
+      "placeholder": "Reply to {name}"
+    }
   },
   "kitchen": {
     "title": "Kitchen",
@@ -330,7 +357,10 @@
       "modifiers": "Extras & options",
       "orders": "Order history",
       "staff": "Staff",
-      "qr": "QR code"
+      "devices": "Devices",
+      "qr": "QR code",
+      "tables": "Tables",
+      "riders": "Riders"
     },
     "settings": {
       "title": "Restaurant settings",
@@ -443,13 +473,64 @@
       "active": "Active",
       "you": "You"
     },
+    "devices": {
+      "title": "Devices",
+      "add": "Add device",
+      "hint": "Desktop cashier apps paired to this restaurant. Revoke a lost or retired computer here.",
+      "empty": "No devices yet.",
+      "name": "Device",
+      "lastSeen": "Last seen",
+      "never": "Never",
+      "statusLabel": "Status",
+      "pending": "Waiting to pair",
+      "expired": "Code expired",
+      "active": "Active",
+      "revoked": "Revoked",
+      "unpaired": "Not paired yet",
+      "codeTitle": "Pairing code",
+      "codeHint": "Enter this code in the desktop app within 10 minutes. It works once.",
+      "close": "Done",
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke this device? It will stop working immediately.",
+      "expiresAt": "Valid until {time}"
+    },
     "qr": {
       "title": "Menu QR code",
       "hint": "Print it for tables, the counter and flyers. Scanning it opens the menu.",
       "language": "Menu language",
       "print": "Print",
       "download": "Download PNG",
-      "scan": "Scan to order"
+      "scan": "Scan to order",
+      "kind": "QR type",
+      "takeaway": "Takeaway",
+      "tables": "Tables",
+      "noTables": "No active tables. Add one under Tables."
+    },
+    "tables": {
+      "title": "Tables",
+      "hint": "One QR code per table. A guest who scans it orders for that table and staff bring the food — no pickup or address.",
+      "add": "Add table",
+      "label": "Table name or number",
+      "labelPlaceholder": "4",
+      "code": "Code",
+      "active": "Active",
+      "sortOrder": "Sort order",
+      "empty": "No tables yet. Add one to print its QR code.",
+      "regenerate": "Regenerate code",
+      "regenerateTitle": "Regenerate this table's code?",
+      "regenerateBody": "The QR code already printed for table {label} will stop working. Print and place the new one.",
+      "regenerateConfirm": "Regenerate",
+      "regenerated": "New code ready. Print the QR again."
+    },
+    "riders": {
+      "title": "Riders",
+      "hint": "Your own moto riders. The cashier sends a delivery to one with a single tap.",
+      "add": "Add rider",
+      "name": "Name",
+      "phone": "WhatsApp phone",
+      "active": "Active",
+      "remove": "Delete rider",
+      "empty": "No riders yet."
     }
   },
   "enums": {
@@ -525,7 +606,10 @@
     "MOMO_NUMBER_INVALID": "Enter an MTN MoMo number, e.g. 078 123 4567.",
     "MOMO_NOT_FOUND": "MoMo couldn't find that payment.",
     "TENDER_SHORT": "The cash received is less than the total.",
-    "PHONE_REQUIRED": "Enter the customer’s phone number."
+    "PHONE_REQUIRED": "Enter the customer’s phone number.",
+    "LABEL_REQUIRED": "Enter the table name or number.",
+    "TABLE_UNAVAILABLE": "This table isn't available any more. Order for pickup instead, or ask our staff.",
+    "TABLE_REQUIRED": "Scan the QR on your table to order dine-in."
   },
   "pwa": {
     "appDesc": "Order faster. Opens full screen, like an app.",
@@ -542,5 +626,29 @@
     },
     "offlineTitle": "You're offline",
     "offlineBody": "Check your connection, then try again. Your cart is still saved on this phone."
+  },
+  "whatsapp": {
+    "autoReply": "Hello! Welcome to {restaurant}. See the menu and order here: {url}",
+    "confirmed": "Hi {name}, we got your order #{number} and it's confirmed. Follow it here: {url}",
+    "readyPickup": "Hi {name}, order #{number} is ready to collect. {url}",
+    "onTheWay": "Hi {name}, order #{number} is on the way with {rider}. Follow it here: {url}",
+    "onTheWayNoRider": "Hi {name}, order #{number} is on the way. Follow it here: {url}",
+    "completed": "Thank you {name}! Order #{number} is complete. Enjoy your meal and see you again.",
+    "riderLink": "When delivered, tap here: {url}"
+  },
+  "rider": {
+    "title": "Delivery #{number}",
+    "address": "Address",
+    "openMap": "Open in Maps",
+    "noPin": "No map pin: ask the cashier to confirm the place.",
+    "items": "Items",
+    "collect": "Collect from the customer",
+    "paid": "Already paid: collect nothing.",
+    "delivered": "Delivered",
+    "deliveredCash": "Delivered, cash collected",
+    "done": "Delivered. Thank you!",
+    "doneHint": "You can close this page.",
+    "invalid": "This delivery link is no longer valid.",
+    "invalidHint": "It may already be delivered. Ask the restaurant if you are unsure."
   }
 }

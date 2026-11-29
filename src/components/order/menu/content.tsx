@@ -10,9 +10,20 @@ import { CartBar } from "./cart-bar"
 import { MenuBoard } from "./menu-board"
 import { getMenu } from "./queries"
 import { RecentOrders } from "./recent-orders"
+import { TableChip, TableSync } from "./table-chip"
 
 /** /[lang]/order — the QR landing: SCAN → CHOOSE → ORDER. */
-export async function OrderMenuContent({ lang }: { lang: Locale }) {
+export async function OrderMenuContent({
+  lang,
+  table = null,
+  tableInvalid = false,
+}: {
+  lang: Locale
+  /** The active table the QR (`?t=`) resolved to, if any. */
+  table?: { code: string; label: string } | null
+  /** `?t=` was given but names no active table. */
+  tableInvalid?: boolean
+}) {
   const [dict, restaurant, menu] = await Promise.all([getDictionary(lang), getRestaurant(), getMenu(lang)])
   const canOrder = restaurant.isOpen
 
@@ -20,6 +31,10 @@ export async function OrderMenuContent({ lang }: { lang: Locale }) {
     <div className="min-h-dvh bg-muted">
       <SiteHeader lang={lang} logoUrl={restaurant.logoUrl} />
       <main id="main-content" className="pb-32">
+        <TableSync table={table} invalid={tableInvalid} />
+        <div className="mx-auto flex max-w-5xl justify-center px-4 pt-3 empty:hidden">
+          <TableChip />
+        </div>
         <MenuBanner dict={dict} isOpen={restaurant.isOpen} whatsappNumber={restaurant.whatsappNumber} />
         <RecentOrders lang={lang} menu={menu} canOrder={canOrder} />
         <MenuBoard menu={menu} canOrder={canOrder} />

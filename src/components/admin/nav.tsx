@@ -7,7 +7,7 @@ import type { Locale } from "@/components/internationalization/config"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
 import { cn } from "@/lib/utils"
 
-const ITEMS = ["orders", "menu", "categories", "modifiers", "settings", "staff", "qr"] as const
+const ITEMS = ["orders", "menu", "categories", "modifiers", "settings", "staff", "tables", "riders", "devices", "qr"] as const
 
 /** Admin sub-navigation: start-side list on desktop, scrolling chips on phones. */
 export function AdminNav({ lang }: { lang: Locale }) {

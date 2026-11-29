@@ -8,6 +8,7 @@ import { db } from "@/lib/db"
 import { getMomoConfig, toMomoPayer } from "@/lib/momo/config"
 import { findOrderByKey, insertOrder, type OrderRef } from "@/lib/order/create"
 import { computeOrderTotals } from "@/lib/order/pricing"
+import { resolveTable } from "@/lib/order/table"
 import { assertRateLimit, getClientId, RateLimitError } from "@/lib/rate-limit"
 
 import { sendMomoPrompt } from "../payment/prompt"
@@ -65,7 +66,11 @@ export async function createOrder(input: unknown): Promise<ActionResponse<Create
 
   const settings = await db.restaurant.findUnique({ where: { id: "default" } })
   if (!settings?.isOpen) return fail("RESTAURANT_CLOSED")
-  if (data.fulfillment === "PICKUP" ? !settings.pickupEnabled : !settings.deliveryEnabled) {
+  // Dine-in is gated by the table itself (an active table with a printed QR), not by pickup/delivery switches.
+  const table = data.fulfillment === "DINE_IN" ? await resolveTable(data.tableCode) : null
+  if (data.fulfillment === "DINE_IN") {
+    if (!table) return fail("TABLE_UNAVAILABLE", { errors: { tableCode: "TABLE_UNAVAILABLE" } })
+  } else if (data.fulfillment === "PICKUP" ? !settings.pickupEnabled : !settings.deliveryEnabled) {
     return fail("FULFILLMENT_DISABLED")
   }
   if (data.paymentMethod === "CASH" ? !settings.cashEnabled : !settings.momoEnabled) {
@@ -103,6 +108,7 @@ export async function createOrder(input: unknown): Promise<ActionResponse<Create
       locale: data.locale,
       stage: momo ? "AWAITING_PAYMENT" : "NEW",
       fulfillment: data.fulfillment,
+      table: table ? { id: table.id, label: table.label } : null,
       // Orders.customerName is required: a guest who gave no name is shown by their phone's last 4 digits.
       customer: { name: customerName, phone: data.phone },
       delivery: isDelivery

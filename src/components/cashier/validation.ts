@@ -22,3 +22,10 @@ export const RefundSchema = z.object({
 export const DispatchSchema = z.object({
   orderId: z.string().min(1).max(40),
 })
+
+export const DispatchToRiderSchema = z.object({
+  orderId: z.string().min(1).max(40),
+  riderId: z.string().min(1).max(40),
+  /** The status the cashier saw (must be READY). */
+  expectedStatus: z.string().min(1).max(20),
+})

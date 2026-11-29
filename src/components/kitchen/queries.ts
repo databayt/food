@@ -1,16 +1,17 @@
 import "server-only"
 
 import { toQueueItems } from "@/components/cashier/queries"
-import type { KitchenOrder } from "@/components/cashier/types"
 import type { Locale } from "@/components/internationalization/config"
 import { db } from "@/lib/db"
+
+import type { KitchenTicket } from "./types"
 
 /**
  * Kitchen display data. The `select` IS the privacy boundary: customer name,
  * phone, address, payment and totals are never read for this screen. Pickup
  * vs delivery is — the kitchen packs a delivery for the ride.
  */
-export async function getKitchenQueue(locale: Locale): Promise<KitchenOrder[]> {
+export async function getKitchenQueue(locale: Locale): Promise<KitchenTicket[]> {
   const orders = await db.order.findMany({
     where: { status: { in: ["CONFIRMED", "PREPARING"] } },
     orderBy: { placedAt: "asc" },
@@ -20,6 +21,7 @@ export async function getKitchenQueue(locale: Locale): Promise<KitchenOrder[]> {
       number: true,
       status: true,
       fulfillment: true,
+      tableLabel: true,
       createdAt: true,
       placedAt: true,
       note: true,

@@ -11,7 +11,7 @@ import { match } from "@formatjs/intl-localematcher";
 import Negotiator from "negotiator";
 
 import { i18n } from "@/components/internationalization/config";
-import { apiAuthPrefix, protectedPrefixes } from "@/routes";
+import { apiAuthPrefix, posApiPrefix, protectedPrefixes } from "@/routes";
 
 const locales: readonly string[] = i18n.locales;
 const isProduction = process.env.NODE_ENV === "production";
@@ -142,6 +142,22 @@ export function proxy(request: NextRequest) {
   forwardHeaders.set("x-request-id", requestId);
   const passThrough = () =>
     NextResponse.next({ request: { headers: forwardHeaders } });
+
+  // The desktop POS (Tauri, its own origin) authenticates with a bearer token,
+  // not a cookie, so there is nothing for CSRF to ride on: no origin check.
+  if (pathname.startsWith(posApiPrefix)) {
+    const cors = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Authorization, Content-Type, If-None-Match",
+      "Access-Control-Expose-Headers": "ETag",
+      "X-Request-Id": requestId,
+    };
+    if (request.method === "OPTIONS") return new NextResponse(null, { status: 204, headers: cors });
+    const response = passThrough();
+    for (const [key, value] of Object.entries(cors)) response.headers.set(key, value);
+    return response;
+  }
 
   if (!pathname.startsWith(apiAuthPrefix) && isOriginMismatch(request)) {
     return new NextResponse("Forbidden: cross-origin request blocked", {

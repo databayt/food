@@ -14,7 +14,8 @@ import { cn } from "@/lib/utils"
 
 import { fetchCashierQueue } from "./actions"
 import { OrderCard } from "./order-card"
-import type { CashierOrder } from "./types"
+import { InboxLink } from "./inbox/inbox-link"
+import type { CashierOrder, RiderOption } from "./types"
 
 type Column = { key: OrderStatus | "DONE"; statuses: OrderStatus[] }
 
@@ -30,7 +31,7 @@ const COLUMNS: Column[] = [
  * Cashier queue — columns by status on large screens, tabs on phones. Each
  * card carries exactly one prominent next action.
  */
-export function CashierContent({ lang, initial }: { lang: Locale; initial: CashierOrder[] }) {
+export function CashierContent({ lang, initial, riders = [] }: { lang: Locale; initial: CashierOrder[]; riders?: RiderOption[] }) {
   const dict = useDictionary()
   const now = useNow()
   const { orders, offline, fresh, acknowledge, refresh } = useLiveQueue(initial, () => fetchCashierQueue(lang), {
@@ -50,6 +51,7 @@ export function CashierContent({ lang, initial }: { lang: Locale; initial: Cashi
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold sm:text-2xl lg:text-3xl">{dict?.cashier?.title ?? "Orders"}</h1>
         <div className="flex items-center gap-2">
+          <InboxLink lang={lang} />
           <SoundToggle />
           <LiveBadge offline={offline} />
         </div>
@@ -104,7 +106,7 @@ export function CashierContent({ lang, initial }: { lang: Locale; initial: Cashi
               ) : (
                 list.map((order) => (
                   <div key={order.id} onPointerDown={() => acknowledge(order.id)}>
-                    <OrderCard order={order} now={now} isFresh={fresh.has(order.id)} onChanged={refresh} />
+                    <OrderCard order={order} now={now} isFresh={fresh.has(order.id)} onChanged={refresh} riders={riders} lang={lang} />
                   </div>
                 ))
               )}

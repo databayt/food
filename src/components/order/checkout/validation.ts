@@ -42,7 +42,9 @@ export const CreateOrderSchema = z
       }
       return normalized
     }),
-    fulfillment: z.enum(["PICKUP", "DELIVERY"]),
+    fulfillment: z.enum(["PICKUP", "DELIVERY", "DINE_IN"]),
+    /** The table QR's code — required for DINE_IN (the server resolves it), ignored otherwise. */
+    tableCode: z.string().trim().toLowerCase().max(20, "TABLE_UNAVAILABLE").optional().transform((v) => v ?? ""),
     address: z.string().max(200, "TOO_LONG").optional().transform((v) => (v ? sanitizeInput(v) : "")),
     location: DeliveryPinSchema.nullable().default(null),
     paymentMethod: z.enum(["CASH", "MOMO"]),
@@ -54,6 +56,9 @@ export const CreateOrderSchema = z
   .superRefine((data, ctx) => {
     if (data.fulfillment === "DELIVERY" && data.address.length < 5) {
       ctx.addIssue({ code: "custom", path: ["address"], message: "ADDRESS_REQUIRED" })
+    }
+    if (data.fulfillment === "DINE_IN" && !data.tableCode) {
+      ctx.addIssue({ code: "custom", path: ["tableCode"], message: "TABLE_REQUIRED" })
     }
   })
 
@@ -82,7 +87,7 @@ export const CheckoutFormSchema = z
       .max(60, "NAME_INVALID")
       .refine((v) => v === "" || v.length >= 2, "NAME_INVALID"),
     phone: z.string().refine((v) => !!normalizeRwandaPhone(v), "PHONE_INVALID"),
-    fulfillment: z.enum(["PICKUP", "DELIVERY"]),
+    fulfillment: z.enum(["PICKUP", "DELIVERY", "DINE_IN"]),
     address: z.string().max(200, "TOO_LONG"),
     paymentMethod: z.enum(["CASH", "MOMO"]),
     momoPhone: z.string().max(20, "MOMO_NUMBER_INVALID"),

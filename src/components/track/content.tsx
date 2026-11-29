@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { Check, CircleX, Copy, MapPin, Navigation, Radio, WifiOff } from "lucide-react"
+import { Armchair, Bike, Check, CircleX, Copy, MapPin, Navigation, Radio, WifiOff } from "lucide-react"
 
 import { Price, Priced } from "@/components/atom/price"
 import type { Locale } from "@/components/internationalization/config"
@@ -173,6 +173,12 @@ export function TrackContent({
           <h1 className="text-3xl font-extrabold tabular-nums sm:text-4xl lg:text-4xl" data-testid="order-number">
             {interpolate(dict?.track?.title ?? "Order #{number}", { number: order.number })}
           </h1>
+          {order.fulfillment === "DINE_IN" && order.tableLabel && (
+            <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground" data-testid="track-table">
+              <Armchair className="size-4" />
+              {interpolate(dict?.track?.table ?? "Table {label}", { label: order.tableLabel })}
+            </p>
+          )}
           {!awaitingPayment && <p className="mt-1 text-sm">{interpolate(dict?.track?.placedAt ?? "Placed at {time}", { time })}</p>}
         </div>
         {!isTerminal(order.status) && (
@@ -201,6 +207,12 @@ export function TrackContent({
       {!awaitingPayment && (
         <section className="mt-6 rounded-2xl border p-4" aria-live="polite" data-testid="order-status" data-status={order.status}>
           <p className="text-lg font-semibold text-foreground">{hint}</p>
+          {onTheWay && order.riderFirstName && (
+            <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-foreground" data-testid="track-rider">
+              <Bike className="size-4" />
+              {interpolate(dict?.track?.withRider ?? "On the way with {name}", { name: order.riderFirstName })}
+            </p>
+          )}
           {cancelled ? (
             <p className="mt-3 flex items-center gap-2 font-medium text-destructive">
               <CircleX className="size-5" />

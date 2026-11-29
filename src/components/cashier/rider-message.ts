@@ -15,6 +15,8 @@ export type RiderTemplates = {
   note: string;
   collect: string;
   paid: string;
+  /** Optional: line carrying the rider's own "Delivered" link. */
+  link?: string;
 };
 
 /**
@@ -24,7 +26,7 @@ export type RiderTemplates = {
 export function riderMessage(
   order: CashierOrder,
   t: RiderTemplates,
-  { restaurant, methodLabel }: { restaurant: string; methodLabel: string },
+  { restaurant, methodLabel, riderUrl }: { restaurant: string; methodLabel: string; riderUrl?: string },
 ): string {
   const pin = orderPin(order);
   const lines: (string | null)[] = [
@@ -49,6 +51,7 @@ export function riderMessage(
           amount: formatRwf(order.total),
           method: methodLabel,
         }),
+    riderUrl && t.link ? interpolate(t.link, { url: riderUrl }) : null,
   ];
   return lines.filter((line): line is string => line !== null).join("\n");
 }

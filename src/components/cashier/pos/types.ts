@@ -6,6 +6,8 @@ export type PosReceipt = {
   placedAt: string
   fulfillment: FulfillmentType
   customerName: string
+  /** Dine-in table label, null otherwise. */
+  tableLabel: string | null
   items: { id: string; name: string; quantity: number; lineTotal: number; modifiers: string[] }[]
   subtotal: number
   deliveryFee: number
