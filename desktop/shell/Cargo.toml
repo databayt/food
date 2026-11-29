@@ -1,0 +1,65 @@
+# charles-pos — the Charles Burgers cashier. Shell only: every feature's Rust lives beside its
+# content.tsx in src/components/<feature>/rust.rs and is wired in by build.rs (the machine convention).
+[package]
+name = "charles-pos"
+version = "0.1.0"
+description = "Charles POS — the offline-capable cashier for Charles Burgers"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[lib]
+name = "charles_pos_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.7.5", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.5", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["process", "io-util", "net", "macros", "rt-multi-thread", "time", "sync"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ts-rs = { version = "12", features = ["serde-json-impl"] }
+# the device token lives in the OS credential store (Keychain / Credential Manager), never in JS.
+keyring = "4.2"
+# the offline outbox + menu cache: one SQLite file in the app data dir.
+rusqlite = { version = "=0.41.1", features = ["bundled"] }
+# every call to the food server goes through Rust: the token never reaches the webview and CORS never applies.
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json"] }
+# kiosk: one window, starts with the computer. notification: new-order alerts.
+tauri-plugin-single-instance = "=2.5.5"
+tauri-plugin-autostart = "=2.7.0"
+tauri-plugin-notification = "=2.8.0"
+# self-update: checks GitHub releases (latest.json), verifies the minisign signature, installs on confirm.
+tauri-plugin-updater = "=2.14.1"
+
+[target.'cfg(windows)'.dependencies]
+# raw printing through the Windows spooler (OpenPrinterW / StartDocPrinterW "RAW" / WritePrinter).
+windows = { version = "=0.62.2", features = ["Win32_Foundation", "Win32_Graphics_Printing", "Win32_Graphics_Gdi"] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["test-util"] }
+
+[lints.rust]
+unsafe_code = "deny"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+module_name_repetitions = "allow"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

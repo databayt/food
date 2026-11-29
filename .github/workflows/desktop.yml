@@ -1,0 +1,102 @@
+name: desktop
+
+# Charles POS (desktop/) — the cashier app. Runs only when desktop/ changes.
+# macOS: fmt, clippy -D warnings, cargo test, typecheck, static export.
+# Windows: the same Rust checks (the winspool printer code only compiles there) + an unsigned .msi.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yml"
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: desktop/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/shell
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      # The Rust build embeds the exported UI (frontendDist ../out), so build it first.
+      - run: pnpm build
+      - name: cargo fmt --check
+        working-directory: desktop/shell
+        run: cargo fmt --check
+      - name: cargo clippy -D warnings
+        working-directory: desktop/shell
+        run: cargo clippy --all-targets -- -D warnings
+      - name: cargo test
+        working-directory: desktop/shell
+        run: cargo test
+      - name: the generated TypeScript types are committed
+        run: git diff --exit-code -- src/components/*/types.ts
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: desktop/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/shell
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: cargo clippy -D warnings (Windows-only code: winspool)
+        working-directory: desktop/shell
+        run: cargo clippy --all-targets -- -D warnings
+      - name: cargo test
+        working-directory: desktop/shell
+        run: cargo test
+      # Unsigned: the updater artifacts need the release key, which only the release workflow has.
+      - name: Build an unsigned .msi
+        run: pnpm tauri build --bundles msi --config '{"bundle":{"createUpdaterArtifacts":false}}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: charles-pos-msi-unsigned
+          path: desktop/shell/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 7

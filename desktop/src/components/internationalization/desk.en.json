@@ -1,0 +1,132 @@
+{
+  "nav": {
+    "sell": "New order",
+    "queue": "Orders",
+    "inbox": "WhatsApp",
+    "settings": "Settings"
+  },
+  "banner": {
+    "offline": "Offline — cash only",
+    "offlinePending": "Offline — cash only, {count} tickets waiting to sync",
+    "syncing": "Syncing {count} ticket(s)…",
+    "dead": "{count} ticket(s) were refused by the server — open Settings",
+    "unauthorized": "This device was removed from the restaurant. Pair it again with a new code."
+  },
+  "pair": {
+    "title": "Pair this till",
+    "hint": "In the web app open Admin → Devices → Add device and enter the 6-digit code shown there.",
+    "server": "Server",
+    "code": "Pairing code",
+    "name": "Device name",
+    "namePlaceholder": "Counter 1",
+    "submit": "Pair",
+    "pairing": "Pairing…",
+    "errors": {
+      "PAIRING_CODE_INVALID": "That code is wrong, expired or already used. Make a new one in Admin → Devices.",
+      "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
+      "NAME_REQUIRED": "Give this device a name.",
+      "VALIDATION": "Check the code and the name."
+    }
+  },
+  "sell": {
+    "noMenu": "No menu yet. Connect to the internet once so the till can download it.",
+    "required": "Required",
+    "upTo": "Up to {max}",
+    "itemNote": "Note for this item (optional)",
+    "addToTicket": "Add to ticket",
+    "momoOffline": "MoMo needs a connection — offline you can take cash.",
+    "deliveryOffline": "Delivery needs a connection.",
+    "offlineNeedsCash": "Offline: enter the cash received to ring this up.",
+    "offlineSaved": "Saved on this till. It prints now and syncs when the connection is back.",
+    "noAnswer": "The server did not answer. Try again, or take cash.",
+    "connectionLost": "Connection lost — still waiting.",
+    "printFailed": "Receipt not printed: {error}",
+    "openDrawer": "Open drawer"
+  },
+  "receipt": {
+    "offline": "OFFLINE {ticket}",
+    "cashGiven": "Cash received",
+    "syncNote": "Offline ticket - will sync"
+  },
+  "queue": {
+    "offline": "Offline — showing the last orders",
+    "needsConnection": "Connect to the internet to see the orders.",
+    "sendToRider": "Send to rider",
+    "pickRider": "Choose a rider",
+    "noRiders": "No active riders. Add one in Admin → Riders.",
+    "notSent": "WhatsApp could not reach {name}. Send this message yourself:",
+    "copy": "Copy"
+  },
+  "inbox": {
+    "needsConnection": "The WhatsApp inbox needs a connection.",
+    "empty": "No conversations yet.",
+    "choose": "Choose a conversation.",
+    "reply": "Write a reply…",
+    "send": "Send",
+    "notSent": "Could not send on WhatsApp.",
+    "connection": {
+      "open": "WhatsApp connected",
+      "connecting": "WhatsApp is connecting…",
+      "close": "WhatsApp is not paired — replies will not send.",
+      "not_configured": "WhatsApp is not set up.",
+      "unreachable": "WhatsApp server unreachable."
+    }
+  },
+  "settings": {
+    "device": "This device",
+    "unpair": "Unpair",
+    "unpairConfirm": "Unpair this till? It will need a new code from Admin → Devices.",
+    "deviceNumber": "Device number",
+    "deviceNumberHint": "Used in offline ticket numbers (D1-0007). Give each till its own.",
+    "language": "Language",
+    "printer": "Receipt printer",
+    "mode": {
+      "browser": "Browser",
+      "lan": "Network",
+      "system": "USB / system",
+      "off": "Off"
+    },
+    "modeHint": {
+      "browser": "Opens the print dialog with an 80 mm receipt. No drawer.",
+      "lan": "Sends ESC/POS straight to the printer's address on port 9100.",
+      "system": "Sends ESC/POS raw to a printer installed on this computer (USB).",
+      "off": "Nothing is printed."
+    },
+    "host": "Printer address",
+    "port": "Port",
+    "systemPrinter": "Printer",
+    "choosePrinter": "Choose a printer…",
+    "refresh": "Refresh list",
+    "columns": "Characters per line",
+    "columnsHint": "48 for 80 mm paper.",
+    "autoPrint": "Print after every sale",
+    "autoPrintHint": "Otherwise use the Print button.",
+    "drawer": "Open the cash drawer on cash sales",
+    "drawerHint": "The drawer plugs into the receipt printer.",
+    "printTest": "Print a test",
+    "testSent": "Test sent to the printer.",
+    "alerts": "New-order alerts",
+    "mute": "Silence the chime",
+    "muteHint": "New orders still flash the taskbar.",
+    "testAlert": "Test the alert",
+    "kiosk": "Till mode",
+    "fullscreen": "Fullscreen (F11)",
+    "fullscreenHint": "Remembered for the next start.",
+    "autostart": "Start with the computer",
+    "autostartHint": "The till opens by itself when the computer starts.",
+    "sync": "Connection",
+    "waiting": "{count} tickets waiting to sync",
+    "online": "Connected to the server",
+    "offline": "No answer from the server",
+    "deadTitle": "{count} ticket(s) the server refused",
+    "retry": "Try again",
+    "updates": "Updates"
+  },
+  "update": {
+    "available": "Version {version} is available",
+    "current": "Charles POS is up to date.",
+    "failed": "Update failed. {error}",
+    "install": "Install and restart",
+    "check": "Check for updates"
+  }
+}

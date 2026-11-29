@@ -1,0 +1,66 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Charles POS",
+  "mainBinaryName": "charles-pos",
+  "version": "0.1.0",
+  "identifier": "org.databayt.charles.pos",
+  "build": {
+    "devUrl": "http://localhost:3010",
+    "frontendDist": "../out",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "url": "en/",
+        "title": "Charles POS",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 1024,
+        "minHeight": 700
+      }
+    ],
+    "security": {
+      "capabilities": [
+        "features"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Business",
+    "shortDescription": "Charles Burgers cashier",
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "wix": {
+        "language": [
+          "en-US"
+        ]
+      }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlGQjU3QkIyN0Y5ODU3NUQKUldSZFY1aC9zbnUxbndoRUFGTFJmZlBqRWNjZ3JmRU5aKzMwNGpkREdIV1d6d1pBOGNnb0N6b1YK",
+      "endpoints": [
+        "https://github.com/databayt/food/releases/download/desktop-latest/latest.json"
+      ]
+    }
+  }
+}

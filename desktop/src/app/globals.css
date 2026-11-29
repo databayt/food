@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Charles POS look = the web POS (food/src/app/globals.css): same tokens, system fonts only —
+   the till must render with no network. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-whatsapp: var(--whatsapp);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.625rem;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: #de3151;
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --whatsapp: oklch(0.77 0.19 150);
+}
+
+:root[dir="rtl"] {
+  --font-sans: "Segoe UI", Tahoma, "Geeza Pro", "Noto Naskh Arabic", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    @apply h-full overscroll-none bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+  /* A till is not a web page: no text-selection drags, no rubber-banding. */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+.rwf-sign {
+  display: inline-block;
+  width: 1.3em;
+  height: 0.81em;
+  background-color: currentColor;
+  -webkit-mask: url("/rwf.png") no-repeat center / contain;
+  mask: url("/rwf.png") no-repeat center / contain;
+}
+
+/* The 80 mm receipt: window.print() fallback when no ESC/POS printer is set up. */
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .pos-receipt,
+  .pos-receipt * {
+    visibility: visible;
+    color: #000 !important;
+  }
+  .pos-receipt {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 72mm;
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "nav": {
+    "sell": "Komande nshya",
+    "queue": "Komande",
+    "inbox": "WhatsApp",
+    "settings": "Igenamiterere"
+  },
+  "banner": {
+    "offline": "Nta murandasi — amafaranga mu ntoki gusa",
+    "offlinePending": "Nta murandasi — amafaranga mu ntoki gusa, fagitire {count} zitegereje koherezwa",
+    "syncing": "Hoherezwa fagitire {count}…",
+    "dead": "Fagitire {count} zanzwe na seriveri — fungura Igenamiterere",
+    "unauthorized": "Iki gikoresho cyakuwe muri resitora. Gihuze bundi bushya n'indi kode."
+  },
+  "pair": {
+    "title": "Huza iyi mashini",
+    "hint": "Muri porogaramu ya interineti fungura Admin → Devices → Add device, wandike kode y'imibare 6 igaragara.",
+    "server": "Seriveri",
+    "code": "Kode yo guhuza",
+    "name": "Izina ry'igikoresho",
+    "namePlaceholder": "Kaunteri 1",
+    "submit": "Huza",
+    "pairing": "Biraremeza…",
+    "errors": {
+      "PAIRING_CODE_INVALID": "Iyo kode ni mbi, yararangiye cyangwa yakoreshejwe. Kora indi muri Admin → Devices.",
+      "RATE_LIMITED": "Wagerageje inshuro nyinshi. Tegereza iminota mike.",
+      "NAME_REQUIRED": "Shyiraho izina ry'igikoresho.",
+      "VALIDATION": "Reba kode n'izina."
+    }
+  },
+  "sell": {
+    "noMenu": "Nta menu irahari. Huza interineti rimwe kugira ngo mashini iyikuremo.",
+    "required": "Ngombwa",
+    "upTo": "Kugeza kuri {max}",
+    "itemNote": "Icyitonderwa kuri iki kintu (si ngombwa)",
+    "addToTicket": "Ongera kuri fagitire",
+    "momoOffline": "MoMo ikenera interineti — nta murandasi wakira amafaranga mu ntoki.",
+    "deliveryOffline": "Gutwara bikenera interineti.",
+    "offlineNeedsCash": "Nta murandasi: andika amafaranga yakiriwe kugira ngo ukore komande.",
+    "offlineSaved": "Byabitswe kuri iyi mashini. Birasohoka none bikoherezwa interineti nigaruka.",
+    "noAnswer": "Seriveri ntiyasubije. Ongera ugerageze, cyangwa wakire amafaranga mu ntoki.",
+    "connectionLost": "Interineti yagiye — turacyategereje.",
+    "printFailed": "Fagitire ntiyasohotse: {error}",
+    "openDrawer": "Fungura agasanduku"
+  },
+  "receipt": {
+    "offline": "OFFLINE {ticket}",
+    "cashGiven": "Amafaranga yakiriwe",
+    "syncNote": "Fagitire nta murandasi - izoherezwa"
+  },
+  "queue": {
+    "offline": "Nta murandasi — komande zaherukaga",
+    "needsConnection": "Huza interineti urebe komande.",
+    "sendToRider": "Ohereza umutwara",
+    "pickRider": "Hitamo umutwara",
+    "noRiders": "Nta batwara bahari. Ongeramo muri Admin → Riders.",
+    "notSent": "WhatsApp ntiyageze kuri {name}. Ohereza ubu butumwa ubwawe:",
+    "copy": "Koporora"
+  },
+  "inbox": {
+    "needsConnection": "WhatsApp ikenera interineti.",
+    "empty": "Nta biganiro birahari.",
+    "choose": "Hitamo ikiganiro.",
+    "reply": "Andika igisubizo…",
+    "send": "Ohereza",
+    "notSent": "Ntibyashobotse kohereza kuri WhatsApp.",
+    "connection": {
+      "open": "WhatsApp irahuze",
+      "connecting": "WhatsApp iragenda ihuza…",
+      "close": "WhatsApp ntihujwe — ibisubizo ntibizoherezwa.",
+      "not_configured": "WhatsApp ntiritunganywa.",
+      "unreachable": "Seriveri ya WhatsApp ntiboneka."
+    }
+  },
+  "settings": {
+    "device": "Iki gikoresho",
+    "unpair": "Tandukanya",
+    "unpairConfirm": "Utandukanye iyi mashini? Izakenera indi kode muri Admin → Devices.",
+    "deviceNumber": "Nimero y'igikoresho",
+    "deviceNumberHint": "Ikoreshwa mu nimero za fagitire zidafite murandasi (D1-0007). Buri mashini ifite iyayo.",
+    "language": "Ururimi",
+    "printer": "Printer ya fagitire",
+    "mode": {
+      "browser": "Mushakisha",
+      "lan": "Urusobe",
+      "system": "USB / sisitemu",
+      "off": "Zimya"
+    },
+    "modeHint": {
+      "browser": "Ifungura idirishya ryo gucapa fagitire ya mm 80. Nta gasanduku.",
+      "lan": "Yohereza ESC/POS kuri aderesi ya printer, port 9100.",
+      "system": "Yohereza ESC/POS kuri printer ishyizwe kuri iyi mudasobwa (USB).",
+      "off": "Nta kintu gicapwa."
+    },
+    "host": "Aderesi ya printer",
+    "port": "Port",
+    "systemPrinter": "Printer",
+    "choosePrinter": "Hitamo printer…",
+    "refresh": "Vugurura urutonde",
+    "columns": "Inyuguti kuri buri murongo",
+    "columnsHint": "48 ku mpapuro za mm 80.",
+    "autoPrint": "Capa nyuma ya buri gicuruzwa",
+    "autoPrintHint": "Cyangwa ukoreshe buto yo gucapa.",
+    "drawer": "Fungura agasanduku ku bicuruzwa by'amafaranga",
+    "drawerHint": "Agasanduku gacomekwa kuri printer ya fagitire.",
+    "printTest": "Capa igerageza",
+    "testSent": "Igerageza ryoherejwe kuri printer.",
+    "alerts": "Induru za komande nshya",
+    "mute": "Zimya ijwi",
+    "muteHint": "Komande nshya zirakomeza kumurika.",
+    "testAlert": "Gerageza induru",
+    "kiosk": "Uburyo bwa kaunteri",
+    "fullscreen": "Ecran yose (F11)",
+    "fullscreenHint": "Bizibukwa ubutaha.",
+    "autostart": "Tangira na mudasobwa",
+    "autostartHint": "Mashini ifunguka yonyine mudasobwa itangiye.",
+    "sync": "Ihuza",
+    "waiting": "Fagitire {count} zitegereje koherezwa",
+    "online": "Ihujwe na seriveri",
+    "offline": "Seriveri ntisubiza",
+    "deadTitle": "Fagitire {count} zanzwe na seriveri",
+    "retry": "Ongera ugerageze",
+    "updates": "Ivugurura"
+  },
+  "update": {
+    "available": "Verisiyo {version} irahari",
+    "current": "Charles POS ni iyigezweho.",
+    "failed": "Ivugurura ryanze. {error}",
+    "install": "Shyiraho utangire bundi bushya",
+    "check": "Reba ivugurura"
+  }
+}

@@ -1,0 +1,161 @@
+name: desktop-release
+
+# A tag `desktop-v*` (e.g. desktop-v0.1.0) builds Charles POS for macOS and Windows, signs the updater
+# artifacts and publishes TWO things:
+#   1. the release `desktop-vX.Y.Z` with the .dmg, the .app.tar.gz, the .msi and their .sig files;
+#   2. `latest.json` on the fixed release `desktop-latest` — the update feed the app reads
+#      (https://github.com/databayt/food/releases/download/desktop-latest/latest.json).
+# The feed lives on a fixed tag on purpose: the food repo also ships the web app, and GitHub's
+# "latest release" could become a web release. The tag version must equal desktop/shell/tauri.conf.json.
+# The signing key is a repository secret; the matching public key is in desktop/shell/tauri.conf.json.
+on:
+  push:
+    tags:
+      - "desktop-v*"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: desktop/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/shell
+      - run: pnpm install --frozen-lockfile
+      - name: Build the app, .dmg and signed updater archive
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm tauri build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: |
+            desktop/shell/target/release/bundle/macos/*.app.tar.gz
+            desktop/shell/target/release/bundle/macos/*.app.tar.gz.sig
+            desktop/shell/target/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: desktop/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/shell
+      - run: pnpm install --frozen-lockfile
+      # The updater uses the .msi itself; signing it writes the matching .msi.sig.
+      - name: Build the signed .msi
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm tauri build --bundles msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: |
+            desktop/shell/target/release/bundle/msi/*_en-US.msi
+            desktop/shell/target/release/bundle/msi/*_en-US.msi.sig
+          if-no-files-found: error
+
+  publish:
+    needs: [macos, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop/shell/tauri.conf.json
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: The tag must match the app version
+        run: |
+          set -euo pipefail
+          conf=$(jq -r .version desktop/shell/tauri.conf.json)
+          if [ "${TAG#desktop-v}" != "$conf" ]; then
+            echo "tag $TAG does not match tauri.conf.json version $conf" >&2
+            exit 1
+          fi
+
+      - name: Write latest.json, publish the release and update the feed
+        run: |
+          set -euo pipefail
+          cd dist
+          # upload-artifact keeps each job's bundle subfolders (macos/, dmg/): flatten them.
+          find . -mindepth 2 -type f -exec mv {} . \;
+          V="${TAG#desktop-v}"
+          # Product name has a space; GitHub rewrites spaces in asset names. Publish clean names
+          # (a signature signs the file's bytes, so renaming never invalidates it).
+          mv ./*.app.tar.gz "charles-pos_${V}_aarch64.app.tar.gz"
+          mv ./*.app.tar.gz.sig "charles-pos_${V}_aarch64.app.tar.gz.sig"
+          mv ./*.dmg "charles-pos_${V}_aarch64.dmg"
+          mv ./*_en-US.msi "charles-pos_${V}_x64.msi"
+          mv ./*_en-US.msi.sig "charles-pos_${V}_x64.msi.sig"
+          ls -l
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          mac="charles-pos_${V}_aarch64.app.tar.gz"
+          win="charles-pos_${V}_x64.msi"
+          jq -n \
+            --arg version "$V" \
+            --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg macurl "$base/$mac" --arg macsig "$(cat "$mac.sig")" \
+            --arg winurl "$base/$win" --arg winsig "$(cat "$win.sig")" \
+            '{version: $version, notes: ("Charles POS " + $version), pub_date: $date,
+              platforms: {
+                "darwin-aarch64": {signature: $macsig, url: $macurl},
+                "darwin-aarch64-app": {signature: $macsig, url: $macurl},
+                "windows-x86_64": {signature: $winsig, url: $winurl},
+                "windows-x86_64-msi": {signature: $winsig, url: $winurl}
+              }}' > latest.json
+          cat latest.json
+          # 1. the versioned release — never "latest": the web app's releases keep that slot.
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Charles POS $V" --latest=false --verify-tag \
+            latest.json "charles-pos_${V}_aarch64.dmg" "$mac" "$mac.sig" "$win" "$win.sig"
+          # 2. the fixed feed the app polls.
+          if gh release view desktop-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload desktop-latest latest.json --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create desktop-latest --repo "$GITHUB_REPOSITORY" --prerelease --latest=false \
+              --title "Charles POS — update feed" \
+              --notes "Fixed tag read by the Charles POS updater. latest.json is replaced by every desktop-v* release; do not delete." \
+              latest.json
+          fi

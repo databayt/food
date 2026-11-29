@@ -1,0 +1,4 @@
+# desktop/ is its own pnpm package — NOT a member of the food workspace. This file makes pnpm
+# treat this folder as the root of its own (single-package) workspace so it never walks up into
+# /food/pnpm-workspace.yaml.
+packages: []
