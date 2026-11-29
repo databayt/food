@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Container runtime glue (plain Node / Worker JS, CommonJS by design).
     "cf/**",
+    // The desktop POS is its own package with its own lint (desktop/).
+    "desktop/**",
     "src/generated/**",
     // Generated test output.
     "playwright-report/**",

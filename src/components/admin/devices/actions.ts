@@ -9,7 +9,7 @@ import { db } from "@/lib/db"
 import { adminGuard } from "../guard"
 
 /** How long a pairing code works. */
-export const PAIRING_MINUTES = 10
+const PAIRING_MINUTES = 10
 
 function randomCode(): string {
   const [n] = crypto.getRandomValues(new Uint32Array(1))
