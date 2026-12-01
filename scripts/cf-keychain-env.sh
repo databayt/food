@@ -29,6 +29,7 @@ else
   [[ -n "$BRAND" ]] || { echo "set BRAND_NAME=\"<display name>\" for a new restaurant" >&2; exit 2; }
   ORIGINS="$RESTAURANT.databayt.org"
 fi
+[[ "$RESTAURANT" == "charles" ]] && S3_PREFIX="charles-burgers/menu" || S3_PREFIX="$RESTAURANT/menu"
 # Charles kept its original address; every other restaurant is <slug>.databayt.org.
 [[ "$RESTAURANT" == "charles" ]] && HOST="bu.databayt.org" || HOST="$RESTAURANT.databayt.org"
 
@@ -41,6 +42,7 @@ ALLOWED_ORIGINS=$ORIGINS
 DATABASE_URL_ADAPTER=neon
 NEXT_PUBLIC_BRAND_NAME=$BRAND
 NEXT_PUBLIC_TIME_ZONE=${TIME_ZONE_NAME:-Africa/Kigali}
+S3_PREFIX=$S3_PREFIX
 CONFIG
 
 for VAR in DATABASE_URL DIRECT_URL AUTH_SECRET UPSTASH_REDIS_REST_URL UPSTASH_REDIS_REST_TOKEN AWS_REGION AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_S3_BUCKET NEXT_PUBLIC_CDN_DOMAIN CRON_SECRET EVOLUTION_URL EVOLUTION_API_KEY EVOLUTION_INSTANCE WHATSAPP_WEBHOOK_SECRET; do

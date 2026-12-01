@@ -10,7 +10,7 @@ import { AwsClient } from "aws4fetch"
  * runtime. Without the AWS_* env vars uploads are off and the admin pastes a
  * photo URL instead.
  */
-const PREFIX = "charles-burgers/menu"
+const prefix = () => process.env.S3_PREFIX?.trim() || "charles-burgers/menu"
 
 /** Accepted photo types → stored extension. */
 export const UPLOAD_TYPES = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } as const
@@ -47,7 +47,7 @@ export async function uploadImage(bytes: Uint8Array<ArrayBuffer>, type: UploadTy
     service: "s3",
     retries: 0, // the admin sees the error and taps again; no silent minute of backoff
   })
-  const key = `${PREFIX}/${crypto.randomUUID()}.${UPLOAD_TYPES[type]}`
+  const key = `${prefix()}/${crypto.randomUUID()}.${UPLOAD_TYPES[type]}`
   const headers = { "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" }
   const signed = await aws.sign(`https://${bucket}.s3.${region()}.amazonaws.com/${key}`, { method: "PUT", body: bytes, headers })
   // Send the bytes ourselves, not the signed Request: a Request body goes out

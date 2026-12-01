@@ -8,10 +8,12 @@
  * its subject, centred on a transparent square and written as WebP with alpha
  * to public/items/<slug>.webp. Metadata is stripped. Originals stay out of git.
  */
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
+
+import { finishCutout } from "./menu-photos/lib/cutout";
 
 export const ITEM_PHOTOS: Record<string, string> = {
   "classic-beef-burger":
@@ -68,21 +70,13 @@ const SIZE = 500;
 async function main() {
   mkdirSync(OUT_DIR, { recursive: true });
   for (const [slug, file] of Object.entries(ITEM_PHOTOS)) {
-    const trimmed = await sharp(join(SOURCE_DIR, file))
-      .ensureAlpha()
-      .trim({ threshold: 1 })
-      .toBuffer();
+    const webp = await finishCutout(join(SOURCE_DIR, file), SIZE);
     const out = join(OUT_DIR, `${slug}.webp`);
-    const info = await sharp(trimmed)
-      .resize(SIZE, SIZE, {
-        fit: "contain",
-        withoutEnlargement: false,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      })
-      .webp({ quality: 82, alphaQuality: 90, effort: 6 })
-      .toFile(out);
+    writeFileSync(out, webp);
+    const info = await sharp(webp).metadata();
+    const size = webp.length;
     console.log(
-      `${slug}.webp  ${info.width}×${info.height}  ${(info.size / 1024).toFixed(0)} KB`,
+      `${slug}.webp  ${info.width}×${info.height}  ${(size / 1024).toFixed(0)} KB`,
     );
   }
 }

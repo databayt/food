@@ -1,0 +1,411 @@
+{
+  "restaurant": "tcc",
+  "source": "~/media/food/tcc/source/menu.png",
+  "items": {
+    "chicken-1pc": {
+      "visual": "exactly 1 piece of crispy golden fried chicken pieces with a dark-orange spiced coating, on a plain red paper tray, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        15,
+        468,
+        75,
+        55
+      ]
+    },
+    "chicken-2pc": {
+      "visual": "exactly 2 pieces of crispy golden fried chicken pieces with a dark-orange spiced coating, on a plain red paper tray, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        15,
+        468,
+        75,
+        55
+      ]
+    },
+    "chicken-3pc": {
+      "visual": "exactly 3 pieces of crispy golden fried chicken pieces with a dark-orange spiced coating, on a plain red paper tray, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        15,
+        468,
+        75,
+        55
+      ]
+    },
+    "chicken-4pc": {
+      "visual": "exactly 4 pieces of crispy golden fried chicken pieces with a dark-orange spiced coating, piled in a plain red-and-black paper box, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        15,
+        468,
+        75,
+        55
+      ]
+    },
+    "chicken-5pc": {
+      "visual": "exactly 5 pieces of crispy golden fried chicken pieces with a dark-orange spiced coating, piled in a plain red-and-black paper box, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        15,
+        468,
+        75,
+        55
+      ]
+    },
+    "chicken-6pc": {
+      "visual": "exactly 6 pieces of crispy golden fried chicken pieces with a dark-orange spiced coating, piled in a plain red-and-black paper box, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        15,
+        468,
+        75,
+        55
+      ]
+    },
+    "chicken-7pc": {
+      "visual": "exactly 7 pieces of crispy golden fried chicken pieces with a dark-orange spiced coating, piled in a plain red-and-black paper box, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        15,
+        468,
+        75,
+        55
+      ]
+    },
+    "chicken-8pc": {
+      "visual": "exactly 8 pieces of crispy golden fried chicken pieces with a dark-orange spiced coating, piled in a plain red-and-black paper box, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        15,
+        468,
+        75,
+        55
+      ]
+    },
+    "chicken-9pc": {
+      "visual": "exactly 9 pieces of crispy golden fried chicken pieces with a dark-orange spiced coating, piled high in a plain red-and-black chicken bucket, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        520,
+        0,
+        200,
+        200
+      ]
+    },
+    "chicken-10pc": {
+      "visual": "exactly 10 pieces of crispy golden fried chicken pieces with a dark-orange spiced coating, piled high in a plain red-and-black chicken bucket, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        520,
+        0,
+        200,
+        200
+      ]
+    },
+    "chicken-11pc": {
+      "visual": "exactly 11 pieces of crispy golden fried chicken pieces with a dark-orange spiced coating, piled high in a plain red-and-black chicken bucket, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        520,
+        0,
+        200,
+        200
+      ]
+    },
+    "chicken-12pc": {
+      "visual": "exactly 12 pieces of crispy golden fried chicken pieces with a dark-orange spiced coating, piled high in a plain red-and-black chicken bucket, with golden french fries in a plain red paper fries box beside it, and a plain unlabelled 1.5 litre dark cola bottle",
+      "crop": [
+        520,
+        0,
+        200,
+        200
+      ]
+    },
+    "quarter-chicken": {
+      "visual": "a quarter fried chicken (leg and thigh) with crispy golden fried chicken skin with a dark-orange spiced coating, with golden french fries in a plain red paper fries box beside it and a plain unlabelled 500 ml dark cola bottle",
+      "crop": [
+        15,
+        468,
+        75,
+        55
+      ]
+    },
+    "half-chicken": {
+      "visual": "a half fried chicken with crispy golden skin, with golden french fries in a plain red paper fries box beside it and a plain unlabelled 500 ml dark cola bottle",
+      "crop": [
+        15,
+        525,
+        75,
+        58
+      ]
+    },
+    "whole-chicken": {
+      "visual": "a whole fried chicken with crispy golden skin on a plain tray, with golden french fries in a plain red paper fries box beside it and a plain unlabelled 1.5 litre dark cola bottle",
+      "crop": [
+        15,
+        585,
+        75,
+        62
+      ]
+    },
+    "family-14pc": {
+      "visual": "a large plain red family bucket heaped with 14 crispy golden fried chicken pieces with a dark-orange spiced coating, next to a large plain red box of family-size fries",
+      "crop": [
+        15,
+        858,
+        105,
+        80
+      ]
+    },
+    "family-18pc": {
+      "visual": "a larger plain red family bucket heaped with 18 crispy golden fried chicken pieces with a dark-orange spiced coating, next to a large plain red box of family-size fries",
+      "crop": [
+        15,
+        780,
+        105,
+        78
+      ]
+    },
+    "family-21pc": {
+      "visual": "the biggest plain red family bucket overflowing with 21 crispy golden fried chicken pieces with a dark-orange spiced coating, next to a large plain red box of family-size fries",
+      "crop": [
+        15,
+        700,
+        105,
+        78
+      ]
+    },
+    "tcc-burger": {
+      "visual": "a classic beef burger: sesame brioche bun, one grilled beef patty, melted cheddar, lettuce, tomato, red onion",
+      "crop": [
+        283,
+        240,
+        70,
+        58
+      ]
+    },
+    "special-burger": {
+      "visual": "a special beef burger: sesame bun, a thick beef patty, cheddar, caramelised onions, lettuce, tomato and creamy sauce, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        283,
+        300,
+        70,
+        62
+      ]
+    },
+    "double-burger": {
+      "visual": "a double beef burger: sesame bun, two beef patties with melted cheddar between, lettuce, tomato, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        283,
+        365,
+        70,
+        62
+      ]
+    },
+    "big-mac-burger": {
+      "visual": "a tall triple-decker beef burger with a middle bun, two beef patties, cheddar, shredded lettuce and special sauce, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        283,
+        430,
+        70,
+        65
+      ]
+    },
+    "tcc-chicken-burger": {
+      "visual": "a crispy fried chicken fillet burger: sesame bun, crunchy breaded chicken fillet, lettuce, mayonnaise",
+      "crop": [
+        283,
+        545,
+        70,
+        58
+      ]
+    },
+    "chicken-burger-special": {
+      "visual": "a special crispy chicken burger: sesame bun, breaded chicken fillet, cheddar, lettuce, tomato, creamy sauce, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        283,
+        605,
+        70,
+        62
+      ]
+    },
+    "chicken-zinger-burger": {
+      "visual": "a spicy zinger burger: sesame bun, extra-crunchy spicy breaded chicken fillet, lettuce, spicy mayo, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        283,
+        668,
+        70,
+        62
+      ]
+    },
+    "big-mac-chicken-burger": {
+      "visual": "a tall double-decker burger with two crispy chicken fillets, a grilled sausage, cheddar, lettuce and sauce, with golden french fries in a plain red paper fries box beside it and a plain unlabelled 500 ml dark cola bottle",
+      "crop": [
+        283,
+        733,
+        70,
+        68
+      ]
+    },
+    "shawarma-normal": {
+      "visual": "a chicken shawarma wrap in thin flatbread, cut open diagonally to show sliced spiced chicken, pickles, tomato and garlic sauce",
+      "crop": [
+        493,
+        243,
+        100,
+        60
+      ]
+    },
+    "shawarma-normal-chips": {
+      "visual": "a chicken shawarma wrap in thin flatbread, cut open diagonally to show sliced spiced chicken, pickles and garlic sauce, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        493,
+        308,
+        100,
+        60
+      ]
+    },
+    "shawarma-special": {
+      "visual": "a fuller special chicken shawarma wrap, cut open diagonally, packed with spiced chicken, vegetables, cheese and garlic sauce, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        493,
+        373,
+        100,
+        60
+      ]
+    },
+    "shawarma-double": {
+      "visual": "two chicken shawarma wraps side by side, each cut open diagonally showing spiced chicken and garlic sauce, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        493,
+        438,
+        100,
+        60
+      ]
+    },
+    "shawarma-arabic": {
+      "visual": "an Arabic shawarma platter: shawarma wraps sliced into bite-size pieces, arranged on a plate with garlic sauce, pickles and golden french fries in a plain red paper fries box",
+      "crop": [
+        493,
+        503,
+        100,
+        62
+      ]
+    },
+    "crispy-sandwich": {
+      "visual": "a crispy chicken sandwich in a long soft roll with breaded chicken strips, lettuce and sauce, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        493,
+        638,
+        85,
+        58
+      ]
+    },
+    "hot-dog-special": {
+      "visual": "a special hot dog: a long grilled sausage in a soft bun with mustard, ketchup and fried onions, with golden french fries in a plain red paper fries box beside it",
+      "crop": [
+        493,
+        700,
+        85,
+        58
+      ]
+    },
+    "falafel-sandwich": {
+      "visual": "a falafel wrap in flatbread, cut open showing crispy falafel balls, salad and tahini sauce",
+      "crop": [
+        493,
+        760,
+        85,
+        58
+      ]
+    },
+    "samosa-potato": {
+      "visual": "three golden crispy triangular samosas with spiced potato filling, one broken open to show the potato",
+      "crop": [
+        95,
+        972,
+        75,
+        60
+      ]
+    },
+    "samosa-beef": {
+      "visual": "three golden crispy triangular samosas with minced beef filling, one broken open to show the beef",
+      "crop": [
+        225,
+        972,
+        75,
+        60
+      ]
+    },
+    "samosa-chicken": {
+      "visual": "three golden crispy triangular samosas with spiced chicken filling, one broken open to show the chicken",
+      "crop": [
+        355,
+        972,
+        75,
+        60
+      ]
+    },
+    "fatira-bread": {
+      "visual": "two round golden fatira flatbreads, flaky and lightly browned, stacked",
+      "crop": [
+        498,
+        972,
+        80,
+        62
+      ]
+    },
+    "fries-normal": {
+      "visual": "a plain red paper box of golden crispy french fries, regular size",
+      "crop": [
+        383,
+        858,
+        55,
+        70
+      ]
+    },
+    "fries-family": {
+      "visual": "a large plain red paper box overflowing with golden crispy french fries, family size",
+      "crop": [
+        440,
+        858,
+        58,
+        70
+      ]
+    },
+    "extra-sauce": {
+      "visual": "three small clear dip cups of sauce: garlic mayo, spicy orange sauce and ketchup",
+      "crop": [
+        283,
+        858,
+        85,
+        60
+      ]
+    },
+    "soda-500": {
+      "visual": "a plain unlabelled 500 ml plastic bottle of dark cola with a blue cap, cold with droplets",
+      "crop": [
+        518,
+        858,
+        35,
+        70
+      ]
+    },
+    "water": {
+      "visual": "a plain unlabelled 500 ml clear plastic bottle of still water, cold with droplets",
+      "crop": [
+        562,
+        858,
+        40,
+        70
+      ]
+    },
+    "juice": {
+      "visual": "a plain unlabelled bottle of orange juice, bright orange, cold with droplets",
+      "crop": [
+        612,
+        858,
+        40,
+        70
+      ]
+    },
+    "soda-1500": {
+      "visual": "a plain unlabelled 1.5 litre plastic bottle of dark cola with a blue cap, cold with droplets",
+      "crop": [
+        662,
+        845,
+        45,
+        82
+      ]
+    }
+  }
+}

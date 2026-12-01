@@ -34,7 +34,10 @@
     "wa:pair": "tsx scripts/whatsapp-pair.ts",
     "wa:webhook": "tsx scripts/whatsapp-set-webhook.ts",
     "items:photos": "tsx scripts/process-item-photos.ts",
-    "items:attach": "tsx scripts/set-item-photos.ts"
+    "items:attach": "tsx scripts/set-item-photos.ts",
+    "photos:pack": "tsx --conditions=react-server scripts/menu-photos/build-pack.ts",
+    "photos:finish": "tsx --conditions=react-server scripts/menu-photos/finish.ts",
+    "photos:board": "tsx --conditions=react-server scripts/menu-photos/board.ts"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "^0.9.0",

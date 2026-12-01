@@ -71,7 +71,8 @@
         "ALLOWED_ORIGINS": "bu.databayt.org",
         "DATABASE_URL_ADAPTER": "neon",
         "NEXT_PUBLIC_BRAND_NAME": "Charles Burgers",
-        "NEXT_PUBLIC_TIME_ZONE": "Africa/Kigali"
+        "NEXT_PUBLIC_TIME_ZONE": "Africa/Kigali",
+        "S3_PREFIX": "charles-burgers/menu"
       },
       "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "51f872c2dd1148b19c0a491889382a99" }],
       // Not inherited either (wrangler notInheritable): without it the tag cache binding vanishes.
@@ -96,7 +97,8 @@
         "ALLOWED_ORIGINS": "tcc.databayt.org",
         "DATABASE_URL_ADAPTER": "neon",
         "NEXT_PUBLIC_BRAND_NAME": "TCC — The Canadian Chef",
-        "NEXT_PUBLIC_TIME_ZONE": "Africa/Kigali"
+        "NEXT_PUBLIC_TIME_ZONE": "Africa/Kigali",
+        "S3_PREFIX": "tcc/menu"
       },
       "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "1ea08961e8eb4735a61fccb41b63b55d" }],
       "durable_objects": {

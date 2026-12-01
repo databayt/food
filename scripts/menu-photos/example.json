@@ -1,0 +1,8 @@
+{
+  "restaurant": "example",
+  "source": "~/media/food/example/source/menu.png",
+  "items": {
+    "chicken-1pc": { "visual": "one piece of crispy fried chicken in a plain red and black box" },
+    "chicken-2pc": { "visual": "two pieces of crispy fried chicken in a plain red and black box", "crop": [0, 0, 200, 200] }
+  }
+}
