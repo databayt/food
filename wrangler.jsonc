@@ -63,12 +63,12 @@
       "name": "food",
       "vars": {
         "CF_WORKERS": "1",
-        "NEXT_PUBLIC_APP_URL": "https://charles.food.databayt.org",
-        "NEXTAUTH_URL": "https://charles.food.databayt.org",
-        "AUTH_URL": "https://charles.food.databayt.org",
+        "NEXT_PUBLIC_APP_URL": "https://bu.databayt.org",
+        "NEXTAUTH_URL": "https://bu.databayt.org",
+        "AUTH_URL": "https://bu.databayt.org",
         "AUTH_TRUST_HOST": "true",
         // bu.databayt.org stays allowed: paired cashiers and webhooks keep calling it until moved.
-        "ALLOWED_ORIGINS": "charles.food.databayt.org,bu.databayt.org",
+        "ALLOWED_ORIGINS": "bu.databayt.org",
         "DATABASE_URL_ADAPTER": "neon",
         "NEXT_PUBLIC_BRAND_NAME": "Charles Burgers",
         "NEXT_PUBLIC_TIME_ZONE": "Africa/Kigali"
@@ -80,9 +80,7 @@
       },
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "food" }],
       "routes": [
-        // A Custom Domain creates its own proxied DNS record in the databayt.org zone.
-        { "pattern": "charles.food.databayt.org", "custom_domain": true },
-        // Old host: cf/worker.js 301-redirects GET/HEAD, serves POS API / webhook calls as before.
+        // bu.databayt.org: a proxied AAAA 100:: placeholder in the databayt.org zone + this route.
         { "pattern": "bu.databayt.org/*", "zone_name": "databayt.org" }
       ]
     },
@@ -91,11 +89,11 @@
       "name": "food-tcc",
       "vars": {
         "CF_WORKERS": "1",
-        "NEXT_PUBLIC_APP_URL": "https://tcc.food.databayt.org",
-        "NEXTAUTH_URL": "https://tcc.food.databayt.org",
-        "AUTH_URL": "https://tcc.food.databayt.org",
+        "NEXT_PUBLIC_APP_URL": "https://tcc.databayt.org",
+        "NEXTAUTH_URL": "https://tcc.databayt.org",
+        "AUTH_URL": "https://tcc.databayt.org",
         "AUTH_TRUST_HOST": "true",
-        "ALLOWED_ORIGINS": "tcc.food.databayt.org",
+        "ALLOWED_ORIGINS": "tcc.databayt.org",
         "DATABASE_URL_ADAPTER": "neon",
         "NEXT_PUBLIC_BRAND_NAME": "TCC — The Canadian Chef",
         "NEXT_PUBLIC_TIME_ZONE": "Africa/Kigali"
@@ -107,7 +105,8 @@
       // A fresh Worker: skip Charles's container history (v1 FoodContainer → v2 deleted).
       "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOShardedTagCache"] }],
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "food-tcc" }],
-      "routes": [{ "pattern": "tcc.food.databayt.org", "custom_domain": true }]
+      // A Custom Domain creates its own proxied record, which overrides the zone's `*` wildcard (Vercel).
+      "routes": [{ "pattern": "tcc.databayt.org", "custom_domain": true }]
     }
   }
 }

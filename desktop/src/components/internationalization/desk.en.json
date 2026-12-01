@@ -15,7 +15,7 @@
   "pair": {
     "title": "Pair this till",
     "hint": "In the web app open Admin → Devices → Add device and enter the 6-digit code shown there.",
-    "server": "Restaurant (e.g. charles) or server address",
+    "server": "Restaurant (e.g. bu, tcc) or server address",
     "code": "Pairing code",
     "name": "Device name",
     "namePlaceholder": "Counter 1",

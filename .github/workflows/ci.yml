@@ -24,7 +24,7 @@ jobs:
       DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
       DIRECT_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
       AUTH_SECRET: ci-placeholder-secret-not-used-for-anything
-      NEXT_PUBLIC_APP_URL: https://charles.food.databayt.org
+      NEXT_PUBLIC_APP_URL: https://bu.databayt.org
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

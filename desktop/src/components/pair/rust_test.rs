@@ -13,10 +13,10 @@ fn the_server_is_normalized_to_an_origin() {
 }
 
 #[test]
-fn a_bare_restaurant_slug_is_a_food_subdomain() {
-    assert_eq!(normalize_server("charles").unwrap(), "https://charles.food.databayt.org");
-    assert_eq!(normalize_server("  Pizza-Place ").unwrap(), "https://pizza-place.food.databayt.org");
-    assert_eq!(normalize_server("r2d2").unwrap(), "https://r2d2.food.databayt.org");
+fn a_bare_restaurant_slug_is_a_databayt_subdomain() {
+    assert_eq!(normalize_server("tcc").unwrap(), "https://tcc.databayt.org");
+    assert_eq!(normalize_server("  Pizza-Place ").unwrap(), "https://pizza-place.databayt.org");
+    assert_eq!(normalize_server("r2d2").unwrap(), "https://r2d2.databayt.org");
     // Anything with a dot, a scheme or a port is still taken as the address it is.
     assert_eq!(normalize_server("example.com").unwrap(), "https://example.com");
     assert_eq!(normalize_server("localhost:3000").unwrap(), "https://localhost:3000");

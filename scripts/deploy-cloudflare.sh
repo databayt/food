@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Food (one Worker + one database per restaurant; Charles Burgers = charles.food.databayt.org) → Cloudflare Workers via OpenNext. No container: the
+# Food (one Worker + one database per restaurant; Charles Burgers = bu.databayt.org) → Cloudflare Workers via OpenNext. No container: the
 # $0-incremental lane on the Workers Paid plan (same recipe as databayt/space and databayt/co).
 #
 #   scripts/deploy-cloudflare.sh <env-file> build|preview|deploy|all [restaurant]

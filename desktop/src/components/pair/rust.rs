@@ -15,9 +15,9 @@ use ts_rs::TS;
 const SERVICE: &str = "charles-pos";
 const ACCOUNT: &str = "device";
 /// The server the cashier talks to unless Settings says otherwise.
-pub const DEFAULT_SERVER: &str = "https://charles.food.databayt.org";
-/// Every restaurant is `<slug>.food.databayt.org`: a cashier can type just the slug.
-const RESTAURANT_DOMAIN: &str = "food.databayt.org";
+pub const DEFAULT_SERVER: &str = "https://bu.databayt.org";
+/// Every restaurant is `<slug>.databayt.org`: a cashier can type just the slug.
+const RESTAURANT_DOMAIN: &str = "databayt.org";
 
 #[derive(Debug, thiserror::Error)]
 pub enum PairError {

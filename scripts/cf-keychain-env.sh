@@ -18,7 +18,7 @@ RESTAURANT=${1:-${RESTAURANT:-charles}}
 if [[ "$RESTAURANT" == "charles" ]]; then
   PREFIX="cf-food-"
   BRAND="Charles Burgers"
-  ORIGINS="charles.food.databayt.org,bu.databayt.org"
+  ORIGINS="bu.databayt.org"
 else
   PREFIX="cf-food-$RESTAURANT-"
   case "$RESTAURANT" in
@@ -27,9 +27,10 @@ else
   esac
   BRAND="${BRAND_NAME:-$DEFAULT_BRAND}"
   [[ -n "$BRAND" ]] || { echo "set BRAND_NAME=\"<display name>\" for a new restaurant" >&2; exit 2; }
-  ORIGINS="$RESTAURANT.food.databayt.org"
+  ORIGINS="$RESTAURANT.databayt.org"
 fi
-HOST="$RESTAURANT.food.databayt.org"
+# Charles kept its original address; every other restaurant is <slug>.databayt.org.
+[[ "$RESTAURANT" == "charles" ]] && HOST="bu.databayt.org" || HOST="$RESTAURANT.databayt.org"
 
 cat <<CONFIG
 NEXT_PUBLIC_APP_URL=https://$HOST

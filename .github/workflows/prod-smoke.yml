@@ -24,7 +24,7 @@ jobs:
       matrix:
         # One entry per restaurant deploy: add a line when a restaurant goes live.
         host:
-          - charles.food.databayt.org
+          - bu.databayt.org
     steps:
       - uses: actions/checkout@v4
         with:

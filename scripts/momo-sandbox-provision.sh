@@ -16,7 +16,7 @@
 set -euo pipefail
 
 BASE="https://sandbox.momodeveloper.mtn.com"
-CALLBACK_HOST="${MOMO_CALLBACK_HOST:-charles.food.databayt.org}"
+CALLBACK_HOST="${MOMO_CALLBACK_HOST:-bu.databayt.org}"
 ENV_FILE=""
 REUSE=0
 while [[ $# -gt 0 ]]; do
