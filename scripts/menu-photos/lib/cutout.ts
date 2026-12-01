@@ -20,8 +20,13 @@ export const REMBG_BIN = join(homedir(), ".cache", "food-rembg", "bin", "rembg")
 
 export type CutoutOptions = {
   size?: number;
-  /** "auto" (default): rembg, falling back to the white key. */
-  method?: "auto" | "rembg" | "white-key";
+  /**
+   * "flood" (default for renders on a white seamless background): only the white that touches the
+   * frame's edge goes — rembg (u2net) dropped a whole red chicken box on 2026-12-01, and a global
+   * white key punches holes in sauce and bread highlights.
+   * "auto": rembg, falling back to the white key (photos on busy backgrounds).
+   */
+  method?: "flood" | "auto" | "rembg" | "white-key";
 };
 
 /** Trim to subject, centre on a transparent square, WebP with alpha. Input already has alpha. */
@@ -80,10 +85,52 @@ export async function removeBackgroundWhiteKey(input: Buffer | string): Promise<
     .toBuffer();
 }
 
+/**
+ * Edge flood key: flood from every border pixel through near-white, low-saturation pixels (soft
+ * shadows included); only what the flood reaches fades to transparent, ramped by how white it is.
+ * White inside the dish (garlic sauce, bun highlights, a water bottle) is never reached, so it stays.
+ */
+export async function removeBackgroundFlood(input: Buffer | string): Promise<Buffer> {
+  const { data, info } = await sharp(input)
+    .flatten({ background: "#ffffff" })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  const HARD = 248; // whiter than this → fully transparent
+  const SOFT = 205; // the flood passes down to here (soft grey shadows), opaque below
+  const SAT = 20; // a colour spread above this is food or packaging, never background
+  const passable = (p: number) => {
+    const i = p * 4, r = data[i], g = data[i + 1], b = data[i + 2];
+    const lo = Math.min(r, g, b);
+    return lo >= SOFT && Math.max(r, g, b) - lo <= SAT;
+  };
+  const seen = new Uint8Array(w * h);
+  const stack: number[] = [];
+  for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
+  for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1);
+  while (stack.length) {
+    const p = stack.pop()!;
+    if (seen[p] || !passable(p)) continue;
+    seen[p] = 1;
+    const i = p * 4, lo = Math.min(data[i], data[i + 1], data[i + 2]);
+    const whiteness = lo >= HARD ? 1 : (lo - SOFT) / (HARD - SOFT);
+    data[i + 3] = Math.round(255 * (1 - whiteness));
+    const x = p % w, y = (p - x) / w;
+    if (x > 0) stack.push(p - 1);
+    if (x < w - 1) stack.push(p + 1);
+    if (y > 0) stack.push(p - w);
+    if (y < h - 1) stack.push(p + w);
+  }
+  return sharp(data, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
+}
+
 export async function cutout(input: Buffer | string, opts: CutoutOptions = {}): Promise<Buffer> {
-  const method = opts.method ?? "auto";
+  const method = opts.method ?? "flood";
   let cut: Buffer;
-  if (method === "white-key") {
+  if (method === "flood") {
+    cut = await removeBackgroundFlood(input);
+  } else if (method === "white-key") {
     cut = await removeBackgroundWhiteKey(input);
   } else {
     try {
