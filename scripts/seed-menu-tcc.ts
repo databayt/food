@@ -1,7 +1,8 @@
 /**
  * Seed the TCC — The Canadian Chef menu (Haysam's restaurant) — idempotent and create-only.
  *
- *   DATABASE_URL=<tcc database> pnpm tsx scripts/seed-menu-tcc.ts
+ *   DATABASE_URL=$(security find-generic-password -s cf-food-tcc-DATABASE_URL -w) \
+ *     pnpm exec tsx --conditions=react-server scripts/seed-menu-tcc.ts
  *
  * Run it ONLY against TCC's own database: every restaurant has its own DB, and
  * slugs are global, so this must never meet the Charles menu.

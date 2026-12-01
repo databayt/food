@@ -21,7 +21,12 @@ if [[ "$RESTAURANT" == "charles" ]]; then
   ORIGINS="charles.food.databayt.org,bu.databayt.org"
 else
   PREFIX="cf-food-$RESTAURANT-"
-  BRAND="${BRAND_NAME:?set BRAND_NAME=\"<display name>\" for a new restaurant}"
+  case "$RESTAURANT" in
+    tcc) DEFAULT_BRAND="TCC — The Canadian Chef" ;;
+    *) DEFAULT_BRAND="" ;;
+  esac
+  BRAND="${BRAND_NAME:-$DEFAULT_BRAND}"
+  [[ -n "$BRAND" ]] || { echo "set BRAND_NAME=\"<display name>\" for a new restaurant" >&2; exit 2; }
   ORIGINS="$RESTAURANT.food.databayt.org"
 fi
 HOST="$RESTAURANT.food.databayt.org"
