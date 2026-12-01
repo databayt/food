@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Charles Burgers — Order online",
-    "description": "Order burgers, combos and meals from Charles Burgers in Kigali. Pickup or delivery, pay cash or MTN MoMo.",
+    "title": "{brand} — Order online",
+    "description": "Order burgers, combos and meals from {brand} in Kigali. Pickup or delivery, pay cash or MTN MoMo.",
     "staffTitle": "Staff"
   },
   "common": {
@@ -204,7 +204,7 @@
   },
   "auth": {
     "title": "Staff sign in",
-    "hint": "For Charles Burgers staff only.",
+    "hint": "For {brand} staff only.",
     "email": "Email",
     "password": "Password",
     "submit": "Sign in",
@@ -613,7 +613,7 @@
   },
   "pwa": {
     "appDesc": "Order faster. Opens full screen, like an app.",
-    "installTitle": "Add Charles Burgers to your Home Screen",
+    "installTitle": "Add {brand} to your Home Screen",
     "step1": "Tap Continue",
     "step2": "Choose “Add to Home Screen”",
     "continue": "Continue",

@@ -15,7 +15,7 @@
   "pair": {
     "title": "اربط هذا الصندوق",
     "hint": "في تطبيق الويب افتح Admin ← Devices ← Add device وأدخل الرمز المكوّن من 6 أرقام.",
-    "server": "الخادم",
+    "server": "المطعم (مثل charles) أو عنوان الخادم",
     "code": "رمز الربط",
     "name": "اسم الجهاز",
     "namePlaceholder": "الصندوق 1",

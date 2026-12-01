@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { BookOpen, FileSearch, SquarePlus, Star, X } from "lucide-react";
 
+import { interpolate } from "@/components/internationalization/interpolate";
 import { useDictionary } from "@/components/internationalization/use-dictionary";
 import { Button } from "@/components/ui/button";
 import {
@@ -170,7 +171,7 @@ export function InstallSheet() {
       }}
     >
       <DrawerContent
-        aria-label={t.installTitle}
+        aria-label={interpolate(t.installTitle, { brand: BRAND_NAME })}
         className="h-[90dvh]! max-h-[92dvh]! rounded-t-[36px]! border-0 px-6 pb-[calc(env(safe-area-inset-bottom)+16px)] [&>div:first-child]:mt-2 [&>div:first-child]:h-[5px] [&>div:first-child]:w-9 [&>div:first-child]:bg-black/30"
       >
         <button

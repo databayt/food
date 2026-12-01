@@ -1,7 +1,7 @@
 /**
  * Point the Evolution instance at our webhook (run once per environment):
  *   pnpm wa:webhook            # uses NEXT_PUBLIC_APP_URL + WHATSAPP_WEBHOOK_SECRET
- *   pnpm wa:webhook https://bu.databayt.org
+ *   pnpm wa:webhook https://charles.food.databayt.org   # or WEBHOOK_HOST=<host>; default charles.food.databayt.org
  * Env (dotenv, central .env): EVOLUTION_URL, EVOLUTION_API_KEY, EVOLUTION_INSTANCE,
  * WHATSAPP_WEBHOOK_SECRET. Never prints the key or the secret.
  */
@@ -11,7 +11,7 @@ const base = (process.env.EVOLUTION_URL ?? "").trim().replace(/\/+$/, "")
 const apiKey = (process.env.EVOLUTION_API_KEY ?? "").trim()
 const instance = (process.env.EVOLUTION_INSTANCE ?? "charles").trim()
 const secret = (process.env.WHATSAPP_WEBHOOK_SECRET ?? "").trim()
-const site = (process.argv[2] ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://bu.databayt.org").trim().replace(/\/+$/, "")
+const site = (process.argv[2] ?? process.env.WEBHOOK_HOST ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://charles.food.databayt.org").trim().replace(/\/+$/, "")
 
 async function main() {
   if (!base || !apiKey || !secret) {

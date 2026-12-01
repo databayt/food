@@ -7,6 +7,7 @@ import { Toaster } from "sonner"
 import { i18n, isLocale, localeConfig } from "@/components/internationalization/config"
 import { DictionaryProvider } from "@/components/internationalization/dictionary-context"
 import { getDictionary } from "@/components/internationalization/dictionaries"
+import { interpolate } from "@/components/internationalization/interpolate"
 import { ServiceWorkerProvider } from "@/components/pwa/service-worker-provider"
 import { BRAND_NAME } from "@/lib/site"
 
@@ -39,9 +40,11 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { lang } = await params
   if (!isLocale(lang)) return {}
   const dict = await getDictionary(lang)
+  const title = interpolate(dict.meta.title, { brand: BRAND_NAME })
+  const description = interpolate(dict.meta.description, { brand: BRAND_NAME })
   return {
-    title: { default: dict.meta.title, template: `%s · ${BRAND_NAME}` },
-    description: dict.meta.description,
+    title: { default: title, template: `%s · ${BRAND_NAME}` },
+    description,
     alternates: {
       canonical: `/${lang}/order`,
       languages: Object.fromEntries([
@@ -49,7 +52,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
         ["x-default", `/${i18n.defaultLocale}/order`],
       ]),
     },
-    openGraph: { title: dict.meta.title, description: dict.meta.description, locale: localeConfig[lang].og, siteName: BRAND_NAME },
+    openGraph: { title, description, locale: localeConfig[lang].og, siteName: BRAND_NAME },
   }
 }
 

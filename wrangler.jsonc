@@ -48,5 +48,43 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "food" }],
   // bu.databayt.org is a proxied AAAA 100:: placeholder in the databayt.org zone;
   // this route is what actually serves it (same pattern as kun.databayt.org).
-  "routes": [{ "pattern": "bu.databayt.org/*", "zone_name": "databayt.org" }]
+  "routes": [{ "pattern": "bu.databayt.org/*", "zone_name": "databayt.org" }],
+
+  // One Worker + one database per restaurant: each restaurant is a named env, deployed with
+  // `--env <restaurant>` (scripts/deploy-cloudflare.sh <env-file> <mode> <restaurant>).
+  // Wrangler envs do NOT inherit vars, kv_namespaces, durable_objects or services (see RawEnvironment in
+  // node_modules/wrangler/config-schema.json) — repeat them in every env. Top-level
+  // migrations, triggers, assets, placement and observability ARE inherited; routes are overridden here.
+  // To add a restaurant: copy the "charles" block, change the name (see README "One deploy per restaurant").
+  "env": {
+    "charles": {
+      // Charles keeps the existing Worker name so its KV, Durable Objects and secrets stay attached.
+      // A new restaurant gets its own name ("food-<restaurant>") and its own KV namespace.
+      "name": "food",
+      "vars": {
+        "CF_WORKERS": "1",
+        "NEXT_PUBLIC_APP_URL": "https://charles.food.databayt.org",
+        "NEXTAUTH_URL": "https://charles.food.databayt.org",
+        "AUTH_URL": "https://charles.food.databayt.org",
+        "AUTH_TRUST_HOST": "true",
+        // bu.databayt.org stays allowed: paired cashiers and webhooks keep calling it until moved.
+        "ALLOWED_ORIGINS": "charles.food.databayt.org,bu.databayt.org",
+        "DATABASE_URL_ADAPTER": "neon",
+        "NEXT_PUBLIC_BRAND_NAME": "Charles Burgers",
+        "NEXT_PUBLIC_TIME_ZONE": "Africa/Kigali"
+      },
+      "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "51f872c2dd1148b19c0a491889382a99" }],
+      // Not inherited either (wrangler notInheritable): without it the tag cache binding vanishes.
+      "durable_objects": {
+        "bindings": [{ "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }]
+      },
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "food" }],
+      "routes": [
+        // A Custom Domain creates its own proxied DNS record in the databayt.org zone.
+        { "pattern": "charles.food.databayt.org", "custom_domain": true },
+        // Old host: cf/worker.js 301-redirects GET/HEAD, serves POS API / webhook calls as before.
+        { "pattern": "bu.databayt.org/*", "zone_name": "databayt.org" }
+      ]
+    }
+  }
 }

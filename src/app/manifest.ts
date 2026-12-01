@@ -3,6 +3,7 @@ import { cookies } from "next/headers"
 
 import { i18n, localeConfig, toLocale } from "@/components/internationalization/config"
 import { getDictionary } from "@/components/internationalization/dictionaries"
+import { interpolate } from "@/components/internationalization/interpolate"
 import { BRAND_NAME } from "@/lib/site"
 
 /**
@@ -25,7 +26,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     id: "/",
     name: BRAND_NAME,
     short_name: BRAND_NAME,
-    description: dict.meta.description,
+    description: interpolate(dict.meta.description, { brand: BRAND_NAME }),
     lang: localeConfig[lang].intl,
     dir: localeConfig[lang].dir,
     start_url: `/${lang}/order`,

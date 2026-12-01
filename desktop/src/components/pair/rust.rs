@@ -15,7 +15,9 @@ use ts_rs::TS;
 const SERVICE: &str = "charles-pos";
 const ACCOUNT: &str = "device";
 /// The server the cashier talks to unless Settings says otherwise.
-pub const DEFAULT_SERVER: &str = "https://bu.databayt.org";
+pub const DEFAULT_SERVER: &str = "https://charles.food.databayt.org";
+/// Every restaurant is `<slug>.food.databayt.org`: a cashier can type just the slug.
+const RESTAURANT_DOMAIN: &str = "food.databayt.org";
 
 #[derive(Debug, thiserror::Error)]
 pub enum PairError {
@@ -138,6 +140,14 @@ pub fn normalize_server(raw: &str) -> Result<String, PairError> {
     if t.is_empty() || t.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return Err(PairError::BadServer);
     }
+    // A bare word (no dot, port, scheme or path) is a restaurant slug, except `localhost`.
+    if !t.contains(['.', ':', '/', '?', '#', '@']) && !t.eq_ignore_ascii_case("localhost") {
+        return if is_restaurant_slug(t) {
+            Ok(format!("https://{}.{RESTAURANT_DOMAIN}", t.to_ascii_lowercase()))
+        } else {
+            Err(PairError::BadServer)
+        };
+    }
     let with_scheme = if t.contains("://") {
         t.to_owned()
     } else {
@@ -157,6 +167,13 @@ pub fn normalize_server(raw: &str) -> Result<String, PairError> {
         _ => return Err(PairError::BadServer),
     }
     Ok(format!("{scheme}://{host_port}"))
+}
+
+/// Letters, digits and inner hyphens: `charles`, `pizza-place` → true; `a_b`, `-x` → false.
+fn is_restaurant_slug(t: &str) -> bool {
+    !t.starts_with('-')
+        && !t.ends_with('-')
+        && t.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
 
 fn is_private_host(host: &str) -> bool {

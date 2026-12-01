@@ -13,7 +13,7 @@ import { Label } from "../ui/label"
 import { useSync } from "../sync/provider"
 import { pairDevice } from "./actions"
 
-const DEFAULT_SERVER = "https://bu.databayt.org"
+const DEFAULT_SERVER = "https://charles.food.databayt.org"
 
 /** First run: the server, the 6-digit code from Admin → Devices, and a name for this till. */
 export function PairContent() {

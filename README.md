@@ -56,19 +56,26 @@ against the real MTN sandbox. Playwright reads the database through a CommonJS P
 
 ## Deploy (Cloudflare Workers via OpenNext — no container, the space/co lane)
 
-Live at **https://bu.databayt.org** (Worker `food`, also `food.osmanabdout.workers.dev`).
-DNS: proxied `AAAA bu 100::` in the `databayt.org` zone; the Worker route `bu.databayt.org/*` serves it.
+Live at **https://charles.food.databayt.org** (Worker `food`, also `food.osmanabdout.workers.dev`).
+`bu.databayt.org` is the old host: `cf/worker.js` 301-redirects its page GETs to the new one, and still
+serves `/api/*` and every non-GET call (paired cashiers, MoMo callback, WhatsApp webhook) until they move.
+DNS: `charles.food.databayt.org` is a Worker Custom Domain (Cloudflare creates the record); the old
+`bu` record is a proxied `AAAA bu 100::` in the `databayt.org` zone, served by the `bu.databayt.org/*` route.
 Database: Neon project `food`, branch `main` (production). `.env` points at `dev`.
 
-Production values live only in the macOS Keychain as `cf-food-<VAR>` (no Vercel project):
+Production values live only in the macOS Keychain as `cf-food-<VAR>` for Charles (`cf-food-<restaurant>-<VAR>`
+for every other restaurant; no Vercel project):
 
 ```bash
 F="$HOME/.cache/food-prod.env"; (umask 077; scripts/cf-keychain-env.sh > "$F")   # never print it
 scripts/deploy-cloudflare.sh "$F" build     # OpenNext build of HEAD (commit first) in ~/.cache/cf-build/food-next; aborts over 10 MB gzip
 scripts/deploy-cloudflare.sh "$F" preview   # optional: real workerd on :8788 against the real DB
 scripts/deploy-cloudflare.sh "$F" deploy    # pushes secrets, populates the KV cache, wrangler deploy
-curl -s https://bu.databayt.org/api/health  # uptime resets when the new version serves
+curl -s https://charles.food.databayt.org/api/health  # uptime resets when the new version serves
 ```
+
+Both scripts take the restaurant last (default `charles`): `scripts/cf-keychain-env.sh pizza > "$F"` and
+`scripts/deploy-cloudflare.sh "$F" deploy pizza`, which pass `--env pizza` to wrangler.
 
 `CF_WORKER_NAME=food-next` deploys a trial Worker (no route) for verification; roll back with `wrangler rollback`.
 
@@ -91,6 +98,44 @@ opens a `job-health` issue. **Backups:** Neon point-in-time restore covers 6 h; 
 Schema changes: `DATABASE_URL=$DIRECT DIRECT_URL=$DIRECT pnpm exec prisma migrate deploy` against
 `main` **before** deploying code that needs them (take a Neon restore-point branch first).
 The production admin is `admin@charles.com`; its password is Keychain `cf-food-SEED_ADMIN_PASSWORD`.
+
+## One deploy per restaurant
+
+One codebase, one Worker + one Neon database per restaurant (no `restaurantId` multi-tenancy). Each
+restaurant is a named env in `wrangler.jsonc`; the brand name and timezone come from
+`NEXT_PUBLIC_BRAND_NAME` / `NEXT_PUBLIC_TIME_ZONE` (`src/lib/site.ts`).
+
+| URL | What |
+| --- | --- |
+| `https://food.databayt.org` | the product home (landing page, later) |
+| `https://charles.food.databayt.org` | Charles Burgers (Worker `food`, env `charles`) |
+| `https://<restaurant>.food.databayt.org` | any other restaurant |
+| `https://bu.databayt.org` | legacy Charles host: pages 301 to the new one, `/api/*` and POSTs still served |
+
+**Add a restaurant** (replace `pizza`; copy-paste, nothing in the app changes):
+
+1. **Database.** Create a Neon project/database for it; keep the pooled and direct URLs.
+2. **Migrate.** `DATABASE_URL=$DIRECT DIRECT_URL=$DIRECT pnpm exec prisma migrate deploy` against the new database.
+3. **Seed.** Insert the `Restaurant` row (`id = "default"`, `name`, phone, MoMo code…) and the admin
+   (`pnpm seed:admin`, `pnpm seed:menu` with `DATABASE_URL` pointing at it).
+4. **Env block.** In `wrangler.jsonc` copy the whole `"charles"` block under `env` as `"pizza"`: set `"name": "food-pizza"`,
+   the four URL vars and `ALLOWED_ORIGINS` to `pizza.food.databayt.org`, `NEXT_PUBLIC_BRAND_NAME`, a **new** KV
+   namespace id (`wrangler kv namespace create` — never share Charles's), `WORKER_SELF_REFERENCE` →
+   `food-pizza`, and a single custom-domain route (no `bu` route). Add the host to the matrix in
+   `.github/workflows/prod-smoke.yml`.
+5. **Keychain secrets.** `security add-generic-password -a "$USER" -s cf-food-pizza-<VAR> -w <value> -U` for
+   `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `CRON_SECRET`, and the AWS / Evolution / WhatsApp values it uses.
+6. **Deploy.** `BRAND_NAME="Pizza Place" scripts/cf-keychain-env.sh pizza > "$F"`, then
+   `scripts/deploy-cloudflare.sh "$F" all pizza`. The first deploy of a new Worker name also runs the
+   Durable Object migration from the top-level config.
+7. **Custom domain.** The `custom_domain` route creates `pizza.food.databayt.org` on deploy (zone `databayt.org`);
+   confirm it resolves, run `node scripts/prod-smoke.mjs https://pizza.food.databayt.org`, and point WhatsApp
+   at it: `pnpm wa:webhook https://pizza.food.databayt.org`.
+
+**Cashiers.** One app (Charles POS, `desktop/`) serves every restaurant: on the pair screen type the
+restaurant slug (`pizza`, which means `https://pizza.food.databayt.org`) or a full address, plus the
+6-digit code from that restaurant's Admin → Devices. Tills already paired to `bu.databayt.org` keep working
+until the redirect host is retired.
 
 ## Design notes
 

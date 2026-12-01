@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache"
 
 import { RESTAURANT_TAG } from "@/lib/cache-tags"
 import { db } from "@/lib/db"
+import { BRAND_NAME } from "@/lib/site"
 
 export type RestaurantSettings = {
   name: string
@@ -22,7 +23,7 @@ export type RestaurantSettings = {
 }
 
 const DEFAULTS: RestaurantSettings = {
-  name: "Charles Burgers",
+  name: BRAND_NAME,
   phone: null,
   whatsappNumber: null,
   momoCode: null,

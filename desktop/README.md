@@ -40,7 +40,7 @@ food's own `src/proxy.ts` and fails the export.
 ## Pairing
 
 1. Web app → Admin → Devices → **Add device**: a 6-digit code, valid 10 minutes, single use.
-2. In the till: server (default `https://bu.databayt.org`), the code, a name ("Counter 1").
+2. In the till: restaurant (type the slug, e.g. `charles`, or a full address; default `https://charles.food.databayt.org`), the code, a name ("Counter 1").
 3. Rust exchanges it at `POST /api/pos/pair`; the token goes to the keychain (service `charles-pos`) and
    **never** to the webview or localStorage. All calls run through Rust (`api_request`), which only sends
    `/api/pos/*` paths to the paired server.

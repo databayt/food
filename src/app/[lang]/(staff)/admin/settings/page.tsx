@@ -3,9 +3,11 @@ import { notFound } from "next/navigation"
 
 import { SettingsForm } from "@/components/admin/settings/form"
 import { isLocale } from "@/components/internationalization/config"
+import { interpolate } from "@/components/internationalization/interpolate"
 import { getDictionary } from "@/components/internationalization/dictionaries"
 import { requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
+import { BRAND_NAME } from "@/lib/site"
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/admin/settings">): Promise<Metadata> {
   const { lang } = await params
@@ -23,7 +25,7 @@ export default async function SettingsPage({ params }: PageProps<"/[lang]/admin/
       <h1 className="text-2xl font-extrabold sm:text-2xl lg:text-3xl">{dict.admin.settings.title}</h1>
       <SettingsForm
         initial={{
-          name: r?.name ?? "Charles Burgers",
+          name: r?.name ?? BRAND_NAME,
           logoUrl: r?.logoUrl ?? "",
           phone: r?.phone ?? "",
           whatsappNumber: r?.whatsappNumber ?? "",

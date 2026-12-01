@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Charles Burgers — Tumiza kuri interineti",
-    "description": "Tumiza burger, combo n'amafunguro kuri Charles Burgers i Kigali. Uza kubifata cyangwa tukakugezaho, wishyure mu ntoki cyangwa na MTN MoMo.",
+    "title": "{brand} — Tumiza kuri interineti",
+    "description": "Tumiza burger, combo n'amafunguro kuri {brand} i Kigali. Uza kubifata cyangwa tukakugezaho, wishyure mu ntoki cyangwa na MTN MoMo.",
     "staffTitle": "Abakozi"
   },
   "common": {
@@ -204,7 +204,7 @@
   },
   "auth": {
     "title": "Kwinjira kw'abakozi",
-    "hint": "Ni iy'abakozi ba Charles Burgers gusa.",
+    "hint": "Ni iy'abakozi ba {brand} gusa.",
     "email": "Imeri",
     "password": "Ijambo ry'ibanga",
     "submit": "Injira",
@@ -613,7 +613,7 @@
   },
   "pwa": {
     "appDesc": "Tumiza vuba. Ifunguka yuzuye nka porogaramu.",
-    "installTitle": "Shyira Charles Burgers kuri ecran y'ibanze",
+    "installTitle": "Shyira {brand} kuri ecran y'ibanze",
     "step1": "Kanda «Komeza»",
     "step2": "Hitamo “Add to Home Screen”",
     "continue": "Komeza",

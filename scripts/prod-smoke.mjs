@@ -3,7 +3,7 @@
  * Production smoke check — the pages a guest, the cashier and the owner
  * actually open, in about a minute, with no dependencies (Node 20+ fetch).
  *
- *   node scripts/prod-smoke.mjs [baseUrl]          # default https://bu.databayt.org
+ *   node scripts/prod-smoke.mjs [baseUrl]          # default https://charles.food.databayt.org
  *
  * Optional deep checks (GitHub secrets in .github/workflows/prod-smoke.yml):
  *   SMOKE_TRACK_TOKEN     a real order's tracking token — the page must render it
@@ -17,7 +17,7 @@
  * Exit 1 on any failure; kun's job supervisor re-runs once, then opens a
  * job-health issue and alerts.
  */
-const BASE = (process.argv[2] ?? process.env.SMOKE_BASE_URL ?? "https://bu.databayt.org").replace(/\/+$/, "")
+const BASE = (process.argv[2] ?? process.env.SMOKE_BASE_URL ?? "https://charles.food.databayt.org").replace(/\/+$/, "")
 const TIMEOUT_MS = 20_000
 const results = []
 

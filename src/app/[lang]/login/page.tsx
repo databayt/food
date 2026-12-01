@@ -4,8 +4,10 @@ import { notFound, redirect } from "next/navigation"
 import { auth } from "@/auth"
 import { LoginForm } from "@/components/auth/login/form"
 import { isLocale } from "@/components/internationalization/config"
+import { interpolate } from "@/components/internationalization/interpolate"
 import { getDictionary } from "@/components/internationalization/dictionaries"
 import { SiteHeader } from "@/components/template/site-header"
+import { BRAND_NAME } from "@/lib/site"
 import { HOME_BY_ROLE } from "@/routes"
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/login">): Promise<Metadata> {
@@ -33,7 +35,7 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
       <SiteHeader lang={lang} />
       <main id="main-content" className="mx-auto flex max-w-sm flex-col px-4 py-12">
         <h1 className="text-2xl font-extrabold sm:text-3xl lg:text-3xl">{dict.auth.title}</h1>
-        <p className="mb-8 mt-1">{dict.auth.hint}</p>
+        <p className="mb-8 mt-1">{interpolate(dict.auth.hint, { brand: BRAND_NAME })}</p>
         <LoginForm lang={lang} callbackUrl={callbackUrl} denied={denied} returnedError={returnedError} />
       </main>
     </>

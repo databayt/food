@@ -19,6 +19,12 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        # One entry per restaurant deploy: add a line when a restaurant goes live.
+        host:
+          - charles.food.databayt.org
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,8 +33,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Smoke-check https://bu.databayt.org
-        run: node scripts/prod-smoke.mjs https://bu.databayt.org
+      - name: Smoke-check https://${{ matrix.host }}
+        run: node scripts/prod-smoke.mjs https://${{ matrix.host }}
         env:
           SMOKE_TRACK_TOKEN: ${{ secrets.SMOKE_TRACK_TOKEN }}
           SMOKE_STAFF_EMAIL: ${{ secrets.SMOKE_STAFF_EMAIL }}

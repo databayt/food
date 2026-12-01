@@ -13,6 +13,22 @@ fn the_server_is_normalized_to_an_origin() {
 }
 
 #[test]
+fn a_bare_restaurant_slug_is_a_food_subdomain() {
+    assert_eq!(normalize_server("charles").unwrap(), "https://charles.food.databayt.org");
+    assert_eq!(normalize_server("  Pizza-Place ").unwrap(), "https://pizza-place.food.databayt.org");
+    assert_eq!(normalize_server("r2d2").unwrap(), "https://r2d2.food.databayt.org");
+    // Anything with a dot, a scheme or a port is still taken as the address it is.
+    assert_eq!(normalize_server("example.com").unwrap(), "https://example.com");
+    assert_eq!(normalize_server("localhost:3000").unwrap(), "https://localhost:3000");
+    assert_eq!(normalize_server("http://localhost").unwrap(), "http://localhost");
+    // `localhost` is a host, not a restaurant; malformed slugs are refused.
+    assert_eq!(normalize_server("localhost").unwrap(), "https://localhost");
+    assert!(normalize_server("-charles").is_err());
+    assert!(normalize_server("charles-").is_err());
+    assert!(normalize_server("char_les").is_err());
+}
+
+#[test]
 fn plain_http_is_only_for_the_local_network() {
     assert_eq!(normalize_server("http://localhost:3000").unwrap(), "http://localhost:3000");
     assert_eq!(normalize_server("http://192.168.1.20:3000").unwrap(), "http://192.168.1.20:3000");
