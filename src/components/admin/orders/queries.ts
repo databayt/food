@@ -6,6 +6,7 @@ import type { Locale } from "@/components/internationalization/config"
 import { db } from "@/lib/db"
 import { snapshotName } from "@/lib/order/localize"
 import { normalizeRwandaPhone } from "@/lib/order/phone"
+import { kigaliDayStart } from "@/lib/site"
 
 export const PAGE_SIZE = 25
 const STATUSES: OrderStatus[] = ["AWAITING_PAYMENT", "NEW", "CONFIRMED", "PREPARING", "READY", "COMPLETED", "CANCELLED"]
@@ -23,11 +24,6 @@ export function parseFilters(sp: Record<string, string | string[] | undefined>):
     to: DATE.test(str("to")) ? str("to") : "",
     page: Math.max(1, Math.min(1000, Number.parseInt(str("page") || "1", 10) || 1)),
   }
-}
-
-/** Kigali is UTC+2 year-round: a calendar date's bounds in UTC. */
-function kigaliDayStart(date: string): Date {
-  return new Date(`${date}T00:00:00+02:00`)
 }
 
 export async function searchOrders(f: OrderFilters) {

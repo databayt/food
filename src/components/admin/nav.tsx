@@ -10,6 +10,7 @@ import { can, type Permission } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 
 const ITEMS: { key: string; permission: Permission }[] = [
+  { key: "reports", permission: "reports.view" },
   { key: "orders", permission: "orders.history" },
   { key: "approvals", permission: "order.cancel.approve" },
   { key: "shifts", permission: "shift.approve" },

@@ -6,14 +6,14 @@ import { HOME_BY_ROLE, ROUTE_ROLES } from "@/routes"
 
 describe("permissions", () => {
   it("keeps everything that protects money or prices away from the counter", () => {
-    const forbidden = PERMISSIONS.filter((p) => /manage$|^admin|^audit|^orders|approve$|refund$/.test(p))
+    const forbidden = PERMISSIONS.filter((p) => /manage$|^admin|^audit|^orders|^reports|approve$|refund$/.test(p))
     expect(forbidden.length).toBeGreaterThan(8)
     for (const role of ["CASHIER", "KITCHEN", "DISPATCHER", "WAITER"] as const) for (const p of forbidden) expect(can(role, p), `${role} ${p}`).toBe(false)
   })
 
-  it("lets a manager approve, but not run staff, settings, tills or the log", () => {
+  it("lets a manager approve, but not run staff, settings, tills, the log or financial reports", () => {
     expect(can("MANAGER", "order.cancel.approve")).toBe(true)
-    for (const p of ["staff.manage", "settings.manage", "devices.manage", "audit.view"] as const) expect(can("MANAGER", p)).toBe(false)
+    for (const p of ["staff.manage", "settings.manage", "devices.manage", "audit.view", "reports.view"] as const) expect(can("MANAGER", p)).toBe(false)
   })
 
   it("gives nobody anything without a role", () => {

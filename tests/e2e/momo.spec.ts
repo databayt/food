@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { addBurgerWithCheese, fillCheckout, goToCheckout, momoSandbox, ordersFor, staffPage, testCustomer } from "./helpers"
+import { addBurgerWithCheese, fillCheckout, goToCheckout, momoSandbox, ordersFor, staffPage, testCustomer, testPhone } from "./helpers"
 
 /**
  * Pay-then-place against the real MTN sandbox: the PIN prompt goes out from
@@ -97,7 +97,7 @@ test("@desktop name is optional: phone alone pays", async ({ page }) => {
   await page.goto("/en/order")
   await addBurgerWithCheese(page)
   await goToCheckout(page)
-  await page.locator('input[name="phone"]').fill(`07${Math.floor(10_000_000 + Math.random() * 89_999_999)}`)
+  await page.locator('input[name="phone"]').fill(testPhone())
   await page.getByTestId("place-order").click()
   await page.waitForURL(/\/en\/track\/[\w-]{22}\?new=1/)
 })

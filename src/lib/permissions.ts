@@ -26,6 +26,7 @@ export const PERMISSIONS = [
   "staff.manage",
   "devices.manage",
   "audit.view",
+  "reports.view",
 ] as const
 export type Permission = (typeof PERMISSIONS)[number]
 
@@ -40,7 +41,7 @@ const CASHIER: readonly Permission[] = [
   "inbox.use",
 ]
 
-/** Runs the floor and approves corrections, but not staff, settings or tills. */
+/** Runs the floor and approves corrections, but not staff, settings, tills or financial reports. */
 const MANAGER: readonly Permission[] = [
   ...CASHIER,
   "shift.approve",

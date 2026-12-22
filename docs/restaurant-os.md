@@ -23,7 +23,7 @@ payment; price, settings and staff changes left no trace; deleting a rider remov
 | Role | Can | Cannot |
 | --- | --- | --- |
 | Owner, Admin | Everything. Once an owner exists, only an owner can add or change one. | |
-| Manager | Counter work, approve cancellations, refunds, menu, tables, riders, order history | Staff, settings, devices, activity log |
+| Manager | Counter work, approve cancellations, refunds, menu, tables, riders, order history | Staff, settings, devices, activity log, financial reports |
 | Cashier | Sell, take payment, dispatch, ask for a cancellation | Cancel, refund, prices, availability, settings |
 | Dispatcher | See the queue, dispatch, complete deliveries, ask for a cancellation | Everything else |
 | Waiter | See the queue, complete table orders, ask for a cancellation | Everything else |
@@ -54,11 +54,33 @@ The cashier counts first and sees the expected amount only after closing.
 - **MoMo** never counts as drawer cash.
 - **Handover** is one person closing and the next opening with their own count. The two counts are not linked.
 
+## Phase 3: reports (#6)
+
+Admin → Reports: a day, a month, a year or any dates, filtered by shift, cashier, category, item, order type and payment method.
+Reports are worked out from payments, orders and drawers each time they are opened. Nothing is stored, so there is no migration and no
+report that can disagree with the money. The code is `src/lib/sales/` (`period.ts`, `summary.ts`, `queries.ts`).
+
+| Figure | Meaning |
+| --- | --- |
+| Gross sales | Every payment received, on the day it was received, delivery fees included. One refunded later still counts here. |
+| Refunds | Money given back, on the day it was given back. A March sale refunded in April lowers April. |
+| Net sales | Gross − discounts − refunds. Discounts are 0 because the system has none yet. |
+| Net sales less drawer expenses | Net − expenses paid from a drawer. **Not profit**: rent, salaries and bank payments are not in the system. |
+| Cost of goods, profit | "Not recorded yet" until phase 5 gives ingredients a cost. |
+
+- **Outside net sales:** cancelled orders, placed orders not paid yet, and drawer over or short. A cancelled order still marked paid
+  counts as a sale until someone records the refund, and is listed for follow-up.
+- **A day** is 00:00 to 24:00 in Kigali. A shift that runs past midnight is split between two days; its own report shows it whole.
+- **Comparison** is with the period before. A running month is compared with the same part of the last one.
+- **Best sellers** leave refunded orders out. Categories use the category an item is in today.
+- **Cashier** is whoever recorded the payment. MoMo prompts, riders and paired tills have none.
+- **Customers** are phone numbers. New means their first paid order is in the period.
+
 ## Roadmap
 
 1. Control: roles, approvals, activity log (this phase).
 2. Shifts and cash: done, described above.
-3. Reports: daily, monthly, annual. Gross, discounts, refunds, net, expenses, cost of goods and estimated profit stay separate figures.
+3. Reports: done, described above. Inventory figures and profit join in phase 5, automatic reports in phase 6.
 4. Till and floor: three POS views, dispatch and past-order views, invoice numbers and receipts, customer profiles.
 5. Inventory: items, recipes, deduction, alerts, automatic availability.
 6. Automation and notifications.
@@ -68,6 +90,8 @@ The cashier counts first and sees the expected amount only after closing.
 - **Who approves when no manager is there.** Today the request waits.
 - **VAT and EBM.** Receipts show no tax until this is answered.
 - **When stock is deducted** (at confirmation or completion), before phase 5.
+- **Whether managers see financial reports.** Today only owners and admins do (`reports.view`).
+- **When the business day ends.** Reports use midnight; a restaurant that closes later may want another hour.
 
 ## Deploy order
 

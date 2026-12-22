@@ -14,3 +14,8 @@ export function startOfTodayKigali(now: Date = new Date()): Date {
   local.setUTCHours(0, 0, 0, 0)
   return new Date(local.getTime() - offsetMs)
 }
+
+/** A Kigali calendar date (YYYY-MM-DD) as the UTC instant it starts. */
+export function kigaliDayStart(date: string): Date {
+  return new Date(`${date}T00:00:00+02:00`)
+}
