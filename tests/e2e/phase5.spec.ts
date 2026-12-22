@@ -12,10 +12,13 @@ const BUN = `E2E Bun ${stamp}`
 const BEEF = `E2E Beef ${stamp}`
 let menuItemId = ""
 let bunId = ""
+/** A second item with no recipe of its own, only an option that uses cheese. */
+const PLAIN = `${SLUG}-plain`
+let plain = { itemId: "", optionId: "", cheeseId: "" }
 
 type Status = "NEW" | "CONFIRMED" | "PREPARING" | "COMPLETED" | "CANCELLED"
 
-async function order(quantity: number, status: Status = "NEW", at = new Date()) {
+async function order(quantity: number, status: Status = "NEW", at = new Date(), withOption = false) {
   const token = crypto.randomUUID()
   const { id } = await db.order.create({
     data: {
@@ -29,7 +32,7 @@ async function order(quantity: number, status: Status = "NEW", at = new Date()) 
       total: 4_000 * quantity,
       createdAt: at,
       placedAt: at,
-      items: { create: { menuItemId, names: { en: "Stock burger" }, unitPrice: 4_000, quantity, lineTotal: 4_000 * quantity } },
+      items: { create: { menuItemId: withOption ? plain.itemId : menuItemId, ...(withOption ? { modifiers: { create: { modifierOptionId: plain.optionId, groupNames: { en: "Extras" }, optionNames: { en: "Cheese" }, price: 0 } } } : {}), names: { en: "Stock burger" }, unitPrice: 4_000, quantity, lineTotal: 4_000 * quantity } },
       payment: { create: { method: "CASH", amount: 4_000 * quantity, status: "PAID", paidAt: at } },
     },
   })
@@ -37,6 +40,7 @@ async function order(quantity: number, status: Status = "NEW", at = new Date()) 
 }
 const move = (id: string, status: Status) => db.order.update({ where: { id }, data: { status, ...(status === "PREPARING" ? { preparingAt: new Date() } : {}) } })
 const buns = async () => Number((await db.stockItem.findUniqueOrThrow({ where: { id: bunId } })).quantity)
+const cheese = async () => Number((await db.stockItem.findUniqueOrThrow({ where: { id: plain.cheeseId } })).quantity)
 const taken = (orderId: string) => db.stockMovement.findMany({ where: { orderId, stockItemId: bunId }, orderBy: { createdAt: "asc" } })
 
 async function record(page: Page, kind: string, quantity: string, reason = "") {
@@ -69,6 +73,17 @@ test.describe.serial("@desktop stock and recipes", () => {
       data: { slug: SLUG, categoryId: category.id, price: 4_000, sortOrder: 999, translations: { create: ["en", "rw", "ar"].map((locale) => ({ locale, name: `E2E Stock burger ${stamp}` })) } },
     })
     menuItemId = item.id
+    const names = (name: string) => ({ create: ["en", "rw", "ar"].map((locale) => ({ locale, name })) })
+    const group = await db.modifierGroup.create({
+      data: { slug: `e2e-extras-${stamp}`, translations: names("E2E Extras"), options: { create: { slug: `e2e-cheese-${stamp}`, translations: names("E2E Extra cheese") } } },
+      include: { options: true },
+    })
+    const other = await db.menuItem.create({
+      data: { slug: PLAIN, categoryId: category.id, price: 4_000, sortOrder: 999, translations: names(`E2E Plain ${stamp}`), modifierGroups: { create: { groupId: group.id } } },
+    })
+    const slices = await db.stockItem.create({ data: { name: `E2E Cheese ${stamp}`, unit: "PIECE", recipes: { create: { modifierOptionId: group.options[0]!.id, quantity: 1 } } } })
+    await db.stockMovement.create({ data: { stockItemId: slices.id, kind: "COUNT", quantity: 0, counted: 2 } })
+    plain = { itemId: other.id, optionId: group.options[0]!.id, cheeseId: slices.id }
   })
   test.afterAll(async () => {
     await db.restaurant.update({ where: { id: "default" }, data: { stockDeductAt: null, stockStartedAt: null, stockAutoHide: true } })
@@ -209,7 +224,57 @@ test.describe.serial("@desktop stock and recipes", () => {
     await db.restaurant.update({ where: { id: "default" }, data: { stockDeductAt: "PREPARING" } })
   })
 
-  test("counts, waste and transfers keep who, why and what was left", async ({ browser }) => {
+  test("an option uses its own ingredient, and sells out alone", async ({ browser }) => {
+    const option = async () => {
+      const guest = await (await browser.newContext()).newPage()
+      await guest.goto("/en/order")
+      await guest.locator(`[data-item="${PLAIN}"]`).click()
+      return guest.getByRole("dialog").getByRole("radio", { name: "E2E Extra cheese" })
+    }
+    await move(await order(1, "NEW", new Date(), true), "PREPARING")
+    expect(await cheese()).toBe(1)
+    await expect(await option()).toBeEnabled()
+    await move(await order(1, "NEW", new Date(), true), "PREPARING")
+    expect(await cheese()).toBe(0)
+    // The item can still be opened and ordered without it.
+    await expect(await option()).toBeDisabled()
+  })
+
+  test("a stock row somebody holds never stops a sale, and the order is caught up after", async () => {
+    await db.stockMovement.create({ data: { stockItemId: plain.cheeseId, kind: "PURCHASE", quantity: 5 } })
+    const id = await order(1, "NEW", new Date(), true)
+    let locked = () => {}
+    const ready = new Promise<void>((resolve) => (locked = resolve))
+    let release = () => {}
+    const done = new Promise<void>((resolve) => (release = resolve))
+    const holder = db.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM stock_items WHERE id = ${plain.cheeseId} FOR UPDATE`
+        locked()
+        await done
+      },
+      { timeout: 30_000 }
+    )
+    await ready
+    await move(id, "PREPARING")
+    const saved = await db.order.findUniqueOrThrow({ where: { id } })
+    expect([saved.status, saved.stockAt, await db.stockMovement.count({ where: { orderId: id } })]).toEqual(["PREPARING", null, 0])
+    release()
+    await holder
+    await db.$queryRaw`SELECT stock_apply_missed() AS done`
+    expect(await cheese()).toBe(4)
+    expect((await db.order.findUniqueOrThrow({ where: { id } })).stockAt).not.toBeNull()
+  })
+
+  test("orders from before the switch-on are left alone", async () => {
+    const { stockStartedAt } = await db.restaurant.findUniqueOrThrow({ where: { id: "default" } })
+    const id = await order(1, "NEW", new Date(stockStartedAt!.getTime() - 60_000), true)
+    await move(id, "PREPARING")
+    await db.$queryRaw`SELECT stock_apply_missed() AS done`
+    expect(await db.stockMovement.count({ where: { orderId: id } })).toBe(0)
+  })
+
+  test("counts, waste, transfers and returns keep who, why and what was left", async ({ browser }) => {
     const page = await staffPage(browser, "admin")
     await record(page, "WASTE", "1", "Dropped on the floor")
     expect(await buns()).toBe(3)
@@ -218,6 +283,10 @@ test.describe.serial("@desktop stock and recipes", () => {
     const [count, waste] = await db.stockMovement.findMany({ where: { stockItemId: bunId, kind: { in: ["WASTE", "COUNT"] }, opening: false }, orderBy: { createdAt: "desc" } })
     expect([Number(count!.quantity), Number(count!.counted), count!.createdByName]).toEqual([-1, 2, "Test Admin"])
     expect(waste!.reason).toBe("Dropped on the floor")
+    await record(page, "TRANSFER", "1", "To the other branch")
+    expect(await buns()).toBe(1)
+    await record(page, "SUPPLIER_RETURN", "1", "Stale")
+    expect(await buns()).toBe(0)
     await page.reload()
     await expect(page.getByTestId("stock-history")).toContainText("Dropped on the floor")
     await page.goto(`/en/admin/stock/history?item=${bunId}&kind=WASTE`)
@@ -225,6 +294,17 @@ test.describe.serial("@desktop stock and recipes", () => {
     // Used in a recipe: it can't be put away.
     await page.goto(`/en/admin/stock/${bunId}`)
     await expect(page.getByRole("button", { name: "Archive" })).toHaveCount(0)
+  })
+
+  test("a supplier is added and offered on a delivery", async ({ browser }) => {
+    const page = await staffPage(browser, "admin")
+    await page.goto("/en/admin/stock/suppliers", { waitUntil: "networkidle" })
+    await page.getByRole("button", { name: "Add supplier" }).click()
+    await page.locator("#sup-name-null").fill(`E2E Bakery ${stamp}`)
+    await page.locator("#sup-name-null").locator("xpath=ancestor::section").getByRole("button", { name: "Save" }).click()
+    await expect.poll(() => db.supplier.count({ where: { name: `E2E Bakery ${stamp}` } })).toBe(1)
+    await page.goto("/en/admin/stock/receive")
+    await expect(page.locator("#receive-supplier")).toContainText(`E2E Bakery ${stamp}`)
   })
 
   test("the counter can't open stock", async ({ browser }) => {
@@ -248,6 +328,17 @@ test.describe.serial("@desktop stock and recipes", () => {
     const guest = await (await browser.newContext()).newPage()
     await guest.goto("/en/order")
     await expect(guest.locator(`[data-item="${SLUG}"]`)).toContainText(`${hour}:00–${hour}:01`)
+
+    // Paused for an hour: off now, and back by itself.
+    await db.stockMovement.create({ data: { stockItemId: bunId, kind: "COUNT", quantity: 0, counted: 9 } })
+    await page.reload({ waitUntil: "networkidle" })
+    await page.locator("#availableFrom").fill("")
+    await page.locator("#availableTo").fill("")
+    const kigali = (hours: number) => new Date(Date.now() + (2 + hours) * 3_600_000).toISOString().slice(0, 16)
+    await page.locator("#pausedUntil").fill(kigali(1))
+    await page.getByTestId("save-item").click()
+    await expect.poll(async () => (await db.menuItem.findUniqueOrThrow({ where: { id: menuItemId } })).pausedUntil?.toISOString().slice(0, 16)).toBe(new Date(Date.now() + 3_600_000).toISOString().slice(0, 16))
+    await expectSoldOut(browser, true)
   })
 
   test("reports show the cost of what was sold", async ({ browser }) => {

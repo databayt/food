@@ -178,3 +178,6 @@ Units are grams, millilitres and pieces, shown as kilos and litres when large.
 The code needs the new tables, so migrate **both** production databases before deploying. They only add (and number past orders), so the version
 running today keeps working after them. All five migrations (roles, shifts, invoices and
 customers, index, stock) were rehearsed on 2026-12-22 and 23 on a copy of both databases.
+
+The new stock queries have only run through the Node database driver. Before going live, open the menu, the till, Stock and Reports in
+`scripts/deploy-cloudflare.sh <env> preview` pointed at a copy of the database, because Workers use a different driver.

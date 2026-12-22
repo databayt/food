@@ -20,6 +20,7 @@ export default async function globalTeardown() {
     await tx.stockMovement.deleteMany({ where: stock })
     await tx.stockPurchase.deleteMany({ where: { id: { in: purchases } } })
     await tx.stockItem.deleteMany({ where: stock.stockItem })
+    await tx.supplier.deleteMany({ where: stock.stockItem })
     await tx.$executeRawUnsafe(`ALTER TABLE "stock_movements" ENABLE TRIGGER "stock_movements_locked"`)
     await tx.$executeRawUnsafe(`ALTER TABLE "stock_purchases" ENABLE TRIGGER "stock_purchases_locked"`)
   }, { timeout: 30_000 })
