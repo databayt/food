@@ -217,7 +217,8 @@
       "queue": "Komande",
       "kitchen": "Igikoni",
       "admin": "Ubuyobozi",
-      "pos": "Komande nshya"
+      "pos": "Komande nshya",
+      "shift": "Isanduku"
     },
     "live": "Ako kanya",
     "reconnecting": "Birimo kongera guhuza…",
@@ -371,7 +372,8 @@
       "tables": "Ameza",
       "riders": "Abamotari",
       "approvals": "Ibyemezo",
-      "audit": "Ibyakozwe"
+      "audit": "Ibyakozwe",
+      "shifts": "Amasaha y'akazi"
     },
     "settings": {
       "title": "Igenamiterere rya resitora",
@@ -566,7 +568,8 @@
         "staff": "Abakozi",
         "device": "Ibikoresho",
         "rider": "Abamotari",
-        "table": "Ameza"
+        "table": "Ameza",
+        "shift": "Amasaha y'akazi"
       },
       "actions": {
         "menu_item_create": "Ikiribwa cyongeweho",
@@ -595,7 +598,11 @@
         "rider_delete": "Umumotari yasibwe",
         "table_create": "Ameza yongeweho",
         "table_update": "Ameza yahinduwe",
-        "table_code": "Kode ya QR y'ameza yasimbuwe"
+        "table_code": "Kode ya QR y'ameza yasimbuwe",
+        "shift_close": "Isanduku yabazwe",
+        "shift_approve": "Amasaha yemejwe",
+        "shift_adjust": "Amasaha yakosowe",
+        "shift_receive": "Amafaranga yakiriwe mu isanduku"
       }
     }
   },
@@ -636,6 +643,17 @@
       "PENDING": "Birategereje",
       "APPROVED": "Byemejwe",
       "REJECTED": "Byanzwe"
+    },
+    "shiftStatus": {
+      "OPEN": "Irafunguye",
+      "CLOSED": "Itegereje kwemezwa",
+      "APPROVED": "Byemejwe"
+    },
+    "cashMovementKind": {
+      "EXPENSE": "Ayakoreshejwe",
+      "CASH_IN": "Ayinjiye",
+      "CASH_OUT": "Ayasohotse",
+      "ADJUSTMENT": "Ikosorwa"
     }
   },
   "errors": {
@@ -687,7 +705,11 @@
     "TABLE_REQUIRED": "Sikana QR iri ku meza yawe kugira ngo utegeke ukirira hano.",
     "REASON_REQUIRED": "Andika impamvu (inyuguti 3 cyangwa zirenga).",
     "CANCEL_ALREADY_REQUESTED": "Iyi komande isanzwe ifite ubusabe butegereje.",
-    "OWNER_ONLY": "Nyirubucuruzi ni we wenyine wongera cyangwa uhindura nyirubucuruzi."
+    "OWNER_ONLY": "Nyirubucuruzi ni we wenyine wongera cyangwa uhindura nyirubucuruzi.",
+    "AMOUNT_INVALID": "Andika amafaranga mu mubare wuzuye.",
+    "SHIFT_ALREADY_OPEN": "Usanzwe ufite isanduku ifunguye.",
+    "NO_OPEN_SHIFT": "Banza ufungure isanduku yawe.",
+    "OWN_SHIFT": "Undi muntu ni we ugomba kwemeza ibyawe."
   },
   "pwa": {
     "appDesc": "Tumiza vuba. Ifunguka yuzuye nka porogaramu.",
@@ -728,5 +750,42 @@
     "doneHint": "Ushobora gufunga uru rupapuro.",
     "invalid": "Iyi link ntigikora.",
     "invalidHint": "Wenda komande yamaze gutangwa. Baza resitora niba utazi neza."
+  },
+  "shift": {
+    "title": "Isanduku y'amafaranga",
+    "open": "Fungura isanduku",
+    "opened": "Isanduku irafunguye",
+    "openHint": "Bara amafaranga ari mu isanduku mbere yo kugurisha.",
+    "openSince": "Ifunguye kuva {time}",
+    "openingCash": "Amafaranga yo gutangira",
+    "movement": "Ayakoreshejwe cyangwa ayimuwe",
+    "amount": "Amafaranga (RWF)",
+    "what": "Ni iby'iki?",
+    "record": "Andika",
+    "waiting": "Amafaranga ataragera mu isanduku",
+    "waitingHint": "Kanda Akira umaze kubona amafaranga.",
+    "waitingClosed": "Fungura isanduku kugira ngo uyakire.",
+    "receive": "Akira",
+    "close": "Bara ufunge",
+    "closeHint": "Banza ubare. Amafaranga ateganyijwe agaragara umaze gufunga.",
+    "closeSure": "Gufunga n'iyi mibare? Ntushobora kuyihindura.",
+    "closed": "Isanduku yafunzwe",
+    "countedCash": "Amafaranga yabazwe",
+    "comment": "Igitekerezo (si ngombwa)",
+    "lastClosed": "Iheruka gufungwa {time}",
+    "expected": "Ateganyijwe",
+    "exact": "Bihuye neza",
+    "short": "Haraburaho",
+    "over": "Harengaho",
+    "adminTitle": "Amasaha y'akazi",
+    "adminHint": "Genzura buri mibare, hanyuma uyemeze. Ibyemejwe ntibihinduka.",
+    "empty": "Nta masaha y'akazi arandikwa.",
+    "cashSales": "Ayagurishijwe mu ntoki",
+    "cashRefunds": "Ayasubijwe",
+    "expenses": "Ayakoreshejwe",
+    "approve": "Emeza ufunge",
+    "adjust": "Ongeraho ikosorwa",
+    "adjustHint": "Bihindura amafaranga ateganyijwe. Koresha - kugira ngo agabanuke.",
+    "ownShift": "Undi muntu ni we ugomba kubyemeza."
   }
 }

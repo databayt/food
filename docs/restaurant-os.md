@@ -38,10 +38,26 @@ money is still owed to the customer. Dropping a till MoMo ticket that was never 
 
 **Riders.** One with past orders is deactivated instead of deleted.
 
+## Phase 2: shifts and cash (#5)
+
+One person, one open drawer. Several people can have drawers open at once.
+
+**Expected cash** = opening cash + cash sales − cash refunds + cash in − cash out − expenses. The server works it out; nobody types it.
+The cashier counts first and sees the expected amount only after closing.
+
+- **Selling is never blocked.** Cash taken without an open drawer, by a rider or by a paired till waits under "Cash not in a drawer
+  yet" until someone with an open drawer presses Receive. Cash from before the first shift ever opened is not listed.
+- **Refunds** leave the drawer that took the money while it is open, otherwise the drawer of whoever records the refund. If neither is
+  open, the refund is recorded but belongs to no drawer.
+- **Approval** locks the shift; a database trigger refuses changes. A correction is a signed adjustment with a reason, by an approver.
+- **Own shift.** A manager can't approve their own. An owner or admin can, because they may work alone.
+- **MoMo** never counts as drawer cash.
+- **Handover** is one person closing and the next opening with their own count. The two counts are not linked.
+
 ## Roadmap
 
 1. Control: roles, approvals, activity log (this phase).
-2. Shifts: opening cash, expected and counted cash, difference, manager approval, handover, expenses.
+2. Shifts and cash: done, described above.
 3. Reports: daily, monthly, annual. Gross, discounts, refunds, net, expenses, cost of goods and estimated profit stay separate figures.
 4. Till and floor: three POS views, dispatch and past-order views, invoice numbers and receipts, customer profiles.
 5. Inventory: items, recipes, deduction, alerts, automatic availability.
@@ -55,5 +71,5 @@ money is still owed to the customer. Dropping a till MoMo ticket that was never 
 
 ## Deploy order
 
-The code needs the new tables, so migrate **both** production databases before deploying. The migration only adds, so the version
-running today keeps working after it. It was rehearsed on 2026-12-22 on a copy of both databases: 13 s each, no row counts changed.
+The code needs the new tables, so migrate **both** production databases before deploying. They only add, so the version
+running today keeps working after them. Both migrations (roles and shifts) were rehearsed on 2026-12-22 on a copy of both databases.

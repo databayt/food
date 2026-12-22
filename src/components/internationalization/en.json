@@ -217,7 +217,8 @@
       "queue": "Orders",
       "kitchen": "Kitchen",
       "admin": "Admin",
-      "pos": "New order"
+      "pos": "New order",
+      "shift": "Drawer"
     },
     "live": "Live",
     "reconnecting": "Reconnecting…",
@@ -371,7 +372,8 @@
       "tables": "Tables",
       "riders": "Riders",
       "approvals": "Approvals",
-      "audit": "Activity log"
+      "audit": "Activity log",
+      "shifts": "Shifts"
     },
     "settings": {
       "title": "Restaurant settings",
@@ -566,7 +568,8 @@
         "staff": "Staff",
         "device": "Devices",
         "rider": "Riders",
-        "table": "Tables"
+        "table": "Tables",
+        "shift": "Shifts"
       },
       "actions": {
         "menu_item_create": "Item added",
@@ -595,7 +598,11 @@
         "rider_delete": "Rider deleted",
         "table_create": "Table added",
         "table_update": "Table changed",
-        "table_code": "Table QR code replaced"
+        "table_code": "Table QR code replaced",
+        "shift_close": "Drawer counted",
+        "shift_approve": "Shift approved",
+        "shift_adjust": "Shift adjusted",
+        "shift_receive": "Cash received into a drawer"
       }
     }
   },
@@ -636,6 +643,17 @@
       "PENDING": "Waiting",
       "APPROVED": "Approved",
       "REJECTED": "Rejected"
+    },
+    "shiftStatus": {
+      "OPEN": "Open",
+      "CLOSED": "Waiting for approval",
+      "APPROVED": "Approved"
+    },
+    "cashMovementKind": {
+      "EXPENSE": "Expense",
+      "CASH_IN": "Cash in",
+      "CASH_OUT": "Cash out",
+      "ADJUSTMENT": "Adjustment"
     }
   },
   "errors": {
@@ -687,7 +705,11 @@
     "TABLE_REQUIRED": "Scan the QR on your table to order dine-in.",
     "REASON_REQUIRED": "Give a reason (3 letters or more).",
     "CANCEL_ALREADY_REQUESTED": "This order already has a request waiting.",
-    "OWNER_ONLY": "Only an owner can add or change an owner."
+    "OWNER_ONLY": "Only an owner can add or change an owner.",
+    "AMOUNT_INVALID": "Enter a whole amount in francs.",
+    "SHIFT_ALREADY_OPEN": "You already have an open shift.",
+    "NO_OPEN_SHIFT": "Open your drawer first.",
+    "OWN_SHIFT": "Someone else must approve your own shift."
   },
   "pwa": {
     "appDesc": "Order faster. Opens full screen, like an app.",
@@ -728,5 +750,42 @@
     "doneHint": "You can close this page.",
     "invalid": "This delivery link is no longer valid.",
     "invalidHint": "It may already be delivered. Ask the restaurant if you are unsure."
+  },
+  "shift": {
+    "title": "Cash drawer",
+    "open": "Open drawer",
+    "opened": "Drawer open",
+    "openHint": "Count the cash in the drawer before the first sale.",
+    "openSince": "Open since {time}",
+    "openingCash": "Opening cash",
+    "movement": "Expense or cash movement",
+    "amount": "Amount (RWF)",
+    "what": "What for?",
+    "record": "Record",
+    "waiting": "Cash not in a drawer yet",
+    "waitingHint": "Press Receive when the money is in your hand.",
+    "waitingClosed": "Open your drawer to receive it.",
+    "receive": "Receive",
+    "close": "Count and close",
+    "closeHint": "Count first. The expected amount appears after you close.",
+    "closeSure": "Close with this count? You can't change it.",
+    "closed": "Drawer closed",
+    "countedCash": "Counted cash",
+    "comment": "Comment (optional)",
+    "lastClosed": "Last closed {time}",
+    "expected": "Expected",
+    "exact": "Exact",
+    "short": "Short",
+    "over": "Over",
+    "adminTitle": "Shifts",
+    "adminHint": "Check each count, then approve it. An approved shift is locked.",
+    "empty": "No shifts yet.",
+    "cashSales": "Cash sales",
+    "cashRefunds": "Cash refunds",
+    "expenses": "Expenses",
+    "approve": "Approve and lock",
+    "adjust": "Add an adjustment",
+    "adjustHint": "Changes the expected amount. Use a minus sign to lower it.",
+    "ownShift": "Someone else must approve this one."
   }
 }

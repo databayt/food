@@ -6,7 +6,7 @@ import { LogOut } from "lucide-react"
 import type { UserRole } from "@/generated/prisma/client"
 
 import { BrandMark } from "@/components/atom/brand-mark"
-import { BurgerGlyph, ChefGlyph, ReceiptGlyph, SettingsGlyph } from "@/components/atom/icons"
+import { BurgerGlyph, ChefGlyph, ReceiptGlyph, SettingsGlyph, StrokeGlyph } from "@/components/atom/icons"
 import { logout } from "@/components/auth/login/actions"
 import type { Locale } from "@/components/internationalization/config"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
@@ -20,6 +20,14 @@ import { activeNavHref, navFor, type StaffNavKey } from "./nav"
 const ICONS: Record<StaffNavKey, (p: { size?: number }) => React.ReactElement> = {
   queue: ReceiptGlyph,
   pos: BurgerGlyph,
+  // A cash drawer.
+  shift: ({ size }) => (
+    <StrokeGlyph size={size}>
+      <path d="M4 14h24v12H4z" />
+      <path d="M8 14V7h16v7" />
+      <path d="M13 20h6" />
+    </StrokeGlyph>
+  ),
   kitchen: ChefGlyph,
   admin: SettingsGlyph,
 }

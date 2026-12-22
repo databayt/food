@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const s = vi.hoisted(() => ({
   order: { status: "PREPARING", placedAt: new Date() as Date | null, fulfillment: "PICKUP" },
   payment: "PAID",
+  refundShiftId: null as string | null,
   request: null as any,
   history: [] as any[],
   audit: [] as any[],
@@ -43,10 +44,13 @@ vi.mock("@/lib/db", async () => {
         return { count: 1 }
       },
     },
+    $queryRaw: async () => [{ id: "s1" }],
     payment: {
+      findUnique: async () => ({ method: "CASH", shiftId: "s1" }),
       updateMany: async ({ where, data }: any) => {
         if (s.payment !== where.status) return { count: 0 }
         s.payment = data.status
+        s.refundShiftId = data.refundShiftId
         return { count: 1 }
       },
     },
@@ -128,6 +132,7 @@ describe("deciding", () => {
     await decide({ refunded: true })
     expect(s.order.status).toBe("CANCELLED")
     expect(s.payment).toBe("REFUNDED")
+    expect(s.refundShiftId).toBe("s1")
     expect(s.history.map((h) => h.event)).toEqual(["CANCEL_REQUESTED", "STATUS", "PAYMENT_REFUNDED"])
     expect(s.notified).toEqual([])
   })

@@ -45,7 +45,9 @@ vi.mock("@/lib/db", () => {
         }
       ),
     },
+    $queryRaw: vi.fn(async () => [{ id: "s1" }]),
     payment: {
+      findUnique: vi.fn(async () => ({ method: "CASH", shiftId: "s1" })),
       updateMany: vi.fn(async ({ where, data }: { where: { status: string }; data: { status: string } }) => {
         if (where.status !== state.paymentStatus) return { count: 0 }
         state.paymentStatus = data.status

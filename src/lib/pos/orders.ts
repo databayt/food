@@ -23,6 +23,7 @@ import * as z from "zod"
 
 import { actorDeviceId, actorKey, actorNote, actorUserId, type PosActor } from "./actor"
 import { limited } from "./limit"
+import { openShiftId } from "./shift"
 
 /**
  * An order rung up while the desktop POS was offline. `createdAtLocal` is the
@@ -226,7 +227,7 @@ export async function takeCashCore(actor: PosActor, input: unknown): Promise<Act
     await tx.payment.updateMany({
       where: { orderId, status: "PENDING" },
       data: cashNow
-        ? { method: "CASH", status: "PAID", paidAt: now, recordedById: userId, provider: null }
+        ? { method: "CASH", status: "PAID", paidAt: now, recordedById: userId, provider: null, shiftId: await openShiftId(tx, userId) }
         : { method: "CASH" },
     })
     await tx.orderStatusHistory.create({

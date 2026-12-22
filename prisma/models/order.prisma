@@ -165,24 +165,32 @@ model OrderItemModifier {
 }
 
 model Payment {
-  id           String        @id @default(cuid())
-  orderId      String        @unique
-  method       PaymentMethod
-  status       PaymentStatus @default(PENDING)
-  amount       Int
-  reference    String?
+  id            String        @id @default(cuid())
+  orderId       String        @unique
+  method        PaymentMethod
+  status        PaymentStatus @default(PENDING)
+  amount        Int
+  reference     String?
   /// Set when a provider confirmed the money (e.g. "MTN_MOMO"); null = cashier.
-  provider     String?
-  paidAt       DateTime?
-  refundedAt   DateTime?
-  recordedById String?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  provider      String?
+  /// The drawer the money went into; null = nobody has received it yet.
+  shiftId       String?
+  /// The drawer a cash refund came out of.
+  refundShiftId String?
+  paidAt        DateTime?
+  refundedAt    DateTime?
+  recordedById  String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
-  order      Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  recordedBy User?            @relation(fields: [recordedById], references: [id], onDelete: SetNull)
-  attempts   PaymentAttempt[]
+  order       Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  recordedBy  User?            @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  attempts    PaymentAttempt[]
+  shift       Shift?           @relation("PaymentShift", fields: [shiftId], references: [id], onDelete: SetNull)
+  refundShift Shift?           @relation("RefundShift", fields: [refundShiftId], references: [id], onDelete: SetNull)
 
+  @@index([shiftId])
+  @@index([refundShiftId])
   @@map("payments")
 }
 

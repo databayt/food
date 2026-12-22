@@ -4,7 +4,7 @@ import { db } from "@/lib/db"
 
 export const PAGE_SIZE = 50
 /** The first word of an action, e.g. "menu" in "menu.item.update". */
-export const AREAS = ["menu", "order", "payment", "settings", "staff", "device", "rider", "table"] as const
+export const AREAS = ["menu", "order", "payment", "shift", "settings", "staff", "device", "rider", "table"] as const
 export type Area = (typeof AREAS)[number]
 
 export function parseAuditFilters(sp: Record<string, string | string[] | undefined>): { area: Area | ""; page: number } {

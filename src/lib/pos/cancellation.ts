@@ -14,6 +14,7 @@ import { notifyOrderLater, updateForStatus } from "@/lib/whatsapp/order-updates"
 
 import { actorName, actorNote, actorRole, actorUserId, type PosActor } from "./actor"
 import { limited } from "./limit"
+import { refundShiftId } from "./shift"
 
 const Reason = z.string().max(200, "TOO_LONG").transform(sanitizeInput).pipe(z.string().min(3, "REASON_REQUIRED"))
 
@@ -117,7 +118,7 @@ export async function decideCancellation(session: StaffSession, input: unknown):
         if (moved.count !== 1) throw new StaleError()
         await tx.orderStatusHistory.create({ data: { orderId, from: order.status, to: "CANCELLED", event: "STATUS", actorId, note: reason } })
         if (refund) {
-          const paid = await tx.payment.updateMany({ where: { orderId, status: "PAID" }, data: { status: "REFUNDED", refundedAt: now } })
+          const paid = await tx.payment.updateMany({ where: { orderId, status: "PAID" }, data: { status: "REFUNDED", refundedAt: now, refundShiftId: await refundShiftId(tx, orderId, actorId) } })
           if (paid.count !== 1) throw new StaleError()
           await tx.orderStatusHistory.create({ data: { orderId, event: "PAYMENT_REFUNDED", actorId } })
         }

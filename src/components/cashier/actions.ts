@@ -6,6 +6,7 @@ import { audit, staffActor } from "@/lib/audit"
 import { getStaffSession } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { ALL_ROLES, rolesWith } from "@/lib/permissions"
+import { openShiftId, refundShiftId } from "@/lib/pos/shift"
 import { decideCancellation, requestCancellation } from "@/lib/pos/cancellation"
 import { changeOrderStatus } from "@/lib/pos/status"
 import { fetchQueue } from "@/lib/pos/queue"
@@ -117,7 +118,7 @@ export async function markPaid(input: unknown): Promise<ActionResponse<null>> {
     await db.$transaction(async (tx) => {
       const updated = await tx.payment.updateMany({
         where: { orderId, status: "PENDING" },
-        data: { status: "PAID", paidAt: new Date(), reference, recordedById: session.user.id },
+        data: { status: "PAID", paidAt: new Date(), reference, recordedById: session.user.id, shiftId: await openShiftId(tx, session.user.id) },
       })
       if (updated.count !== 1) throw new StaleStateError()
       await tx.orderStatusHistory.create({
@@ -154,7 +155,7 @@ export async function refundPayment(input: unknown): Promise<ActionResponse<null
     await db.$transaction(async (tx) => {
       const updated = await tx.payment.updateMany({
         where: { orderId, status: "PAID" },
-        data: { status: "REFUNDED", refundedAt: new Date() },
+        data: { status: "REFUNDED", refundedAt: new Date(), refundShiftId: await refundShiftId(tx, orderId, session.user.id) },
       })
       if (updated.count !== 1) throw new StaleStateError()
       await tx.orderStatusHistory.create({ data: { orderId, event: "PAYMENT_REFUNDED", actorId: session.user.id } })

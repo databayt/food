@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 const ITEMS: { key: string; permission: Permission }[] = [
   { key: "orders", permission: "orders.history" },
   { key: "approvals", permission: "order.cancel.approve" },
+  { key: "shifts", permission: "shift.approve" },
   { key: "menu", permission: "menu.manage" },
   { key: "categories", permission: "menu.manage" },
   { key: "modifiers", permission: "menu.manage" },

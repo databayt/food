@@ -4,6 +4,7 @@ import { Prisma, type FulfillmentType, type OrderStatus, type PaymentMethod } fr
 
 import type { ResolvedOrderLine } from "@/components/order/checkout/resolve-order"
 import { db } from "@/lib/db"
+import { openShiftId } from "@/lib/pos/shift"
 import { generateTrackingToken } from "@/lib/order/token"
 
 /**
@@ -74,6 +75,7 @@ export async function insertOrder(input: NewOrder): Promise<OrderRef & { created
             create: { phone: customer.phone, name: customer.name },
           })
         : null
+      const shiftId = payment.paid ? await openShiftId(tx, payment.paid.recordedById) : null
       return tx.order.create({
         data: {
           publicToken: generateTrackingToken(),
@@ -127,6 +129,7 @@ export async function insertOrder(input: NewOrder): Promise<OrderRef & { created
                   paidAt: now,
                   reference: payment.paid.reference,
                   recordedById: payment.paid.recordedById,
+                  shiftId,
                 }
               : { method: payment.method, status: "PENDING", amount: input.totals.total },
           },

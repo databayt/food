@@ -1,0 +1,64 @@
+enum ShiftStatus {
+  OPEN
+  CLOSED
+  APPROVED
+}
+
+enum CashMovementKind {
+  EXPENSE
+  CASH_IN
+  CASH_OUT
+  /// Signed correction an approver adds after the count.
+  ADJUSTMENT
+}
+
+/// One person's cash drawer from opening to count. People are name snapshots
+/// without foreign keys: a closed shift never changes because a user did.
+/// A trigger refuses to change the money or delete the row once APPROVED.
+model Shift {
+  id             String      @id @default(cuid())
+  userId         String
+  userName       String
+  /// The user's id while open, null after: one open shift per person.
+  openKey        String?     @unique
+  status         ShiftStatus @default(OPEN)
+  openingCash    Int
+  openNote       String?
+  openedAt       DateTime    @default(now())
+  /// Snapshots taken when the drawer is counted.
+  expectedCash   Int?
+  countedCash    Int?
+  closeNote      String?
+  closedAt       DateTime?
+  approvedById   String?
+  approvedByName String?
+  approveNote    String?
+  approvedAt     DateTime?
+
+  payments  Payment[]      @relation("PaymentShift")
+  refunds   Payment[]      @relation("RefundShift")
+  movements CashMovement[]
+
+  @@index([status, openedAt])
+  @@index([openedAt])
+  @@map("shifts")
+}
+
+/// Cash in or out of a drawer that isn't a sale. Append-only (trigger).
+model CashMovement {
+  id            String           @id @default(cuid())
+  shiftId       String
+  kind          CashMovementKind
+  /// Whole francs, positive; only an ADJUSTMENT may be negative.
+  amount        Int
+  note          String
+  createdById   String
+  createdByName String
+  createdAt     DateTime         @default(now())
+
+  shift Shift @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+
+  @@index([shiftId, createdAt])
+  @@index([kind, createdAt])
+  @@map("cash_movements")
+}

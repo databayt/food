@@ -10,6 +10,8 @@ export const PERMISSIONS = [
   "pos.sell",
   "kitchen.view",
   "payment.record",
+  "shift.use",
+  "shift.approve",
   "order.dispatch",
   "order.cancel.request",
   "order.cancel.approve",
@@ -32,6 +34,7 @@ const CASHIER: readonly Permission[] = [
   "pos.sell",
   "kitchen.view",
   "payment.record",
+  "shift.use",
   "order.dispatch",
   "order.cancel.request",
   "inbox.use",
@@ -40,6 +43,7 @@ const CASHIER: readonly Permission[] = [
 /** Runs the floor and approves corrections, but not staff, settings or tills. */
 const MANAGER: readonly Permission[] = [
   ...CASHIER,
+  "shift.approve",
   "order.cancel.approve",
   "payment.refund",
   "admin.view",
