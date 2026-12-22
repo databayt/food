@@ -9,6 +9,7 @@ import { getMomoConfig, toMomoPayer } from "@/lib/momo/config"
 import { findOrderByKey, insertOrder, type OrderRef } from "@/lib/order/create"
 import { computeOrderTotals } from "@/lib/order/pricing"
 import { resolveTable } from "@/lib/order/table"
+import { findShort } from "@/lib/stock/shortage"
 import { assertRateLimit, getClientId, RateLimitError } from "@/lib/rate-limit"
 
 import { sendMomoPrompt } from "../payment/prompt"
@@ -90,6 +91,9 @@ export async function createOrder(input: unknown): Promise<ActionResponse<Create
     revalidateTag(MENU_TAG, { expire: 0 })
     return fail(resolved.error, { details: { itemIds: resolved.itemIds } })
   }
+
+  const short = await findShort(settings, resolved.lines)
+  if (short.length > 0) return fail("NOT_ENOUGH_STOCK", { details: { itemIds: short } })
 
   const totals = computeOrderTotals(
     resolved.lines.map((l) => ({ unitPrice: l.unitPrice, quantity: l.quantity, modifierPrices: l.modifiers.map((m) => m.price) })),

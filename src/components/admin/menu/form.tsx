@@ -31,8 +31,16 @@ export type ItemDraft = {
   isNew: boolean
   isArchived: boolean
   groupIds: string[]
+  pausedUntil: string
+  availableFrom: string
+  availableTo: string
+  availableDays: number[]
+  ignoreStock: boolean
   translations: TranslationDraft
 }
+
+/** In the order of `Date.getDay()`. */
+const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const
 
 export function ItemForm({
   lang,
@@ -40,12 +48,15 @@ export function ItemForm({
   initial,
   options,
   sourceLabel,
+  children,
 }: {
   lang: Locale
   itemId: string | null
   initial: ItemDraft
   options: EditorOptions
   sourceLabel?: string
+  /** The recipe, saved on its own. */
+  children?: React.ReactNode
 }) {
   const dict = useDictionary()
   const t = dict?.admin?.menu
@@ -88,7 +99,9 @@ export function ItemForm({
 
   const err = (key: string) => errors[key] && <p className="text-sm text-destructive">{errorText(errors[key])}</p>
 
+
   return (
+    <>
     <form onSubmit={submit} className="space-y-6">
       <Button asChild variant="ghost" size="sm" className="-ms-2 px-2">
         <Link href={`/${lang}/admin/menu`}>
@@ -148,6 +161,48 @@ export function ItemForm({
         <label className="flex items-center justify-between gap-3 rounded-xl border p-3 sm:col-span-2">
           <span className="font-medium text-foreground">{t?.isNew}</span>
           <Switch checked={v.isNew} onCheckedChange={(c) => set("isNew", c)} />
+        </label>
+      </section>
+
+      <section className="grid gap-4 rounded-2xl border bg-background p-4 sm:grid-cols-3" data-testid="item-hours">
+        <h2 className="text-base font-semibold sm:col-span-3 sm:text-base lg:text-base">{t?.hours?.title}</h2>
+        <div className="space-y-1.5">
+          <Label htmlFor="availableFrom">{t?.hours?.from}</Label>
+          <Input id="availableFrom" type="time" dir="ltr" value={v.availableFrom} onChange={(e) => set("availableFrom", e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="availableTo">{t?.hours?.to}</Label>
+          <Input id="availableTo" type="time" dir="ltr" value={v.availableTo} onChange={(e) => set("availableTo", e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="pausedUntil">{t?.hours?.pausedUntil}</Label>
+          <Input id="pausedUntil" type="datetime-local" dir="ltr" value={v.pausedUntil} onChange={(e) => set("pausedUntil", e.target.value)} />
+          {err("pausedUntil")}
+        </div>
+        <fieldset className="flex flex-wrap gap-2 sm:col-span-3">
+          <legend className="mb-1.5 text-sm font-medium text-foreground">{t?.hours?.days}</legend>
+          {[1, 2, 3, 4, 5, 6, 0].map((d) => {
+            // No day picked = every day. 0 is Sunday.
+            const on = v.availableDays.length === 0 || v.availableDays.includes(d)
+            const all = v.availableDays.length === 0 ? [0, 1, 2, 3, 4, 5, 6] : v.availableDays
+            return (
+              <label key={d} className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm">
+                <input type="checkbox" className="size-4 accent-primary" checked={on} disabled={on && all.length === 1} onChange={() => set("availableDays", on ? all.filter((x) => x !== d) : [...all, d])} />
+                {t?.hours?.weekdays?.[WEEKDAYS[d]!]}
+              </label>
+            )
+          })}
+        </fieldset>
+        <div className="sm:col-span-3">
+          {err("availableFrom")}
+          <p className="text-xs">{t?.hours?.hint}</p>
+        </div>
+        <label className="flex items-center justify-between gap-3 rounded-xl border p-3 sm:col-span-3">
+          <span>
+            <span className="block font-medium text-foreground">{t?.ignoreStock}</span>
+            <span className="block text-sm">{t?.ignoreStockHint}</span>
+          </span>
+          <Switch checked={v.ignoreStock} onCheckedChange={(c) => set("ignoreStock", c)} />
         </label>
       </section>
 
@@ -218,5 +273,7 @@ export function ItemForm({
         )}
       </div>
     </form>
+    {children}
+    </>
   )
 }

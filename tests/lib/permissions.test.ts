@@ -13,6 +13,7 @@ describe("permissions", () => {
 
   it("lets a manager approve, but not run staff, settings, tills, the log or financial reports", () => {
     expect(can("MANAGER", "order.cancel.approve")).toBe(true)
+    expect(can("MANAGER", "inventory.manage")).toBe(true)
     for (const p of ["staff.manage", "settings.manage", "devices.manage", "audit.view", "reports.view"] as const) expect(can("MANAGER", p)).toBe(false)
   })
 

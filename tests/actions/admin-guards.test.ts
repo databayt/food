@@ -19,11 +19,12 @@ import * as modifiers from "@/components/admin/modifiers/actions"
 import * as riders from "@/components/admin/riders/actions"
 import * as settings from "@/components/admin/settings/actions"
 import * as staff from "@/components/admin/staff/actions"
+import * as stock from "@/components/admin/stock/actions"
 import * as tables from "@/components/admin/tables/actions"
 import { decideCancel, refundPayment } from "@/components/cashier/actions"
 
 type Action = (...args: never[]) => Promise<{ success: boolean; error?: string }>
-const modules = { categories, devices, menu, modifiers, riders, settings, staff, tables }
+const modules = { categories, devices, menu, modifiers, riders, settings, staff, stock, tables }
 const actions = Object.entries(modules).flatMap(([name, mod]) => Object.entries(mod).map(([fn, action]) => [`${name}.${fn}`, action as Action] as const))
 
 beforeEach(() => {
@@ -40,7 +41,7 @@ describe("admin actions refuse the counter before touching the database", () => 
     })
   }
 
-  it.each(actions.filter(([n]) => /^(staff|settings|devices)\./.test(n)))("MANAGER → %s", async (_name, action) => {
+  it.each(actions.filter(([n]) => /^(staff|settings|devices)\.|saveStockRules$/.test(n)))("MANAGER → %s", async (_name, action) => {
     state.role = "MANAGER"
     expect(await action("x" as never, {} as never)).toMatchObject({ success: false, error: "FORBIDDEN" })
   })

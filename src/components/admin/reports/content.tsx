@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 
+import { Quantity } from "@/components/admin/stock/quantity"
 import { Money } from "@/components/cashier/shift/movements"
 import { localeConfig, type Locale } from "@/components/internationalization/config"
 import type { Dictionary } from "@/components/internationalization/dictionaries"
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { bucketKeys, hoursBetween, neighbour, PERIODS, type Period, type PeriodKind, type Step } from "@/lib/sales/period"
-import { SHIFT_ROWS, type Report, type ReportFilters } from "@/lib/sales/queries"
+import { SHIFT_ROWS, type GoodsCost, type Report, type ReportFilters } from "@/lib/sales/queries"
 import { average, growth, noTotals, total, totalsBy, type Totals } from "@/lib/sales/summary"
 import { TIME_ZONE } from "@/lib/site"
 import { cn } from "@/lib/utils"
@@ -142,7 +143,7 @@ export function ReportsContent({ lang, dict, period, filters, report }: Props) {
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Statement dict={dict} totals={totals} expenses={report.expenses} items={!!(filters.item || filters.category)} />
+        <Statement dict={dict} totals={totals} goods={report.goods} expenses={report.expenses} items={!!(filters.item || filters.category)} />
         <Attention dict={dict} report={report} />
       </div>
 
@@ -179,6 +180,23 @@ export function ReportsContent({ lang, dict, period, filters, report }: Props) {
           </Card>
         )}
       </div>
+
+      {report.stock && report.stock.length > 0 && (
+        <Card title={t.stock} hint={t.stockHint}>
+          <Rows
+            head={[t.item, t.used, t.cost, t.lost, t.cost, t.countDifference, t.cost]}
+            rows={report.stock.map((s) => [
+              <bdi key="n">{s.name}</bdi>,
+              <Quantity key="u" value={s.used} unit={s.unit} />,
+              <Money key="uc" amount={s.usedCost} />,
+              <Quantity key="l" value={s.lost} unit={s.unit} />,
+              <Money key="lc" amount={s.lostCost} />,
+              <Quantity key="c" value={s.counted} unit={s.unit} signed />,
+              <Money key="cc" amount={s.countedCost} />,
+            ])}
+          />
+        </Card>
+      )}
 
       {report.shifts && (
         <Card title={t.shifts} hint={report.shifts.count > SHIFT_ROWS ? interpolate(t.shiftsLatest, { shown: SHIFT_ROWS, total: report.shifts.count }) : t.shiftsHint}>
@@ -251,8 +269,11 @@ function Filters({ lang, dict, period, filters, choices, clear }: { lang: Locale
 }
 
 /** Gross to net, then what the system does and doesn't know about cost. Never called profit. */
-function Statement({ dict, totals, expenses, items }: { dict: Dictionary; totals: Totals; expenses: number | null; items: boolean }) {
+function Statement({ dict, totals, goods, expenses, items }: { dict: Dictionary; totals: Totals; goods: GoodsCost; expenses: number | null; items: boolean }) {
   const t = dict.admin.reports
+  // Some dishes without a recipe or a price would make profit look too good, so it is only shown for the part we know.
+  const known = goods.costed > 0
+  const complete = known && goods.costed >= goods.sold
   return (
     <Card title={t.statement} hint={items ? t.statementItems : t.statementHint}>
       <Lines
@@ -268,8 +289,11 @@ function Statement({ dict, totals, expenses, items }: { dict: Dictionary; totals
                 [t.drawerExpenses, <Money key="v" amount={-expenses} />, "expenses"],
                 [t.afterExpenses, <Money key="v" amount={totals.net - expenses} />, "after-expenses", true],
               ] as Line[])),
-          [t.cogs, t.notRecorded, "cogs"],
-          [t.grossProfit, t.notRecorded, "gross-profit"],
+          [t.cogs, known ? <Money key="v" amount={-goods.cost} /> : t.notRecorded, "cogs"],
+          ...(known && !complete
+            ? ([[interpolate(t.marginKnown, { percent: Math.floor((goods.costed / goods.sold) * 100) }), <Money key="v" amount={goods.costed - goods.costedCost} />, "margin-known"]] as Line[])
+            : []),
+          [t.grossProfit, complete ? <Money key="v" amount={totals.net - goods.cost} /> : known ? t.costsMissing : t.notRecorded, "gross-profit", complete],
           [t.operatingProfit, t.notRecorded, "operating-profit"],
         ]}
       />

@@ -14,6 +14,7 @@ vi.mock("@/lib/db", () => ({
       count: vi.fn(async () => state.pendingCounts.shift() ?? 0),
     },
     order: { count: vi.fn(async () => state.awaitingCounts.shift() ?? 0) },
+    $queryRaw: vi.fn(async () => [{ done: 2 }]),
   },
 }))
 
@@ -49,7 +50,7 @@ describe("GET /api/cron/settle", () => {
   it("re-checks every pending payment, expires unpaid orders and returns counts", async () => {
     const res = await call("s3cret-value")
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ ok: true, attemptsChecked: 2, attemptsSettled: 2, ordersExpired: 2 })
+    expect(await res.json()).toEqual({ ok: true, attemptsChecked: 2, attemptsSettled: 2, ordersExpired: 2, stockDeducted: 2 })
     expect(refreshPendingAttempts).toHaveBeenCalledTimes(2)
     expect(refreshPendingAttempts).toHaveBeenCalledWith("p1")
     expect(expireUnpaidOrders).toHaveBeenCalledTimes(1)

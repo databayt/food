@@ -1,8 +1,8 @@
 // Single-restaurant settings. One row with id "default".
 
 model Restaurant {
-  id              String   @id @default("default")
-  name            String   @default("Charles Burgers")
+  id              String      @id @default("default")
+  name            String      @default("Charles Burgers")
   legalName       String?
   logoUrl         String?
   phone           String?
@@ -10,15 +10,23 @@ model Restaurant {
   momoCode        String?
   tiktok          String?
   address         String?
-  isOpen          Boolean  @default(true)
-  pickupEnabled   Boolean  @default(true)
-  deliveryEnabled Boolean  @default(true)
-  deliveryFee     Int      @default(0)
-  cashEnabled     Boolean  @default(true)
-  momoEnabled     Boolean  @default(true)
+  isOpen          Boolean     @default(true)
+  pickupEnabled   Boolean     @default(true)
+  deliveryEnabled Boolean     @default(true)
+  deliveryFee     Int         @default(0)
+  cashEnabled     Boolean     @default(true)
+  momoEnabled     Boolean     @default(true)
   /// Featured printed-menu photos: [{ src, width, height, alt }]
-  menuImages      Json     @default("[]")
-  updatedAt       DateTime @updatedAt
+  menuImages      Json        @default("[]")
+  /// The order step that takes ingredients out of stock. Null = stock is not
+  /// deducted and never hides an item: the restaurant has not chosen yet.
+  stockDeductAt   StockEvent?
+  /// When deduction was switched on. A deduction that was missed is only made
+  /// up for orders placed after it.
+  stockStartedAt  DateTime?
+  /// Show an item as sold out when its ingredients run out.
+  stockAutoHide   Boolean     @default(true)
+  updatedAt       DateTime    @updatedAt
 
   tables     Table[]
   riders     Rider[]

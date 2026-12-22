@@ -11,7 +11,7 @@ import { Price, Priced } from "@/components/atom/price"
 import type { Locale } from "@/components/internationalization/config"
 import { interpolate } from "@/components/internationalization/interpolate"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
-import { cartCount, cartSubtotal, indexMenu, resolveCart } from "@/components/order/cart/util"
+import { cartCount, cartSubtotal, indexMenu, resolveCart, shortNames } from "@/components/order/cart/util"
 import { ItemSheet } from "@/components/order/menu/item-sheet"
 import type { MenuItemView, MenuView } from "@/components/order/menu/types"
 import { startMomoPayment } from "@/components/order/payment/actions"
@@ -58,6 +58,7 @@ const VIEW_ICONS: Record<PosView, React.ReactNode> = {
 }
 /** After this, offer "send again" while a prompt is still out. */
 const RESEND_AFTER_MS = 45_000
+const MENU_REFRESH_MS = 60_000
 
 /**
  * Counter POS — ring up a walk-in or a phone order in a few taps: items →
@@ -113,6 +114,9 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
     toast.success(interpolate(t?.added ?? "Added {name}", { name: item.name }), { duration: 1200 })
   }
 
+  // What sold out elsewhere greys out here too; the ticket is kept.
+  useVisiblePoll(() => router.refresh(), MENU_REFRESH_MS, phase.kind === "ticket")
+
   const settle = (result: PosResult) => {
     if (result.status === "AWAITING_PAYMENT") {
       setPhase({ kind: "momo", result, phone: ticket.phone })
@@ -136,8 +140,8 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
   const handle = (res: ActionResponse<PosResult>) => {
     if (res.success) return settle(res.data)
     setErrors(res.errors ?? {})
-    toast.error(errorText(res.error) ?? errorText("GENERIC"))
-    if (res.error === "ITEM_UNAVAILABLE" || res.error === "INVALID_MODIFIER") router.refresh()
+    toast.error(errorText(res.error) ?? errorText("GENERIC"), { description: shortNames(res, items) })
+    if (["ITEM_UNAVAILABLE", "INVALID_MODIFIER", "NOT_ENOUGH_STOCK"].includes(res.error)) router.refresh()
   }
 
   const charge = () =>

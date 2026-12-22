@@ -86,7 +86,9 @@
     "reorderAdded": "Items added to your order",
     "tableChip": "Table {label}",
     "tableSwitch": "Order for takeaway instead",
-    "tableInvalid": "That table code isn't active, so this is the normal menu. Ask our staff for help."
+    "tableInvalid": "That table code isn't active, so this is the normal menu. Ask our staff for help.",
+    "soldAt": "Sold {hours}",
+    "notToday": "Not today"
   },
   "cart": {
     "title": "Your order",
@@ -420,7 +422,8 @@
       "audit": "Activity log",
       "shifts": "Shifts",
       "reports": "Reports",
-      "customers": "Customers"
+      "customers": "Customers",
+      "stock": "Stock"
     },
     "settings": {
       "title": "Restaurant settings",
@@ -456,7 +459,7 @@
       "removeImage": "Remove photo",
       "imageUrl": "Photo URL",
       "available": "Available",
-      "availableHint": "Turn off when sold out. The item stays on the menu as Sold out.",
+      "availableHint": "Turn off when sold out. The item stays on the menu as Sold out until you turn it on again.",
       "archived": "Archived",
       "archive": "Archive",
       "restore": "Restore",
@@ -473,7 +476,31 @@
       },
       "noItems": "No items yet.",
       "showArchived": "Show archived",
-      "backToList": "All items"
+      "backToList": "All items",
+      "off": {
+        "PAUSED": "Paused",
+        "SCHEDULED": "Outside its hours",
+        "OUT_OF_STOCK": "Out of stock"
+      },
+      "hours": {
+        "title": "When it is sold",
+        "from": "From",
+        "to": "Until",
+        "pausedUntil": "Paused until",
+        "days": "Days",
+        "hint": "Leave the hours empty to sell it all day. A pause ends by itself.",
+        "weekdays": {
+          "sun": "Sun",
+          "mon": "Mon",
+          "tue": "Tue",
+          "wed": "Wed",
+          "thu": "Thu",
+          "fri": "Fri",
+          "sat": "Sat"
+        }
+      },
+      "ignoreStock": "Sell it even when stock runs out",
+      "ignoreStockHint": "For when the count is wrong. Its ingredients are still deducted."
     },
     "categories": {
       "title": "Categories",
@@ -623,7 +650,8 @@
         "rider": "Riders",
         "table": "Tables",
         "shift": "Shifts",
-        "customer": "Customers"
+        "customer": "Customers",
+        "stock": "Stock"
       },
       "actions": {
         "menu_item_create": "Item added",
@@ -657,7 +685,16 @@
         "shift_approve": "Shift approved",
         "shift_adjust": "Shift adjusted",
         "shift_receive": "Cash received into a drawer",
-        "customer_update": "Customer details changed"
+        "customer_update": "Customer details changed",
+        "stock_item_create": "Stock item added",
+        "stock_item_update": "Stock item changed",
+        "stock_item_archive": "Stock item archived or restored",
+        "stock_move": "Stock adjusted",
+        "stock_receive": "Delivery received",
+        "stock_recipe": "Recipe changed",
+        "stock_rules": "Stock rules changed",
+        "stock_supplier_create": "Supplier added",
+        "stock_supplier_update": "Supplier changed"
       }
     },
     "reports": {
@@ -697,7 +734,7 @@
       "grossProfit": "Estimated gross profit",
       "operatingProfit": "Estimated operating profit",
       "notRecorded": "Not recorded yet",
-      "profitHint": "Profit needs ingredient costs, which come with stock. Rent, salaries and anything not paid from a drawer are not here.",
+      "profitHint": "Gross profit is net sales less the ingredients used, at their average purchase price. Operating profit would need rent and salaries, which are not here.",
       "attention": "To follow up",
       "attentionHint": "Cancelled and unpaid orders are not sales, and a drawer difference never changes net sales.",
       "cancelled": "Cancelled orders",
@@ -741,7 +778,117 @@
       "allItems": "All items",
       "allTypes": "All order types",
       "allMethods": "All payment methods",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "stock": "Stock used and lost",
+      "stockHint": "By the day it left the stock. Cancelled orders the kitchen had started are included.",
+      "used": "Used",
+      "cost": "Cost",
+      "lost": "Wasted or expired",
+      "countDifference": "Count difference",
+      "marginKnown": "Margin on the {percent}% of sales with a known cost",
+      "costsMissing": "Needs a cost for every item"
+    },
+    "stock": {
+      "title": "Stock",
+      "hint": "What you have, what is running out, and where it went.",
+      "tabs": {
+        "items": "Items",
+        "receive": "Receive",
+        "history": "History",
+        "suppliers": "Suppliers"
+      },
+      "addItem": "Add stock item",
+      "empty": "No stock items yet. Add what you buy: buns, meat, oil, boxes.",
+      "noMatch": "Nothing matches.",
+      "alerts": "Needs attention",
+      "alertsHint": "Mismatch: the last count was over 10% off, or more was sold than came in. Unusual: today’s use is over twice the usual day.",
+      "orderAbout": "Order about",
+      "withoutRecipe": "{count} menu items have no recipe, so they use no stock and have no cost.",
+      "notCounted": "Not counted yet",
+      "notCountedHint": "Count it once to start. Until then it raises no alert and hides nothing from the menu.",
+      "rules": {
+        "title": "When ingredients leave the stock",
+        "choose": "Choose this to start. Until then nothing is deducted and nothing is hidden from the menu.",
+        "askOwner": "Not chosen yet: nothing is deducted. An owner or admin sets this.",
+        "off": "Not yet: do not deduct",
+        "events": {
+          "CONFIRMED": "When the order is confirmed",
+          "PREPARING": "When the kitchen starts preparing",
+          "COMPLETED": "When the order is completed"
+        },
+        "autoHide": "Show items as sold out when stock runs out",
+        "cancelHint": "An order cancelled before the kitchen starts gives its ingredients back. After that they count as used."
+      },
+      "record": "Record a change",
+      "what": "What happened",
+      "moves": {
+        "COUNT": "Counted",
+        "WASTE": "Wasted or broken",
+        "EXPIRED": "Expired",
+        "TRANSFER": "Moved to or from another place",
+        "SUPPLIER_RETURN": "Returned to the supplier"
+      },
+      "direction": "Direction",
+      "outgoing": "Went out",
+      "incoming": "Came in",
+      "where": "Where to or from",
+      "reason": "Reason",
+      "quantity": "Quantity",
+      "countedNow": "How much is there now",
+      "unit": "Unit",
+      "details": "Details",
+      "name": "Name",
+      "category": "Kind",
+      "allCategories": "All kinds",
+      "measuredIn": "Measured in",
+      "units": {
+        "G": "Weight (g, kg)",
+        "ML": "Volume (ml, L)",
+        "PIECE": "Pieces"
+      },
+      "opening": "How much is there now (optional)",
+      "costPer": "Cost in RWF per",
+      "costHint": "Each delivery updates the cost to the average of what is in stock. Correct it here if a price was typed wrong. Past orders keep the cost of their day.",
+      "levels": {
+        "reorderAt": "Reorder at",
+        "minStock": "Minimum",
+        "maxStock": "Maximum"
+      },
+      "supplier": "Supplier",
+      "location": "Where it is kept",
+      "sku": "Code (SKU)",
+      "usedIn": "Used in",
+      "usedNowhere": "No recipe uses it yet.",
+      "noHistory": "Nothing recorded yet.",
+      "historyHint": "Every change to stock. Nobody can edit or delete these lines.",
+      "automatic": "Automatic",
+      "left": "Left:",
+      "receive": "Add to stock",
+      "receiveHint": "One delivery, with everything that came in it.",
+      "reference": "Their invoice or receipt number",
+      "item": "Item",
+      "choose": "Choose…",
+      "paid": "Paid (RWF)",
+      "paidHint": "Paid is for the whole line. If the money came out of a drawer, record it as an expense there too.",
+      "expiresOn": "Expires",
+      "addLine": "Add another item",
+      "removeLine": "Remove line",
+      "addSupplier": "Add supplier",
+      "noSuppliers": "No suppliers yet.",
+      "phone": "Phone",
+      "note": "Note",
+      "recipe": {
+        "title": "Recipe",
+        "hint": "What one portion takes from the stock.",
+        "none": "No recipe: it takes nothing from the stock.",
+        "noStock": "Add your stock items first.",
+        "add": "Add ingredient",
+        "save": "Save recipe",
+        "cost": "Cost",
+        "leaves": "Leaves",
+        "noCost": "Some ingredients have no cost yet.",
+        "portions": "Enough for {count}"
+      }
     }
   },
   "enums": {
@@ -792,6 +939,39 @@
       "CASH_IN": "Cash in",
       "CASH_OUT": "Cash out",
       "ADJUSTMENT": "Adjustment"
+    },
+    "stockUnit": {
+      "G": "g",
+      "KG": "kg",
+      "ML": "ml",
+      "L": "L",
+      "PIECE": "pcs"
+    },
+    "stockCategory": {
+      "INGREDIENT": "Ingredient",
+      "RAW_MATERIAL": "Raw material",
+      "FINISHED": "Ready to sell",
+      "PACKAGING": "Packaging",
+      "CONSUMABLE": "Other supplies"
+    },
+    "stockMovement": {
+      "PURCHASE": "Received",
+      "SALE": "Used by an order",
+      "SALE_RETURN": "Given back, order cancelled",
+      "WASTE": "Wasted",
+      "EXPIRED": "Expired",
+      "TRANSFER": "Moved",
+      "COUNT": "Counted",
+      "SUPPLIER_RETURN": "Returned to supplier"
+    },
+    "stockAlert": {
+      "OUT": "Out",
+      "EXPIRED": "Expired",
+      "BELOW_MIN": "Below minimum",
+      "LOW": "Time to reorder",
+      "EXPIRING": "Expires soon",
+      "MISMATCH": "Mismatch",
+      "UNUSUAL": "Unusual use"
     }
   },
   "errors": {
@@ -847,7 +1027,17 @@
     "AMOUNT_INVALID": "Enter a whole amount in francs.",
     "SHIFT_ALREADY_OPEN": "You already have an open shift.",
     "NO_OPEN_SHIFT": "Open your drawer first.",
-    "OWN_SHIFT": "Someone else must approve your own shift."
+    "OWN_SHIFT": "Someone else must approve your own shift.",
+    "NOT_ENOUGH_STOCK": "There isn’t enough left for that quantity. Lower it and try again.",
+    "STOCK_QUANTITY_INVALID": "Enter an amount, e.g. 1.5.",
+    "STOCK_LEVELS_INVALID": "The maximum can’t be below the other levels.",
+    "STOCK_UNIT_LOCKED": "It already has history in this unit. Add a new item instead.",
+    "STOCK_SKU_TAKEN": "That code is already used.",
+    "STOCK_IN_USE": "A recipe still uses it. Remove it there first.",
+    "STOCK_LINES_REQUIRED": "Add at least one item.",
+    "STOCK_DUPLICATE": "Each ingredient can be listed once.",
+    "HOURS_INVALID": "Fill in both hours, and make them different.",
+    "DATE_INVALID": "Enter a valid date."
   },
   "pwa": {
     "appDesc": "Order faster. Opens full screen, like an app.",

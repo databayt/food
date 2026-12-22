@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Loader2, Plus } from "lucide-react"
 
+import type { Locale } from "@/components/internationalization/config"
 import { interpolate } from "@/components/internationalization/interpolate"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
 import { Button } from "@/components/ui/button"
@@ -10,12 +11,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 
+import type { RecipeRow, StockChoice } from "../stock/queries"
+import { RecipeEditor } from "../stock/recipe"
 import { emptyDraft, type TranslationDraft } from "../translation-draft"
 import { TranslationFields } from "../translation-fields"
 import { useAdminAction } from "../use-admin-action"
 import { saveGroup, saveOption } from "./actions"
 
-export type OptionRow = { id: string | null; slug: string; sortOrder: number; price: number; isAvailable: boolean; translations: TranslationDraft }
+export type OptionRow = { id: string | null; slug: string; sortOrder: number; price: number; isAvailable: boolean; recipe: RecipeRow[]; translations: TranslationDraft }
 export type GroupRow = {
   id: string | null
   slug: string
@@ -27,7 +30,9 @@ export type GroupRow = {
   options: OptionRow[]
 }
 
-export function ModifiersContent({ groups }: { groups: GroupRow[] }) {
+type Stock = { lang: Locale; stock: StockChoice[] }
+
+export function ModifiersContent({ groups, ...stock }: { groups: GroupRow[] } & Stock) {
   const dict = useDictionary()
   const t = dict?.admin?.modifiers
   const [adding, setAdding] = useState(false)
@@ -46,16 +51,17 @@ export function ModifiersContent({ groups }: { groups: GroupRow[] }) {
         <GroupCard
           group={{ id: null, slug: "", sortOrder: (groups.length + 1) * 10, minSelect: 0, maxSelect: 1, usedBy: 0, translations: emptyDraft(), options: [] }}
           onSaved={() => setAdding(false)}
+          {...stock}
         />
       )}
       {groups.map((g) => (
-        <GroupCard key={g.id} group={g} />
+        <GroupCard key={g.id} group={g} {...stock} />
       ))}
     </main>
   )
 }
 
-function GroupCard({ group, onSaved }: { group: GroupRow; onSaved?: () => void }) {
+function GroupCard({ group, onSaved, ...stock }: { group: GroupRow; onSaved?: () => void } & Stock) {
   const dict = useDictionary()
   const t = dict?.admin?.modifiers
   const { run, pending, errorText } = useAdminAction()
@@ -113,12 +119,13 @@ function GroupCard({ group, onSaved }: { group: GroupRow; onSaved?: () => void }
           {addingOption && (
             <OptionEditor
               groupId={group.id}
-              option={{ id: null, slug: `${group.slug}-`, sortOrder: (group.options.length + 1) * 10, price: 0, isAvailable: true, translations: emptyDraft() }}
+              option={{ id: null, slug: `${group.slug}-`, sortOrder: (group.options.length + 1) * 10, price: 0, isAvailable: true, recipe: [], translations: emptyDraft() }}
               onSaved={() => setAddingOption(false)}
+              {...stock}
             />
           )}
           {group.options.map((o) => (
-            <OptionEditor key={o.id} groupId={group.id!} option={o} />
+            <OptionEditor key={o.id} groupId={group.id!} option={o} {...stock} />
           ))}
         </div>
       )}
@@ -126,7 +133,7 @@ function GroupCard({ group, onSaved }: { group: GroupRow; onSaved?: () => void }
   )
 }
 
-function OptionEditor({ groupId, option, onSaved }: { groupId: string; option: OptionRow; onSaved?: () => void }) {
+function OptionEditor({ groupId, option, onSaved, lang, stock }: { groupId: string; option: OptionRow; onSaved?: () => void } & Stock) {
   const dict = useDictionary()
   const t = dict?.admin?.modifiers
   const { run, pending, errorText } = useAdminAction()
@@ -170,6 +177,16 @@ function OptionEditor({ groupId, option, onSaved }: { groupId: string; option: O
         </Button>
       </div>
       {error && <p className="text-sm text-destructive">{errorText(error)}</p>}
+      {option.id && (
+        <details>
+          <summary className="cursor-pointer text-sm font-medium">
+            {dict?.admin?.stock?.recipe?.title} {option.recipe.length > 0 && `(${option.recipe.length})`}
+          </summary>
+          <div className="pt-3">
+            <RecipeEditor lang={lang} target={{ modifierOptionId: option.id }} recipe={option.recipe} stock={stock} price={option.price} />
+          </div>
+        </details>
+      )}
     </div>
   )
 }

@@ -36,6 +36,11 @@ async function writeItem(id: string | null, input: unknown): Promise<ActionRespo
         sortOrder: d.sortOrder,
         isAvailable: d.isAvailable,
         isNew: d.isNew,
+        pausedUntil: d.pausedUntil,
+        availableFrom: d.availableFrom,
+        availableTo: d.availableTo,
+        availableDays: d.availableDays,
+        ignoreStock: d.ignoreStock,
       }
       const old = id ? await tx.menuItem.findUnique({ where: { id }, include: { translations: true, modifierGroups: { orderBy: { sortOrder: "asc" } } } }) : null
       const row = id
@@ -95,11 +100,13 @@ export async function updateItem(id: string, input: unknown) {
 
 async function setFlag(session: StaffSession, id: string, field: "isAvailable" | "isArchived", value: boolean): Promise<boolean> {
   return db.$transaction(async (tx) => {
-    const old = await tx.menuItem.findUnique({ where: { id }, select: { isAvailable: true, isArchived: true } })
+    const old = await tx.menuItem.findUnique({ where: { id }, select: { isAvailable: true, isArchived: true, pausedUntil: true } })
     if (!old) return false
-    await tx.menuItem.update({ where: { id }, data: { [field]: value } })
+    // Switching it on means now: a pause still running ends too.
+    const data = field === "isAvailable" && value ? { isAvailable: true, pausedUntil: null } : { [field]: value }
+    await tx.menuItem.update({ where: { id }, data })
     const action = field === "isAvailable" ? "menu.item.availability" : "menu.item.archive"
-    await auditUpdate(tx, staffActor(session), { action, entityType: "menuItem", entityId: id }, old, { [field]: value })
+    await auditUpdate(tx, staffActor(session), { action, entityType: "menuItem", entityId: id }, old, data)
     return true
   })
 }

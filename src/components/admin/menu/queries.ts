@@ -2,7 +2,9 @@ import "server-only"
 
 import { i18n, type Locale } from "@/components/internationalization/config"
 import { db } from "@/lib/db"
+import { hoursLabel, offReason, type OffReason } from "@/lib/menu/availability"
 import { pickTranslation } from "@/lib/order/localize"
+import { loadShortages, stockLimits } from "@/lib/stock/shortage"
 
 export type AdminItemRow = {
   id: string
@@ -12,6 +14,9 @@ export type AdminItemRow = {
   price: number
   isAvailable: boolean
   isArchived: boolean
+  /** Why it can't be ordered now, besides the switch. */
+  off: OffReason | null
+  hours: string | null
   isNew: boolean
   source: "PHOTO" | "STAFF"
   missingLocales: Locale[]
@@ -19,6 +24,8 @@ export type AdminItemRow = {
 
 /** Every menu item grouped by category order, archived included (filtered in UI). */
 export async function getAdminItems(locale: Locale): Promise<AdminItemRow[]> {
+  const [settings, now] = [await db.restaurant.findUnique({ where: { id: "default" }, select: { stockDeductAt: true, stockAutoHide: true } }), new Date()]
+  const short = stockLimits(settings) ? await loadShortages() : null
   const items = await db.menuItem.findMany({
     orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }],
     include: { translations: true, category: { include: { translations: true } } },
@@ -32,6 +39,8 @@ export async function getAdminItems(locale: Locale): Promise<AdminItemRow[]> {
     isAvailable: i.isAvailable,
     isArchived: i.isArchived,
     isNew: i.isNew,
+    off: offReason(i, now, !i.ignoreStock && !!short?.items.has(i.id)),
+    hours: hoursLabel(i),
     source: i.source,
     missingLocales: i18n.locales.filter((l) => !i.translations.some((t) => t.locale === l && t.name)),
   }))

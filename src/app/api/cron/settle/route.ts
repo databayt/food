@@ -7,7 +7,7 @@ import { db } from "@/lib/db"
 /**
  * Scheduled settlement (Cloudflare cron, every 5 min — cf/worker.js): re-reads
  * every still-pending MoMo prompt from MTN, then cancels unpaid pay-then-place
- * orders. It backs up the callback and the polls, so money settles and stale
+ * orders, and retries stock deductions that failed. It backs up the callback and the polls, so money settles and stale
  * orders expire even when nobody has a page open.
  *
  * Auth: header `x-cron-secret` must equal env CRON_SECRET (503 if unset).
@@ -38,8 +38,11 @@ export async function GET(request: NextRequest) {
     const awaitingBefore = await db.order.count({ where: { status: "AWAITING_PAYMENT" } })
     await expireUnpaidOrders()
     const awaitingAfter = await db.order.count({ where: { status: "AWAITING_PAYMENT" } })
+    // Orders whose stock could not be taken at the time (a lock, a broken recipe) get another try.
+    const [stock] = await db.$queryRaw<{ done: number }[]>`SELECT stock_apply_missed() AS done`
     return NextResponse.json({
       ok: true,
+      stockDeducted: stock?.done ?? 0,
       attemptsChecked: pendingBefore,
       attemptsSettled: Math.max(0, pendingBefore - pendingAfter),
       ordersExpired: Math.max(0, awaitingBefore - awaitingAfter),

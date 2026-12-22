@@ -3,6 +3,7 @@ import "server-only"
 import type { Prisma, PrismaClient } from "@/generated/prisma/client"
 
 import type { Locale } from "@/components/internationalization/config"
+import { offReason } from "@/lib/menu/availability"
 import { nameMap } from "@/lib/order/localize"
 import { computeLine } from "@/lib/order/pricing"
 
@@ -24,6 +25,8 @@ export type ResolvedOrderLine = {
   modifiers: ResolvedModifier[]
   modifiersTotal: number
   lineTotal: number
+  /** Sold even when the stock says it can't be made. */
+  ignoreStock: boolean
 }
 
 export type ResolveResult =
@@ -36,7 +39,8 @@ type LineInput = { itemId: string; optionIds: string[]; quantity: number; note: 
  * Load the CURRENT menu rows for the requested lines and turn them into
  * priced, immutable snapshots. Every price comes from the database.
  *
- * Rejects when an item is missing / archived / sold out, or when a modifier
+ * Rejects when an item is missing / archived / sold out / paused / outside its
+ * hours (stock is checked apart, in lib/stock/shortage.ts), or when a modifier
  * option doesn't belong to one of the item's groups, is sold out, is
  * duplicated, or a group's min/max selection rule is violated.
  */
@@ -56,9 +60,10 @@ export async function resolveOrderLines(client: Client, lines: LineInput[]): Pro
   })
   const byId = new Map(items.map((i) => [i.id, i]))
 
+  const now = new Date()
   const unavailable = itemIds.filter((id) => {
     const item = byId.get(id)
-    return !item || item.isArchived || !item.isAvailable || !item.category.isActive
+    return !item || item.isArchived || offReason(item, now) !== null || !item.category.isActive
   })
   if (unavailable.length > 0) return { ok: false, error: "ITEM_UNAVAILABLE", itemIds: unavailable }
 
@@ -102,6 +107,7 @@ export async function resolveOrderLines(client: Client, lines: LineInput[]): Pro
       modifiers,
       modifiersTotal,
       lineTotal,
+      ignoreStock: item.ignoreStock,
     })
   }
 

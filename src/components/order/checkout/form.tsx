@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils"
 import { CartLines } from "../cart/cart-lines"
 import { getRememberedCustomer, rememberCustomer, rememberOrder } from "../cart/history"
 import { useCart, useCartHydrated } from "../cart/use-cart"
-import { cartSignature, cartSubtotal, indexMenu, resolveCart } from "../cart/util"
+import { cartSignature, cartSubtotal, indexMenu, resolveCart, shortNames } from "../cart/util"
 import type { MenuView } from "../menu/types"
 import { createOrder } from "./actions"
 import { clearCheckoutKey, getCheckoutKey } from "./idempotency"
@@ -152,11 +152,11 @@ export function CheckoutForm({ lang, menu, settings }: { lang: Locale; menu: Men
           }
           if (res.errors.momoPhone) setShowMomoNumber(true)
         }
-        toast.error(errorText(res.error) ?? errorText("GENERIC"))
+        toast.error(errorText(res.error) ?? errorText("GENERIC"), { description: shortNames(res, new Map(resolved.flatMap((r) => (r.item ? [[r.item.id, r.item]] : [])))) })
         // The table was switched off or its QR reissued: the guest orders takeaway instead.
         if (res.error === "TABLE_UNAVAILABLE") clearTable()
         // Fresh menu rows mark the sold-out lines right here in the list.
-        if (res.error === "ITEM_UNAVAILABLE" || res.error === "INVALID_MODIFIER") router.refresh()
+        if (["ITEM_UNAVAILABLE", "INVALID_MODIFIER", "NOT_ENOUGH_STOCK"].includes(res.error)) router.refresh()
         return
       }
       setPlaced(true)

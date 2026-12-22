@@ -5,6 +5,7 @@ import { SlidersHorizontal } from "lucide-react"
 
 import { Price } from "@/components/atom/price"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
+import { OffLabel } from "@/components/order/menu/off-label"
 import type { MenuItemView } from "@/components/order/menu/types"
 import { cn } from "@/lib/utils"
 
@@ -69,7 +70,7 @@ export function MenuGrid({
                 {detailed && item.description && <span className="line-clamp-3 text-xs">{item.description}</span>}
                 <span className="flex flex-wrap items-baseline gap-x-2">
                   <Price amount={item.price} className={cn(compact ? "text-xs" : view === "LARGE" ? "text-base" : "text-sm font-semibold")} />
-                  {!item.isAvailable && <span className="text-xs font-medium text-destructive">{dict?.order?.soldOut ?? "Sold out"}</span>}
+                  {!item.isAvailable && <span className="text-xs font-medium text-destructive"><OffLabel item={item} /></span>}
                   {detailed && item.isAvailable && <span className="text-xs font-medium text-emerald-700">{t?.available ?? "Available"}</span>}
                 </span>
                 {detailed &&

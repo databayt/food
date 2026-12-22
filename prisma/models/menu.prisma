@@ -33,23 +33,35 @@ model MenuCategoryTranslation {
 }
 
 model MenuItem {
-  id          String     @id @default(cuid())
-  slug        String     @unique
-  categoryId  String
-  price       Int
-  imageUrl    String?
-  isAvailable Boolean    @default(true)
-  isArchived  Boolean    @default(false)
-  isNew       Boolean    @default(false)
-  sortOrder   Int        @default(0)
-  source      MenuSource @default(STAFF)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id            String     @id @default(cuid())
+  slug          String     @unique
+  categoryId    String
+  price         Int
+  imageUrl      String?
+  isAvailable   Boolean    @default(true)
+  isArchived    Boolean    @default(false)
+  isNew         Boolean    @default(false)
+  /// Off until this moment, then back by itself. `isAvailable` is the switch
+  /// somebody turned; running out of stock is worked out live and never stored
+  /// (lib/menu/availability.ts).
+  pausedUntil   DateTime?
+  /// Sold only between these minutes of the day (restaurant time; from > to
+  /// crosses midnight) and on these weekdays (0 = Sunday). Null / empty = always.
+  availableFrom Int?
+  availableTo   Int?
+  availableDays Int[]      @default([])
+  /// Keep selling it even when the stock says it can't be made.
+  ignoreStock   Boolean    @default(false)
+  sortOrder     Int        @default(0)
+  source        MenuSource @default(STAFF)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 
   category       MenuCategory            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   translations   MenuItemTranslation[]
   modifierGroups MenuItemModifierGroup[]
   orderItems     OrderItem[]
+  recipe         RecipeLine[]
 
   @@index([categoryId, sortOrder])
   @@map("menu_items")
@@ -118,6 +130,7 @@ model ModifierOption {
   group          ModifierGroup               @relation(fields: [groupId], references: [id], onDelete: Cascade)
   translations   ModifierOptionTranslation[]
   orderModifiers OrderItemModifier[]
+  recipe         RecipeLine[]
 
   @@index([groupId, sortOrder])
   @@map("modifier_options")

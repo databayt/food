@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { CardTitle } from "./card-title";
 import { ItemSheet } from "./item-sheet";
 import { SpecialOfferBadge } from "./special-offer-badge";
+import { OffLabel } from "./off-label";
 import type { MenuItemView, MenuView } from "./types";
 
 /**
@@ -153,7 +154,7 @@ function MenuItemCard({
       <span className="mt-2 flex flex-1 flex-col gap-0.5">
         {!item.isAvailable ? (
           <span className="text-xs font-medium text-muted-foreground">
-            {dict?.order?.soldOut ?? "Sold out"}
+            <OffLabel item={item} />
           </span>
         ) : item.isNew && !badge ? (
           <span className="text-xs font-medium text-primary">

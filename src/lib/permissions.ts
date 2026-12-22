@@ -24,6 +24,7 @@ export const PERMISSIONS = [
   "customers.edit",
   "customers.view",
   "menu.manage",
+  "inventory.manage",
   "tables.manage",
   "riders.manage",
   "settings.manage",
@@ -59,6 +60,7 @@ const MANAGER: readonly Permission[] = [
   "orders.history",
   "customers.view",
   "menu.manage",
+  "inventory.manage",
   "tables.manage",
   "riders.manage",
 ]

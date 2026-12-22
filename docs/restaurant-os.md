@@ -113,20 +113,61 @@ the change. The restaurant's name, address and phone are today's, not those of t
 **Not in this phase:** discounts (nobody has said who may give one, or how much), tax lines, dine-in orders at the till (guests order from the table's
 QR code), split payments, and the new views on the desktop till, which only gains the invoice number on its receipt.
 
+## Phase 5: stock and recipes (#10)
+
+**Off until somebody chooses.** Admin → Stock asks when ingredients leave the stock: at confirmation, when the kitchen starts (our
+suggestion: that is when food is really used), or at completion. Until an owner or admin chooses, nothing is deducted and nothing
+is hidden. Orders placed before the switch-on are never deducted. Items without a recipe are untouched by all of this.
+
+**One source of truth.** `stock_movements` is an append-only list: received, used by an order, given back, wasted, expired, moved, counted,
+returned to the supplier. The database refuses to edit or delete a line, and refuses any change to a balance that is not a movement.
+A count records the difference itself, against the balance at that moment.
+
+**Deduction happens in the database** (trigger `orders_stock`), because orders are placed and moved in six places in the code. It runs when
+the order is saved, once: `orders.stockAt` is set under a lock, and one order line can't use the same ingredient twice. A stock problem
+never stops a sale; the order is tried again every five minutes (`stock_apply_missed`, in the settle cron).
+
+**Cancelling.** Before the kitchen started, the ingredients come back. After, they stay used.
+
+**Availability is worked out, not switched.** An item is off for one of four reasons, kept apart: turned off by a person, paused until a
+time, outside its hours or days, or out of stock. Only the first needs someone to turn it back on; a delivery or a count
+restores the last. Open orders already hold what they need. "Sell it even when stock runs out" on an item is the override, and it is
+logged. Menu, checkout and till use the same rule (`src/lib/menu/availability.ts`, `src/lib/stock/`). A ticket rung up offline is always
+recorded: the food is gone.
+
+**Cost** is the average of what is in stock, updated by each delivery and stored on each movement. Reports show cost of goods and estimated gross
+profit. If some items sold have no known cost, they show the margin of the known part and its share of sales instead. Operating
+profit stays "Not recorded": rent and salaries are not here.
+
+| | Cashier, Kitchen, Waiter | Manager | Admin, Owner |
+| --- | --- | --- | --- |
+| See and change stock, recipes, suppliers (`inventory.manage`) | No | Yes | Yes |
+| Choose when stock is deducted | No | No | Yes |
+| Profit in reports | No | No | Yes |
+
+**Our starting points, to be confirmed:** managers may adjust stock; average cost; expiry warning 3 days ahead; unusual use = over twice the daily
+average with at least 5 days to compare; mismatch = a count over 10% off.
+
+**Limits.** Two orders for the last portion in the same instant can both pass; the balance then goes below zero and is flagged. What is left
+of each delivery is estimated oldest first. A transfer names the other place but there is one balance per item, not one per place.
+A purchase paid from a drawer is entered in both places. Alerts show in the admin; sending them is phase 6.
+Units are grams, millilitres and pieces, shown as kilos and litres when large.
+
 ## Roadmap
 
 1. Control: roles, approvals, activity log (this phase).
 2. Shifts and cash: done, described above.
-3. Reports: done, described above. Inventory figures and profit join in phase 5, automatic reports in phase 6.
+3. Reports: done, described above. Automatic reports in phase 6.
 4. Till and floor: done, described above.
-5. Inventory: items, recipes, deduction, alerts, automatic availability.
+5. Inventory: done, described above.
 6. Automation and notifications.
 
 ## Decisions waiting on the restaurant
 
 - **Who approves when no manager is there.** Today the request waits.
 - **VAT and EBM.** Receipts show no tax until this is answered.
-- **When stock is deducted** (at confirmation or completion), before phase 5.
+- **When stock is deducted.** A setting now (Admin → Stock); we suggest when the kitchen starts.
+- **The stock starting points** listed under phase 5.
 - **Whether managers see financial reports.** Today only owners and admins do (`reports.view`).
 - **Discounts.** Who may give one, and up to how much.
 - **When a customer counts as frequent or inactive** (see phase 4).
@@ -135,5 +176,5 @@ QR code), split payments, and the new views on the desktop till, which only gain
 ## Deploy order
 
 The code needs the new tables, so migrate **both** production databases before deploying. They only add (and number past orders), so the version
-running today keeps working after them. All four migrations (roles, shifts, invoices and
-customers, index) were rehearsed on 2026-12-22 on a copy of both databases.
+running today keeps working after them. All five migrations (roles, shifts, invoices and
+customers, index, stock) were rehearsed on 2026-12-22 and 23 on a copy of both databases.

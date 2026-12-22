@@ -113,6 +113,9 @@ model Order {
   completedAt  DateTime?
   cancelledAt  DateTime?
   cancelReason String?
+  /// When the database took the ingredients out of stock (trigger
+  /// "orders_stock"). Set once; it is what stops a second deduction.
+  stockAt      DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 

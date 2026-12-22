@@ -86,7 +86,9 @@
     "reorderAdded": "Byongewe muri komande yawe",
     "tableChip": "Meza {label}",
     "tableSwitch": "Tegeka kujyana aho kurya hano",
-    "tableInvalid": "Iyo kode y'meza ntikora, ni cyo gitumye ubona menu isanzwe. Saba abakozi bacu ubufasha."
+    "tableInvalid": "Iyo kode y'meza ntikora, ni cyo gitumye ubona menu isanzwe. Saba abakozi bacu ubufasha.",
+    "soldAt": "Iboneka {hours}",
+    "notToday": "Ntiboneka uyu munsi"
   },
   "cart": {
     "title": "Komande yawe",
@@ -420,7 +422,8 @@
       "audit": "Ibyakozwe",
       "shifts": "Amasaha y'akazi",
       "reports": "Raporo",
-      "customers": "Abakiriya"
+      "customers": "Abakiriya",
+      "stock": "Ububiko"
     },
     "settings": {
       "title": "Igenamiterere rya resitora",
@@ -473,7 +476,31 @@
       },
       "noItems": "Nta bintu birimo.",
       "showArchived": "Erekana ibyashyinguwe",
-      "backToList": "Ibintu byose"
+      "backToList": "Ibintu byose",
+      "off": {
+        "PAUSED": "Byahagaritswe by’igihe gito",
+        "SCHEDULED": "Si igihe cyayo",
+        "OUT_OF_STOCK": "Byashize mu bubiko"
+      },
+      "hours": {
+        "title": "Igihe bigurishwa",
+        "from": "Kuva",
+        "to": "Kugeza",
+        "pausedUntil": "Byahagaritswe kugeza",
+        "days": "Iminsi",
+        "hint": "Siga amasaha ubusa niba bigurishwa umunsi wose. Ihagarikwa rirangira ubwaryo.",
+        "weekdays": {
+          "sun": "Ku cyumweru",
+          "mon": "Ku wa mbere",
+          "tue": "Ku wa kabiri",
+          "wed": "Ku wa gatatu",
+          "thu": "Ku wa kane",
+          "fri": "Ku wa gatanu",
+          "sat": "Ku wa gatandatu"
+        }
+      },
+      "ignoreStock": "Gurisha n’iyo ububiko bwashize",
+      "ignoreStockHint": "Ikoreshwa iyo ibarura ritari ryo. Ibigize biracyakurwa mu bubiko."
     },
     "categories": {
       "title": "Ibice",
@@ -623,7 +650,8 @@
         "rider": "Abamotari",
         "table": "Ameza",
         "shift": "Amasaha y'akazi",
-        "customer": "Abakiriya"
+        "customer": "Abakiriya",
+        "stock": "Ububiko"
       },
       "actions": {
         "menu_item_create": "Ikiribwa cyongeweho",
@@ -657,7 +685,16 @@
         "shift_approve": "Amasaha yemejwe",
         "shift_adjust": "Amasaha yakosowe",
         "shift_receive": "Amafaranga yakiriwe mu isanduku",
-        "customer_update": "Amakuru y’umukiriya yahinduwe"
+        "customer_update": "Amakuru y’umukiriya yahinduwe",
+        "stock_item_create": "Ikintu cyongewe mu bubiko",
+        "stock_item_update": "Ikintu cyo mu bubiko cyahinduwe",
+        "stock_item_archive": "Ikintu cyo mu bubiko cyabitswe cyangwa cyagaruwe",
+        "stock_move": "Ububiko bwahinduwe",
+        "stock_receive": "Ibyagemuwe byakiriwe",
+        "stock_recipe": "Ibigize byahinduwe",
+        "stock_rules": "Amategeko y’ububiko yahinduwe",
+        "stock_supplier_create": "Utugemurira yongewemo",
+        "stock_supplier_update": "Utugemurira yahinduwe"
       }
     },
     "reports": {
@@ -697,7 +734,7 @@
       "grossProfit": "Inyungu mbumbe igereranyijwe",
       "operatingProfit": "Inyungu y'imirimo igereranyijwe",
       "notRecorded": "Ntibirandikwa",
-      "profitHint": "Inyungu ikeneye ibiciro by'ibikoresho, bizaza hamwe n'ububiko. Ubukode, imishahara n'ibitishyuwe mu isanduku ntibirimo.",
+      "profitHint": "Inyungu mbumbe ni ibyagurishijwe ukuyemo ikiguzi cy’ibigize, ku mpuzandengo y’igiciro cyo kugura. Inyungu y’imikorere yasaba ubukode n’imishahara, bitari hano.",
       "attention": "Ibyo gukurikirana",
       "attentionHint": "Komande zahagaritswe n'izitarishyurwa ntizibarwa mu yagurishijwe, kandi ikinyuranyo cy'isanduku ntigihindura ayagurishijwe.",
       "cancelled": "Komande zahagaritswe",
@@ -741,7 +778,117 @@
       "allItems": "Ibyo kurya byose",
       "allTypes": "Ubwoko bwose bwa komande",
       "allMethods": "Uburyo bwose bwo kwishyura",
-      "clear": "Kuraho ibyo washunguye"
+      "clear": "Kuraho ibyo washunguye",
+      "stock": "Ibyakoreshejwe n’ibyatakaye",
+      "stockHint": "Hakurikijwe umunsi byavuye mu bubiko. Harimo na komande zahagaritswe igikoni cyaratangiye.",
+      "used": "Ibyakoreshejwe",
+      "cost": "Ikiguzi",
+      "lost": "Ibyangiritse",
+      "countDifference": "Ikinyuranyo cy’ibarura",
+      "marginKnown": "Inyungu kuri {percent}% by’ibyagurishijwe bifite ikiguzi",
+      "costsMissing": "Hakenewe ikiguzi cya buri kintu"
+    },
+    "stock": {
+      "title": "Ububiko",
+      "hint": "Ibyo ufite, ibigiye gushira, n’aho byagiye.",
+      "tabs": {
+        "items": "Ibintu",
+        "receive": "Kwakira",
+        "history": "Amateka",
+        "suppliers": "Abatugemurira"
+      },
+      "addItem": "Ongeramo ikintu",
+      "empty": "Nta kintu kirimo. Ongeramo ibyo ugura: imigati, inyama, amavuta, amakarito.",
+      "noMatch": "Nta gihuye.",
+      "alerts": "Bikeneye kwitabwaho",
+      "alertsHint": "Ntibihura: ibarura riheruka ryatandukanye hejuru ya 10%, cyangwa hagurishijwe ibirenze ibyinjiye. Bidasanzwe: ibyakoreshejwe uyu munsi birenze inshuro ebyiri z’umunsi usanzwe.",
+      "orderAbout": "Tumiza hafi",
+      "withoutRecipe": "Ibiryo {count} nta byo bigizwe byanditse, bityo ntibikura mu bubiko kandi nta kiguzi bifite.",
+      "notCounted": "Ntibirabarurwa",
+      "notCountedHint": "Bibarure rimwe kugira ngo utangire. Mbere yaho nta muburo bitanga kandi nta cyo bihisha kuri menu.",
+      "rules": {
+        "title": "Igihe ibigize bikurwa mu bubiko",
+        "choose": "Hitamo hano kugira ngo utangire. Mbere yaho nta gikurwamo kandi nta gihishwa kuri menu.",
+        "askOwner": "Ntibirahitamo: nta gikurwamo. Bishyirwaho na nyir’ubucuruzi cyangwa admin.",
+        "off": "Ntibiratangira: ntugire icyo ukuramo",
+        "events": {
+          "CONFIRMED": "Komande imaze kwemezwa",
+          "PREPARING": "Igikoni gitangiye guteka",
+          "COMPLETED": "Komande irangiye"
+        },
+        "autoHide": "Garagaza ko byashize iyo ububiko bushize",
+        "cancelHint": "Komande ihagaritswe igikoni kitaratangira isubiza ibigize. Nyuma yaho bibarwa nk’ibyakoreshejwe."
+      },
+      "record": "Andika impinduka",
+      "what": "Ibyabaye",
+      "moves": {
+        "COUNT": "Byabaruwe",
+        "WASTE": "Byangiritse cyangwa byamenetse",
+        "EXPIRED": "Byarengeje igihe",
+        "TRANSFER": "Byimuriwe cyangwa byavuye ahandi",
+        "SUPPLIER_RETURN": "Byasubijwe uwabigemuye"
+      },
+      "direction": "Icyerekezo",
+      "outgoing": "Byasohotse",
+      "incoming": "Byinjiye",
+      "where": "Aho byagiye cyangwa byavuye",
+      "reason": "Impamvu",
+      "quantity": "Ingano",
+      "countedNow": "Ibihari ubu",
+      "unit": "Igipimo",
+      "details": "Ibisobanuro",
+      "name": "Izina",
+      "category": "Ubwoko",
+      "allCategories": "Ubwoko bwose",
+      "measuredIn": "Bipimwa muri",
+      "units": {
+        "G": "Uburemere (g, kg)",
+        "ML": "Ubungano (ml, L)",
+        "PIECE": "Umubare"
+      },
+      "opening": "Ibihari ubu (si ngombwa)",
+      "costPer": "Ikiguzi (RWF) kuri",
+      "costHint": "Buri kwakira guhindura ikiguzi kikaba impuzandengo y’ibiri mu bubiko. Gikosore hano niba igiciro cyanditswe nabi. Komande zashize zigumana ikiguzi cy’umunsi wazo.",
+      "levels": {
+        "reorderAt": "Tumiza igeze kuri",
+        "minStock": "Ntarengwa hasi",
+        "maxStock": "Ntarengwa hejuru"
+      },
+      "supplier": "Uwabigemuye",
+      "location": "Aho bibikwa",
+      "sku": "Kode (SKU)",
+      "usedIn": "Bikoreshwa muri",
+      "usedNowhere": "Nta gikoreshwamo.",
+      "noHistory": "Nta cyanditswe.",
+      "historyHint": "Impinduka zose mu bubiko. Nta wushobora kuzihindura cyangwa kuzisiba.",
+      "automatic": "Byikoze",
+      "left": "Hasigaye:",
+      "receive": "Shyira mu bubiko",
+      "receiveHint": "Igemura rimwe, n’ibyaje byose.",
+      "reference": "Nimero ya fagitire yabo",
+      "item": "Ikintu",
+      "choose": "Hitamo…",
+      "paid": "Byishyuwe (RWF)",
+      "paidHint": "Ibyishyuwe ni iby’umurongo wose. Niba amafaranga yavuye mu gasanduku, yandike no mu byasohotse.",
+      "expiresOn": "Birangira",
+      "addLine": "Ongeramo ikindi",
+      "removeLine": "Kuraho umurongo",
+      "addSupplier": "Ongeramo utugemurira",
+      "noSuppliers": "Nta batugemurira barimo.",
+      "phone": "Telefone",
+      "note": "Icyitonderwa",
+      "recipe": {
+        "title": "Ibigize",
+        "hint": "Ibyo isahani imwe ikura mu bubiko.",
+        "none": "Nta bigize byanditse: nta cyo bikura mu bubiko.",
+        "noStock": "Banza wongeremo ibiri mu bubiko.",
+        "add": "Ongeramo ikigize",
+        "save": "Bika ibigize",
+        "cost": "Ikiguzi",
+        "leaves": "Hasigara",
+        "noCost": "Bimwe mu bigize nta kiguzi bifite.",
+        "portions": "Bihagije {count}"
+      }
     }
   },
   "enums": {
@@ -792,6 +939,39 @@
       "CASH_IN": "Ayinjiye",
       "CASH_OUT": "Ayasohotse",
       "ADJUSTMENT": "Ikosorwa"
+    },
+    "stockUnit": {
+      "G": "g",
+      "KG": "kg",
+      "ML": "ml",
+      "L": "L",
+      "PIECE": "pcs"
+    },
+    "stockCategory": {
+      "INGREDIENT": "Ikigize",
+      "RAW_MATERIAL": "Ibikoresho fatizo",
+      "FINISHED": "Byiteguye kugurishwa",
+      "PACKAGING": "Ibyo gupfunyikamo",
+      "CONSUMABLE": "Ibindi bikoresho"
+    },
+    "stockMovement": {
+      "PURCHASE": "Byakiriwe",
+      "SALE": "Byakoreshejwe na komande",
+      "SALE_RETURN": "Byasubijwe, komande yahagaritswe",
+      "WASTE": "Byangiritse",
+      "EXPIRED": "Byarengeje igihe",
+      "TRANSFER": "Byimuwe",
+      "COUNT": "Byabaruwe",
+      "SUPPLIER_RETURN": "Byasubijwe uwabigemuye"
+    },
+    "stockAlert": {
+      "OUT": "Byashize",
+      "EXPIRED": "Byarengeje igihe",
+      "BELOW_MIN": "Munsi ya ntarengwa",
+      "LOW": "Igihe cyo gutumiza",
+      "EXPIRING": "Biri hafi kurangira",
+      "MISMATCH": "Ntibihura",
+      "UNUSUAL": "Imikoreshereze idasanzwe"
     }
   },
   "errors": {
@@ -847,7 +1027,17 @@
     "AMOUNT_INVALID": "Andika amafaranga mu mubare wuzuye.",
     "SHIFT_ALREADY_OPEN": "Usanzwe ufite isanduku ifunguye.",
     "NO_OPEN_SHIFT": "Banza ufungure isanduku yawe.",
-    "OWN_SHIFT": "Undi muntu ni we ugomba kwemeza ibyawe."
+    "OWN_SHIFT": "Undi muntu ni we ugomba kwemeza ibyawe.",
+    "NOT_ENOUGH_STOCK": "Ibisigaye ntibihagije kuri iyo ngano. Yigabanye wongere ugerageze.",
+    "STOCK_QUANTITY_INVALID": "Andika ingano, urugero 1.5.",
+    "STOCK_LEVELS_INVALID": "Ntarengwa yo hejuru ntishobora kuba munsi y’izindi.",
+    "STOCK_UNIT_LOCKED": "Bisanzwe bifite amateka muri iki gipimo. Ongeramo ikindi gishya.",
+    "STOCK_SKU_TAKEN": "Iyo kode isanzwe ikoreshwa.",
+    "STOCK_IN_USE": "Hari aho bigikoreshwa. Banza ubihakure.",
+    "STOCK_LINES_REQUIRED": "Ongeramo nibura kimwe.",
+    "STOCK_DUPLICATE": "Buri kigize cyandikwa rimwe.",
+    "HOURS_INVALID": "Uzuza amasaha yombi, kandi atandukane.",
+    "DATE_INVALID": "Andika itariki yemewe."
   },
   "pwa": {
     "appDesc": "Tumiza vuba. Ifunguka yuzuye nka porogaramu.",

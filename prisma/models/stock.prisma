@@ -1,0 +1,161 @@
+// Stock. `StockMovement` is the ledger: append-only, one row per change, and
+// the only way a quantity moves. A trigger ("stock_movement_apply") keeps the
+// balance and the average cost on StockItem in step with it.
+// Quantities are in the item's own unit (grams, millilitres or pieces).
+
+enum StockUnit {
+  G
+  ML
+  PIECE
+}
+
+enum StockCategory {
+  INGREDIENT
+  RAW_MATERIAL
+  FINISHED
+  PACKAGING
+  CONSUMABLE
+}
+
+/// The order step that deducts stock.
+enum StockEvent {
+  CONFIRMED
+  PREPARING
+  COMPLETED
+}
+
+enum StockMovementKind {
+  PURCHASE
+  /// Written by the database when an order reaches the chosen step.
+  SALE
+  /// The order was cancelled before the kitchen started.
+  SALE_RETURN
+  WASTE
+  EXPIRED
+  /// To (−) or from (+) another place, named in the reason.
+  TRANSFER
+  /// Counted by hand: the database works out the difference.
+  COUNT
+  SUPPLIER_RETURN
+}
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  note      String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items     StockItem[]
+  purchases StockPurchase[]
+
+  @@map("suppliers")
+}
+
+model StockItem {
+  id         String        @id @default(cuid())
+  name       String
+  sku        String?       @unique
+  category   StockCategory @default(INGREDIENT)
+  unit       StockUnit
+  /// Balance of the ledger. Never write it: insert a StockMovement.
+  quantity   Decimal       @default(0) @db.Decimal(14, 3)
+  /// Francs per unit, moving average of purchases. Null = not known.
+  avgCost    Decimal?      @db.Decimal(14, 4)
+  minStock   Decimal?      @db.Decimal(14, 3)
+  maxStock   Decimal?      @db.Decimal(14, 3)
+  reorderAt  Decimal?      @db.Decimal(14, 3)
+  supplierId String?
+  location   String?
+  /// Last count. Null = never counted, so its balance is not trusted: it
+  /// raises no alert and hides nothing from the menu.
+  countedAt  DateTime?
+  isActive   Boolean       @default(true)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  supplier  Supplier?       @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  movements StockMovement[]
+  recipes   RecipeLine[]
+
+  @@index([isActive, name])
+  @@map("stock_items")
+}
+
+/// What one portion of a menu item, or one chosen option, uses up.
+model RecipeLine {
+  id               String  @id @default(cuid())
+  menuItemId       String?
+  modifierOptionId String?
+  stockItemId      String
+  quantity         Decimal @db.Decimal(14, 3)
+
+  menuItem       MenuItem?       @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  modifierOption ModifierOption? @relation(fields: [modifierOptionId], references: [id], onDelete: Cascade)
+  stockItem      StockItem       @relation(fields: [stockItemId], references: [id], onDelete: Restrict)
+
+  @@unique([menuItemId, stockItemId])
+  @@unique([modifierOptionId, stockItemId])
+  @@index([stockItemId])
+  @@map("recipe_lines")
+}
+
+/// One delivery from a supplier; its lines are PURCHASE movements.
+model StockPurchase {
+  id             String   @id @default(cuid())
+  idempotencyKey String   @unique
+  supplierId     String?
+  /// Name on the day, so a renamed supplier rewrites nothing.
+  supplierName   String?
+  reference      String?
+  createdById    String
+  createdByName  String
+  createdAt      DateTime @default(now())
+
+  supplier  Supplier?       @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  movements StockMovement[]
+
+  @@index([createdAt])
+  @@map("stock_purchases")
+}
+
+/// Append-only (trigger). Orders and people are snapshots without foreign keys.
+model StockMovement {
+  id             String            @id @default(cuid())
+  stockItemId    String
+  kind           StockMovementKind
+  /// Signed. For a COUNT, leave it 0 and set `counted`.
+  quantity       Decimal           @db.Decimal(14, 3)
+  counted        Decimal?          @db.Decimal(14, 3)
+  /// First count of the item: a starting point, not a discrepancy.
+  opening        Boolean           @default(false)
+  /// Set by the trigger.
+  balanceAfter   Decimal           @default(0) @db.Decimal(14, 3)
+  /// Francs per unit at that moment, so a later price never rewrites past costs.
+  unitCost       Decimal?          @db.Decimal(14, 4)
+  /// PURCHASE: francs paid for the line.
+  paid           Int?
+  expiresOn      DateTime?         @db.Date
+  reason         String?
+  purchaseId     String?
+  orderId        String?
+  orderItemId    String?
+  /// One tap = one movement, however often it is sent.
+  idempotencyKey String?           @unique
+  createdById    String?
+  /// Null = the system.
+  createdByName  String?
+  createdAt      DateTime          @default(now())
+
+  stockItem StockItem      @relation(fields: [stockItemId], references: [id], onDelete: Restrict)
+  purchase  StockPurchase? @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+
+  @@unique([orderItemId, stockItemId, kind])
+  @@index([stockItemId, createdAt])
+  @@index([kind, createdAt])
+  @@index([orderId])
+  @@index([purchaseId])
+  @@map("stock_movements")
+}

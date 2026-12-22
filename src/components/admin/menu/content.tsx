@@ -56,6 +56,11 @@ export function AdminMenuContent({ lang, items }: { lang: Locale; items: AdminIt
                 <Link href={`/${lang}/admin/menu/${item.id}`} className="min-w-0 flex-1">
                   <p className="truncate font-medium text-foreground">
                     {item.name}
+                    {item.off && item.off !== "OFF" && !item.isArchived && (
+                      <span className="ms-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900" data-testid="off-reason">
+                        {t?.off?.[item.off]} {item.off === "SCHEDULED" && item.hours && <bdi dir="ltr">{item.hours}</bdi>}
+                      </span>
+                    )}
                     {item.isArchived && <span className="ms-2 rounded bg-muted px-1.5 py-0.5 text-xs">{t?.archived}</span>}
                   </p>
                   <p className="text-sm">
@@ -72,7 +77,7 @@ export function AdminMenuContent({ lang, items }: { lang: Locale; items: AdminIt
                 <label className="flex shrink-0 items-center gap-2 text-sm">
                   <span className="hidden sm:inline">{item.isAvailable ? t?.available : dict?.order?.soldOut}</span>
                   <Switch
-                    checked={item.isAvailable}
+                    checked={item.isAvailable && item.off !== "PAUSED"}
                     disabled={item.isArchived}
                     onCheckedChange={(checked) => run(() => setItemAvailability(item.id, checked))}
                     aria-label={`${t?.available} ${item.name}`}

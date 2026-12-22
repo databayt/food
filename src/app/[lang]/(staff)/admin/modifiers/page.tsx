@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 
 import { ModifiersContent } from "@/components/admin/modifiers/content"
+import { getRecipes, getStockChoices } from "@/components/admin/stock/queries"
 import { draftFrom } from "@/components/admin/translation-draft"
 import { isLocale } from "@/components/internationalization/config"
 import { requireRole } from "@/lib/auth"
@@ -11,6 +12,7 @@ export default async function ModifiersPage({ params }: PageProps<"/[lang]/admin
   const { lang } = await params
   if (!isLocale(lang)) notFound()
   await requireRole(lang, rolesWith("menu.manage"))
+  const [recipes, stock] = await Promise.all([getRecipes("options"), getStockChoices()])
   const groups = await db.modifierGroup.findMany({
     orderBy: { sortOrder: "asc" },
     include: {
@@ -21,6 +23,8 @@ export default async function ModifiersPage({ params }: PageProps<"/[lang]/admin
   })
   return (
     <ModifiersContent
+      lang={lang}
+      stock={stock}
       groups={groups.map((g) => ({
         id: g.id,
         slug: g.slug,
@@ -35,6 +39,7 @@ export default async function ModifiersPage({ params }: PageProps<"/[lang]/admin
           sortOrder: o.sortOrder,
           price: o.price,
           isAvailable: o.isAvailable,
+          recipe: recipes.get(o.id) ?? [],
           translations: draftFrom(o.translations),
         })),
       }))}

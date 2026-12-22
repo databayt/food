@@ -28,6 +28,11 @@ export default async function NewItemPage({ params }: PageProps<"/[lang]/admin/m
           isNew: false,
           isArchived: false,
           groupIds: [],
+          pausedUntil: "",
+          availableFrom: "",
+          availableTo: "",
+          availableDays: [],
+          ignoreStock: false,
           translations: emptyDraft(),
         }}
       />

@@ -18,6 +18,7 @@ import { getMomoConfig, toMomoPayer } from "@/lib/momo/config"
 import { findOrderByKey, insertOrder } from "@/lib/order/create"
 import { normalizeRwandaPhone } from "@/lib/order/phone"
 import { computeOrderTotals } from "@/lib/order/pricing"
+import { findShort } from "@/lib/stock/shortage"
 import { assertRateLimit, RateLimitError } from "@/lib/rate-limit"
 import * as z from "zod"
 
@@ -58,6 +59,10 @@ function lenientClient(): Client {
           ...item,
           isArchived: false,
           isAvailable: true,
+          pausedUntil: null,
+          availableFrom: null,
+          availableTo: null,
+          availableDays: [],
           category: { isActive: true },
           modifierGroups: item.modifierGroups.map((mg) => ({
             ...mg,
@@ -121,14 +126,18 @@ export async function createPosOrderCore(
   if (data.phone && !phone && !payer) return fail("VALIDATION", { errors: { phone: "PHONE_INVALID" } })
   if (isDelivery && !phone) return fail("VALIDATION", { errors: { phone: "PHONE_INVALID" } })
 
+  /** The food is already handed over: record it whatever the menu or the stock says. */
+  const alreadySold = !!offline?.createdAtLocal && Date.now() - offline.createdAtLocal.getTime() <= OFFLINE_GRACE_MS
   let resolved = await resolveOrderLines(db, data.lines)
-  if (!resolved.ok && offline?.createdAtLocal && Date.now() - offline.createdAtLocal.getTime() <= OFFLINE_GRACE_MS) {
+  if (!resolved.ok && alreadySold) {
     resolved = await resolveOrderLines(lenientClient(), data.lines)
   }
   if (!resolved.ok) {
     revalidateTag(MENU_TAG, { expire: 0 }) // the POS grid was stale — show the truth on refresh
     return fail(resolved.error, { details: { itemIds: resolved.itemIds } })
   }
+  const short = alreadySold ? [] : await findShort(settings, resolved.lines)
+  if (short.length > 0) return fail("NOT_ENOUGH_STOCK", { details: { itemIds: short } })
   const totals = computeOrderTotals(
     resolved.lines.map((l) => ({ unitPrice: l.unitPrice, quantity: l.quantity, modifierPrices: l.modifiers.map((m) => m.price) })),
     isDelivery ? (settings?.deliveryFee ?? 0) : 0

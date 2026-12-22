@@ -58,3 +58,9 @@ export function lineSignature(line: Pick<CartLine, "itemId" | "optionIds" | "not
 export function cartSignature(lines: CartLine[]): string {
   return lines.map((l) => `${lineSignature(l)}x${l.quantity}`).join(";")
 }
+
+/** Which items a NOT_ENOUGH_STOCK answer is about; undefined for any other error. */
+export function shortNames(res: { error: string; details?: Record<string, unknown> }, items: Map<string, MenuItemView>): string | undefined {
+  if (res.error !== "NOT_ENOUGH_STOCK" || !Array.isArray(res.details?.itemIds)) return undefined
+  return res.details.itemIds.map((id) => items.get(String(id))?.name).filter(Boolean).join(", ") || undefined
+}

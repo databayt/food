@@ -15,6 +15,7 @@ const ITEMS: { key: string; permission: Permission }[] = [
   { key: "customers", permission: "customers.view" },
   { key: "approvals", permission: "order.cancel.approve" },
   { key: "shifts", permission: "shift.approve" },
+  { key: "stock", permission: "inventory.manage" },
   { key: "menu", permission: "menu.manage" },
   { key: "categories", permission: "menu.manage" },
   { key: "modifiers", permission: "menu.manage" },
@@ -28,7 +29,7 @@ const ITEMS: { key: string; permission: Permission }[] = [
 ]
 
 /** Admin sub-navigation: start-side list on desktop, scrolling chips on phones. */
-export function AdminNav({ lang, role }: { lang: Locale; role: UserRole }) {
+export function AdminNav({ lang, role, stockWarnings }: { lang: Locale; role: UserRole; stockWarnings: number }) {
   const dict = useDictionary()
   const pathname = usePathname() ?? ""
   return (
@@ -48,6 +49,11 @@ export function AdminNav({ lang, role }: { lang: Locale; role: UserRole }) {
                 )}
               >
                 {(dict?.admin?.nav as Record<string, string> | undefined)?.[key] ?? key}
+                {key === "stock" && stockWarnings > 0 && (
+                  <span className="ms-2 rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-white" data-testid="stock-warnings">
+                    {stockWarnings}
+                  </span>
+                )}
               </Link>
             </li>
           )
