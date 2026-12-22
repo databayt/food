@@ -6,6 +6,7 @@ import { isLocale } from "@/components/internationalization/config"
 import { interpolate } from "@/components/internationalization/interpolate"
 import { getDictionary } from "@/components/internationalization/dictionaries"
 import { requireRole } from "@/lib/auth"
+import { rolesWith } from "@/lib/permissions"
 import { db } from "@/lib/db"
 import { BRAND_NAME } from "@/lib/site"
 
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/admin/sett
 export default async function SettingsPage({ params }: PageProps<"/[lang]/admin/settings">) {
   const { lang } = await params
   if (!isLocale(lang)) notFound()
-  await requireRole(lang, ["ADMIN"])
+  await requireRole(lang, rolesWith("settings.manage"))
   const [dict, r] = await Promise.all([getDictionary(lang), db.restaurant.findUnique({ where: { id: "default" } })])
   return (
     <main id="main-content" className="space-y-4">

@@ -243,7 +243,7 @@
     "cancel": "إلغاء الطلب",
     "cancelTitle": "إلغاء الطلب رقم {number}؟",
     "cancelBody": "سيرى العميل أن الطلب أُلغي.",
-    "cancelReason": "السبب (اختياري)",
+    "cancelReason": "السبب",
     "keepOrder": "إبقاء الطلب",
     "markPaid": "تسجيل الدفع",
     "markPaidTitle": "الدفع للطلب رقم {number}",
@@ -299,7 +299,16 @@
       "failed": "لم تُرسل",
       "sendFailed": "لم تُرسل من هنا: فُتحت محادثة واتساب بدلًا من ذلك.",
       "placeholder": "الرد على {name}"
-    }
+    },
+    "requestCancel": "طلب إلغاء",
+    "requestCancelBody": "القرار للمشرف. يبقى الطلب كما هو حتى ذلك الحين.",
+    "cancelRequested": "تم إرسال الطلب",
+    "cancelWaiting": "بانتظار الموافقة على الإلغاء",
+    "moneyReturned": "أُعيد المبلغ إلى العميل",
+    "approveCancel": "موافقة",
+    "rejectCancel": "رفض",
+    "cancelApproved": "تمت الموافقة على الإلغاء",
+    "cancelRejected": "رُفض الطلب"
   },
   "kitchen": {
     "title": "المطبخ",
@@ -360,7 +369,9 @@
       "devices": "الأجهزة",
       "qr": "رمز QR",
       "tables": "الطاولات",
-      "riders": "السائقون"
+      "riders": "السائقون",
+      "approvals": "الموافقات",
+      "audit": "سجل النشاط"
     },
     "settings": {
       "title": "إعدادات المطعم",
@@ -455,7 +466,9 @@
         "PAYMENT_PAID": "سُجّل الدفع",
         "PAYMENT_REFUNDED": "سُجّل الاسترداد",
         "DISPATCHED": "خرج للتوصيل",
-        "PAYMENT_DUPLICATE": "دفعة MoMo مكررة (يجب ردّها)"
+        "PAYMENT_DUPLICATE": "دفعة MoMo مكررة (يجب ردّها)",
+        "CANCEL_REQUESTED": "طُلب الإلغاء",
+        "CANCEL_REJECTED": "رُفض الإلغاء"
       },
       "byCustomer": "العميل",
       "previous": "السابق",
@@ -531,6 +544,59 @@
       "active": "نشط",
       "remove": "حذف السائق",
       "empty": "لا يوجد سائقون بعد."
+    },
+    "approvals": {
+      "title": "الموافقات",
+      "hint": "يطلب الموظفون الموافقة هنا قبل إلغاء طلب أو عكسه.",
+      "empty": "لا شيء بالانتظار.",
+      "decided": "تم البت فيها"
+    },
+    "audit": {
+      "title": "سجل النشاط",
+      "hint": "من غيّر ماذا. لا يمكن لأحد تعديل هذه السطور أو حذفها.",
+      "all": "الكل",
+      "empty": "لا يوجد شيء مسجل بعد.",
+      "newer": "الأحدث",
+      "older": "الأقدم",
+      "areas": {
+        "menu": "القائمة",
+        "order": "الطلبات",
+        "payment": "المدفوعات",
+        "settings": "الإعدادات",
+        "staff": "الموظفون",
+        "device": "الأجهزة",
+        "rider": "السائقون",
+        "table": "الطاولات"
+      },
+      "actions": {
+        "menu_item_create": "أُضيف صنف",
+        "menu_item_update": "عُدّل صنف",
+        "menu_item_availability": "تغيّر توفر صنف",
+        "menu_item_archive": "أُرشف صنف أو استُعيد",
+        "menu_category_create": "أُضيف قسم",
+        "menu_category_update": "عُدّل قسم",
+        "menu_group_create": "أُضيفت مجموعة خيارات",
+        "menu_group_update": "عُدّلت مجموعة خيارات",
+        "menu_option_create": "أُضيف خيار",
+        "menu_option_update": "عُدّل خيار",
+        "order_cancel": "أُلغي طلب",
+        "order_cancel_approve": "تمت الموافقة على إلغاء",
+        "order_cancel_reject": "رُفض إلغاء",
+        "payment_refund": "سُجّل استرداد",
+        "settings_update": "عُدّلت الإعدادات",
+        "staff_create": "أُضيف موظف",
+        "staff_update": "عُدّل موظف",
+        "staff_password": "أُعيد ضبط كلمة المرور",
+        "device_create": "أُضيف جهاز",
+        "device_revoke": "أُلغي جهاز",
+        "rider_create": "أُضيف سائق",
+        "rider_update": "عُدّل سائق",
+        "rider_deactivate": "أُوقف سائق",
+        "rider_delete": "حُذف سائق",
+        "table_create": "أُضيفت طاولة",
+        "table_update": "عُدّلت طاولة",
+        "table_code": "استُبدل رمز QR لطاولة"
+      }
     }
   },
   "enums": {
@@ -560,7 +626,16 @@
     "userRole": {
       "ADMIN": "مدير",
       "CASHIER": "كاشير",
-      "KITCHEN": "مطبخ"
+      "KITCHEN": "مطبخ",
+      "OWNER": "المالك",
+      "MANAGER": "مشرف",
+      "DISPATCHER": "مسؤول التوصيل",
+      "WAITER": "نادل"
+    },
+    "cancellationStatus": {
+      "PENDING": "بالانتظار",
+      "APPROVED": "تمت الموافقة",
+      "REJECTED": "مرفوض"
     }
   },
   "errors": {
@@ -609,7 +684,10 @@
     "PHONE_REQUIRED": "أدخل رقم هاتف العميل.",
     "LABEL_REQUIRED": "أدخل اسم الطاولة أو رقمها.",
     "TABLE_UNAVAILABLE": "هذه الطاولة لم تعد متاحة. اطلب للاستلام بدلاً من ذلك، أو اسأل فريقنا.",
-    "TABLE_REQUIRED": "امسح رمز QR الموجود على طاولتك للطلب في المطعم."
+    "TABLE_REQUIRED": "امسح رمز QR الموجود على طاولتك للطلب في المطعم.",
+    "REASON_REQUIRED": "اكتب السبب (3 أحرف على الأقل).",
+    "CANCEL_ALREADY_REQUESTED": "لهذا الطلب طلب إلغاء قيد الانتظار.",
+    "OWNER_ONLY": "المالك فقط يمكنه إضافة مالك أو تعديله."
   },
   "pwa": {
     "appDesc": "اطلب أسرع. يفتح بملء الشاشة كأنه تطبيق.",

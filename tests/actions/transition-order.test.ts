@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const state = vi.hoisted(() => ({
-  role: "CASHIER" as "ADMIN" | "CASHIER" | "KITCHEN" | null,
+  role: "CASHIER" as "OWNER" | "ADMIN" | "MANAGER" | "CASHIER" | "KITCHEN" | "DISPATCHER" | "WAITER" | null,
   orderStatus: "NEW" as string,
   paymentStatus: "PENDING" as string,
   history: [] as unknown[],
+  audit: [] as Record<string, unknown>[],
+  requestClosed: [] as unknown[],
   exists: true,
   fulfillment: "DELIVERY" as string,
   dispatched: false,
@@ -50,6 +52,13 @@ vi.mock("@/lib/db", () => {
         return { count: 1 }
       }),
     },
+    auditLog: { create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => void state.audit.push(data)) },
+    cancellationRequest: {
+      updateMany: vi.fn(async (args: unknown) => {
+        state.requestClosed.push(args)
+        return { count: 0 }
+      }),
+    },
     orderStatusHistory: {
       create: vi.fn(async ({ data }: { data: unknown }) => {
         state.history.push(data)
@@ -78,6 +87,8 @@ beforeEach(() => {
   state.orderStatus = "NEW"
   state.paymentStatus = "PENDING"
   state.history = []
+  state.audit = []
+  state.requestClosed = []
   state.exists = true
   state.fulfillment = "DELIVERY"
   state.dispatched = false
@@ -134,10 +145,33 @@ describe("transitionOrder", () => {
     expect(await transitionOrder({ orderId: "o1", from: "READY", to: "COMPLETED" })).toMatchObject({ error: "FORBIDDEN" })
   })
 
-  it("cancels with a reason and records it", async () => {
+  it("never lets a cashier cancel, whatever the status", async () => {
+    for (const from of ["NEW", "CONFIRMED", "PREPARING", "READY"]) {
+      state.orderStatus = from
+      expect(await transitionOrder({ orderId: "o1", from, to: "CANCELLED", reason: "Mistake" })).toMatchObject({ error: "FORBIDDEN" })
+      expect(state.orderStatus).toBe(from)
+    }
+    expect(state.history).toHaveLength(0)
+  })
+
+  it("keeps a waiter to tables and a dispatcher to deliveries", async () => {
+    state.orderStatus = "READY"
+    state.fulfillment = "DELIVERY"
+    state.role = "WAITER"
+    expect(await transitionOrder({ orderId: "o1", from: "READY", to: "COMPLETED" })).toMatchObject({ success: false })
+    expect(state.orderStatus).toBe("READY")
+    state.role = "DISPATCHER"
+    expect(await transitionOrder({ orderId: "o1", from: "READY", to: "COMPLETED" })).toMatchObject({ success: true })
+  })
+
+  it("makes a manager give a reason, then cancels, audits it and closes an open request", async () => {
+    state.role = "MANAGER"
+    expect(await transitionOrder({ orderId: "o1", from: "NEW", to: "CANCELLED" })).toMatchObject({ error: "REASON_REQUIRED" })
     const res = await transitionOrder({ orderId: "o1", from: "NEW", to: "CANCELLED", reason: "  Customer called  " })
     expect(res).toMatchObject({ success: true })
     expect(state.history[0]).toMatchObject({ to: "CANCELLED", note: "Customer called" })
+    expect(state.audit).toEqual([expect.objectContaining({ action: "order.cancel", actorId: "staff-1", reason: "Customer called" })])
+    expect(state.requestClosed).toHaveLength(1)
   })
 })
 
@@ -154,13 +188,22 @@ describe("payments", () => {
     expect(await markPaid({ orderId: "o1" })).toMatchObject({ error: "FORBIDDEN" })
   })
 
+  it("never lets a cashier record a refund", async () => {
+    state.paymentStatus = "PAID"
+    state.orderStatus = "CANCELLED"
+    expect(await refundPayment({ orderId: "o1" })).toMatchObject({ error: "FORBIDDEN" })
+    expect(state.paymentStatus).toBe("PAID")
+  })
+
   it("refunds only a paid, cancelled order", async () => {
+    state.role = "MANAGER"
     state.paymentStatus = "PAID"
     state.orderStatus = "READY"
     expect(await refundPayment({ orderId: "o1" })).toMatchObject({ error: "REFUND_REQUIRES_CANCEL" })
     state.orderStatus = "CANCELLED"
     expect(await refundPayment({ orderId: "o1" })).toEqual({ success: true, data: null })
     expect(state.paymentStatus).toBe("REFUNDED")
+    expect(state.audit).toEqual([expect.objectContaining({ action: "payment.refund", entityId: "o1" })])
     state.paymentStatus = "PENDING"
     expect(await refundPayment({ orderId: "o1" })).toMatchObject({ error: "NOT_PAID" })
   })

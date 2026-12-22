@@ -5,18 +5,33 @@ import { usePathname } from "next/navigation"
 
 import type { Locale } from "@/components/internationalization/config"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
+import type { UserRole } from "@/generated/prisma/client"
+import { can, type Permission } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 
-const ITEMS = ["orders", "menu", "categories", "modifiers", "settings", "staff", "tables", "riders", "devices", "qr"] as const
+const ITEMS: { key: string; permission: Permission }[] = [
+  { key: "orders", permission: "orders.history" },
+  { key: "approvals", permission: "order.cancel.approve" },
+  { key: "menu", permission: "menu.manage" },
+  { key: "categories", permission: "menu.manage" },
+  { key: "modifiers", permission: "menu.manage" },
+  { key: "settings", permission: "settings.manage" },
+  { key: "staff", permission: "staff.manage" },
+  { key: "tables", permission: "tables.manage" },
+  { key: "riders", permission: "riders.manage" },
+  { key: "devices", permission: "devices.manage" },
+  { key: "qr", permission: "tables.manage" },
+  { key: "audit", permission: "audit.view" },
+]
 
 /** Admin sub-navigation: start-side list on desktop, scrolling chips on phones. */
-export function AdminNav({ lang }: { lang: Locale }) {
+export function AdminNav({ lang, role }: { lang: Locale; role: UserRole }) {
   const dict = useDictionary()
   const pathname = usePathname() ?? ""
   return (
     <nav aria-label={dict?.admin?.title ?? "Admin"} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
       <ul className="flex gap-2 md:flex-col md:gap-1">
-        {ITEMS.map((key) => {
+        {ITEMS.filter((i) => can(role, i.permission)).map(({ key }) => {
           const href = `/${lang}/admin/${key}`
           const active = pathname.startsWith(href)
           return (

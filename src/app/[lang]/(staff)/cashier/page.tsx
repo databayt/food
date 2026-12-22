@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/cashier">)
 export default async function CashierPage({ params }: PageProps<"/[lang]/cashier">) {
   const { lang } = await params
   if (!isLocale(lang)) notFound()
-  await requireRole(lang, ROUTE_ROLES.cashier)
+  const session = await requireRole(lang, ROUTE_ROLES.queue)
   const [orders, riders] = await Promise.all([getCashierQueue(lang), listActiveRiders()])
-  return <CashierContent lang={lang} initial={orders} riders={riders} />
+  return <CashierContent lang={lang} initial={orders} riders={riders} role={session.user.role} />
 }

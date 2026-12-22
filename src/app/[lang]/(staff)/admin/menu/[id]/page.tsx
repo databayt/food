@@ -6,11 +6,12 @@ import { draftFrom } from "@/components/admin/translation-draft"
 import { isLocale } from "@/components/internationalization/config"
 import { getDictionary } from "@/components/internationalization/dictionaries"
 import { requireRole } from "@/lib/auth"
+import { rolesWith } from "@/lib/permissions"
 
 export default async function EditItemPage({ params }: PageProps<"/[lang]/admin/menu/[id]">) {
   const { lang, id } = await params
   if (!isLocale(lang)) notFound()
-  await requireRole(lang, ["ADMIN"])
+  await requireRole(lang, rolesWith("menu.manage"))
   const [item, options, dict] = await Promise.all([getAdminItem(id), getEditorOptions(lang), getDictionary(lang)])
   if (!item) notFound()
   return (

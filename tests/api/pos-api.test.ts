@@ -25,6 +25,7 @@ const state = vi.hoisted(() => ({
   rateLimited: false,
   orderStatus: "CONFIRMED" as string,
   history: [] as any[],
+  requests: [] as any[],
   seq: 1000,
   result: null as { change: number | null } | null,
 }))
@@ -97,7 +98,7 @@ vi.mock("@/lib/db", () => {
     },
     order: {
       findUnique: vi.fn(async ({ where }: { where: { idempotencyKey?: string; id?: string } }) =>
-        where.idempotencyKey ? ((state.byKey.get(where.idempotencyKey) as StoredOrder | undefined) ?? null) : { id: where.id }
+        where.idempotencyKey ? ((state.byKey.get(where.idempotencyKey) as StoredOrder | undefined) ?? null) : { id: where.id, status: state.orderStatus, placedAt: new Date(), fulfillment: "PICKUP" }
       ),
     },
     $transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) => {
@@ -114,6 +115,12 @@ vi.mock("@/lib/db", () => {
           }),
           updateMany: vi.fn(async ({ where }: { where: { status: string } }) => ({ count: where.status === state.orderStatus ? 1 : 0 })),
         },
+        cancellationRequest: {
+          create: vi.fn(async ({ data }: { data: unknown }) => {
+            state.requests.push(data)
+            return { id: "req-1" }
+          }),
+        },
         orderStatusHistory: { create: vi.fn(async ({ data }: { data: unknown }) => void state.history.push(data)) },
       }
       const result = await cb(tx)
@@ -127,6 +134,7 @@ vi.mock("@/lib/db", () => {
 import { POST as pair } from "@/app/api/pos/pair/route"
 import { POST as postOrder } from "@/app/api/pos/orders/route"
 import { POST as postStatus } from "@/app/api/pos/orders/[id]/status/route"
+import { POST as postCancelRequest } from "@/app/api/pos/orders/[id]/cancel-request/route"
 import { hashDeviceToken, requireDevice } from "@/lib/pos/device-auth"
 import { PairRequestSchema, PosOrderRequestSchema } from "@/lib/pos/contract"
 import { PosOrderSchema } from "@/components/cashier/pos/validation"
@@ -185,6 +193,7 @@ beforeEach(() => {
   state.rateLimited = false
   state.orderStatus = "CONFIRMED"
   state.history = []
+  state.requests = []
   state.result = null
 })
 
@@ -353,10 +362,25 @@ describe("POST /api/pos/orders/[id]/status", () => {
     expect(state.history).toEqual([{ orderId: "ord-1", from: "CONFIRMED", to: "PREPARING", event: "STATUS", actorId: null, note: "device:Counter 1" }])
   })
 
-  it("cancels with a reason and refuses illegal or stale moves", async () => {
-    await call({ to: "CANCELLED", expectedStatus: "CONFIRMED", reason: "Customer left" })
-    expect(state.history[0].note).toBe("device:Counter 1 · Customer left")
+  it("can't cancel, only ask for it", async () => {
+    const res = await call({ to: "CANCELLED", expectedStatus: "CONFIRMED", reason: "Customer left" })
+    expect(res.status).toBe(403)
+    expect(state.history).toHaveLength(0)
 
+    const ask = (body: unknown, token = TOKEN) =>
+      postCancelRequest(
+        new Request("http://t/api/pos/orders/o1/cancel-request", { method: "POST", headers: { authorization: `Bearer ${token}` }, body: JSON.stringify(body) }),
+        { params: Promise.resolve({ id: "o1" }) }
+      )
+    expect((await ask({ reason: "Customer left" }, "wrong")).status).toBe(401)
+    expect((await ask({})).status).toBe(422)
+    // The order comes from the URL, never from the body.
+    expect((await ask({ reason: "Customer left", orderId: "other" })).status).toBe(200)
+    expect(state.requests).toEqual([expect.objectContaining({ orderId: "o1", openKey: "o1", requestedById: null, requestedByName: "device:Counter 1" })])
+    expect(state.history[0]).toMatchObject({ event: "CANCEL_REQUESTED", note: "device:Counter 1 · Customer left" })
+  })
+
+  it("refuses illegal or stale moves", async () => {
     const illegal = await call({ to: "COMPLETED", expectedStatus: "CONFIRMED" })
     expect(illegal.status).toBe(409)
     expect(await illegal.json()).toMatchObject({ error: "INVALID_TRANSITION" })

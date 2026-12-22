@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { Prisma } from "@/generated/prisma/client"
 import { fail, ok, type ActionResponse } from "@/lib/action-response"
+import { audit, staffActor } from "@/lib/audit"
 import { db } from "@/lib/db"
 
 import { adminGuard } from "../guard"
@@ -23,7 +24,7 @@ function randomCode(): string {
  * sets the device's name.
  */
 export async function createDevice(): Promise<ActionResponse<{ code: string; expiresAt: string }>> {
-  const guard = await adminGuard()
+  const guard = await adminGuard("devices.manage")
   if ("error" in guard) return fail(guard.error)
 
   const now = new Date()
@@ -37,14 +38,17 @@ export async function createDevice(): Promise<ActionResponse<{ code: string; exp
     for (let attempt = 0; attempt < 5; attempt++) {
       const code = randomCode()
       try {
-        await db.device.create({
-          data: {
-            restaurantId: "default",
-            name: "New device",
-            tokenHash: `pending:${crypto.randomUUID()}`,
-            pairingCode: code,
-            pairingExpiresAt: expiresAt,
-          },
+        await db.$transaction(async (tx) => {
+          const device = await tx.device.create({
+            data: {
+              restaurantId: "default",
+              name: "New device",
+              tokenHash: `pending:${crypto.randomUUID()}`,
+              pairingCode: code,
+              pairingExpiresAt: expiresAt,
+            },
+          })
+          await audit(tx, staffActor(guard.session), { action: "device.create", entityType: "device", entityId: device.id })
         })
         revalidatePath("/[lang]/admin/devices", "page")
         return ok({ code, expiresAt: expiresAt.toISOString() })
@@ -62,15 +66,19 @@ export async function createDevice(): Promise<ActionResponse<{ code: string; exp
 
 /** Revoke: the token stops working at once (requireDevice checks revokedAt); a pending code dies too. */
 export async function revokeDevice(id: string): Promise<ActionResponse<null>> {
-  const guard = await adminGuard()
+  const guard = await adminGuard("devices.manage")
   if ("error" in guard) return fail(guard.error)
   if (typeof id !== "string" || id.length === 0 || id.length > 40) return fail("NOT_FOUND")
 
-  const res = await db.device.updateMany({
-    where: { id, revokedAt: null },
-    data: { revokedAt: new Date(), pairingCode: null, pairingExpiresAt: null },
+  const revoked = await db.$transaction(async (tx) => {
+    const res = await tx.device.updateMany({
+      where: { id, revokedAt: null },
+      data: { revokedAt: new Date(), pairingCode: null, pairingExpiresAt: null },
+    })
+    if (res.count === 1) await audit(tx, staffActor(guard.session), { action: "device.revoke", entityType: "device", entityId: id })
+    return res.count === 1
   })
-  if (res.count !== 1) return fail("NOT_FOUND")
+  if (!revoked) return fail("NOT_FOUND")
   revalidatePath("/[lang]/admin/devices", "page")
   return ok(null)
 }

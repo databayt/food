@@ -14,7 +14,7 @@ import { useAdminAction } from "../use-admin-action"
 import { createStaff, updateStaff } from "./actions"
 
 export type StaffRow = { id: string; name: string; email: string; role: UserRole; isActive: boolean }
-const ROLES: UserRole[] = ["CASHIER", "KITCHEN", "ADMIN"]
+const ROLES: UserRole[] = ["CASHIER", "KITCHEN", "WAITER", "DISPATCHER", "MANAGER", "ADMIN", "OWNER"]
 
 function RoleSelect({ id, value, onChange }: { id: string; value: UserRole; onChange: (r: UserRole) => void }) {
   const dict = useDictionary()

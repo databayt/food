@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import type { FulfillmentType, UserRole } from "@/generated/prisma/client"
 import { Armchair, Bike, Loader2, MapPin, Phone, Send, Store } from "lucide-react"
 import { toast } from "sonner"
 
@@ -26,12 +27,14 @@ import { Input } from "@/components/ui/input"
 import type { ActionResponse } from "@/lib/action-response"
 import { mapsUrl, orderPin } from "@/lib/order/location"
 import { formatLocalPhone } from "@/lib/order/phone"
-import { isTerminal, nextStatus } from "@/lib/order/status"
+import { canTransition, isTerminal, nextStatus } from "@/lib/order/status"
 import { whatsAppHref } from "@/lib/order/whatsapp"
+import { can, fulfillmentScope } from "@/lib/permissions"
 import { BRAND_NAME } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 import { markDispatched, markPaid, refundPayment, transitionOrder } from "./actions"
+import { CancelDialog, CancelRequestPanel } from "./cancel"
 import { RiderPicker } from "./rider-picker"
 import { riderMessage, shareOnWhatsApp, type RiderTemplates } from "./rider-message"
 import type { CashierOrder, RiderOption } from "./types"
@@ -46,6 +49,8 @@ const STATUS_TONE: Record<string, string> = {
   CANCELLED: "bg-muted text-destructive",
 }
 
+const inScope = (role: UserRole, fulfillment: FulfillmentType) => (fulfillmentScope(role) ?? fulfillment) === fulfillment
+
 export function OrderCard({
   order,
   now,
@@ -53,6 +58,7 @@ export function OrderCard({
   onChanged,
   riders = [],
   lang = "en",
+  role,
 }: {
   order: CashierOrder
   now: number
@@ -61,10 +67,11 @@ export function OrderCard({
   /** Our own active riders; empty = fall back to sharing through WhatsApp's chat picker. */
   riders?: RiderOption[]
   lang?: string
+  /** Decides which buttons show; the server checks again. */
+  role: UserRole
 }) {
   const dict = useDictionary()
   const [pending, startTransition] = useTransition()
-  const [reason, setReason] = useState("")
   const [reference, setReference] = useState("")
   const next = nextStatus(order.status)
   const errorText = (code: string) => (dict?.errors as Record<string, string> | undefined)?.[code] ?? code
@@ -93,9 +100,12 @@ export function OrderCard({
   const paymentPending = order.payment?.status === "PENDING"
   const isDelivery = order.fulfillment === "DELIVERY"
   const active = !isTerminal(order.status)
+  const cancelsDirectly = active && can(role, "order.cancel.approve")
+  const canCancel =
+    order.status !== "CANCELLED" && !order.cancelRequest && can(role, "order.cancel.request") && inScope(role, order.fulfillment)
   const pin = orderPin(order)
   // A READY delivery first goes out with the rider, then gets delivered.
-  const awaitingRider = isDelivery && order.status === "READY" && !order.dispatchedAt
+  const awaitingRider = can(role, "order.dispatch") && isDelivery && order.status === "READY" && !order.dispatchedAt
   const nextLabel =
     next === "COMPLETED"
       ? isDelivery
@@ -269,6 +279,10 @@ export function OrderCard({
       )}
       {order.cancelReason && <p className="mt-2 text-sm text-destructive">{order.cancelReason}</p>}
 
+      {order.cancelRequest && (
+        <CancelRequestPanel request={order.cancelRequest} paid={order.payment?.status === "PAID"} canDecide={can(role, "order.cancel.approve")} pending={pending} run={run} />
+      )}
+
       <div className="mt-3 flex items-center justify-between border-t pt-3">
         <span className="text-sm">{dict?.cart?.total ?? "Total"}</span>
         <Price amount={order.total} className="text-lg font-bold text-foreground" />
@@ -280,7 +294,7 @@ export function OrderCard({
           {dict?.cashier?.dispatch ?? "Out for delivery"}
         </Button>
       ) : (
-        next && (
+        next && canTransition(order.status, next, role) && inScope(role, order.fulfillment) && (
           <Button
             size="lg"
             className="mt-3 h-12 w-full rounded-xl text-base"
@@ -295,7 +309,7 @@ export function OrderCard({
       )}
 
       <div className="mt-2 flex flex-wrap gap-2">
-        {paymentPending && order.status !== "CANCELLED" && (
+        {paymentPending && order.status !== "CANCELLED" && can(role, "payment.record") && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="outline" size="sm" className="rounded-full" disabled={pending} data-testid="mark-paid">
@@ -333,41 +347,9 @@ export function OrderCard({
           </AlertDialog>
         )}
 
-        {!isTerminal(order.status) && (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="ghost" size="sm" className="ms-auto rounded-full text-destructive" disabled={pending} data-testid="cancel-order">
-                {dict?.cashier?.cancel ?? "Cancel order"}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{interpolate(dict?.cashier?.cancelTitle ?? "Cancel order #{number}?", { number: order.number })}</AlertDialogTitle>
-                <AlertDialogDescription>{dict?.cashier?.cancelBody}</AlertDialogDescription>
-              </AlertDialogHeader>
-              <Input
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                maxLength={200}
-                placeholder={dict?.cashier?.cancelReason ?? "Reason (optional)"}
-              />
-              <AlertDialogFooter>
-                <AlertDialogCancel>{dict?.cashier?.keepOrder ?? "Keep order"}</AlertDialogCancel>
-                <AlertDialogAction
-                  className="bg-destructive text-white hover:bg-destructive/90"
-                  onClick={() =>
-                    run(() => transitionOrder({ orderId: order.id, from: order.status, to: "CANCELLED", reason: reason || undefined }))
-                  }
-                  data-testid="confirm-cancel"
-                >
-                  {dict?.cashier?.cancel ?? "Cancel order"}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        )}
+        {canCancel && <CancelDialog order={order} direct={cancelsDirectly} pending={pending} run={run} />}
 
-        {order.status === "CANCELLED" && order.payment?.status === "PAID" && (
+        {order.status === "CANCELLED" && order.payment?.status === "PAID" && can(role, "payment.refund") && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="outline" size="sm" className="rounded-full" disabled={pending}>

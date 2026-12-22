@@ -210,6 +210,10 @@ export const StatusRequestSchema = z.object({
 export type StatusRequest = z.infer<typeof StatusRequestSchema>
 export const StatusDataSchema = z.object({ status: z.string() })
 
+/** POST …/cancel-request: a till asks, a manager decides in the web app. */
+export const CancelRequestBodySchema = z.object({ reason: z.string().min(3).max(200) })
+export type CancelRequestBody = z.infer<typeof CancelRequestBodySchema>
+
 // ---- GET /api/pos/queue --------------------------------------------------
 
 export const QueueItemSchema = z.object({
@@ -239,6 +243,8 @@ export const QueueOrderSchema = z.object({
   note: z.string().nullable(),
   total: z.number(),
   cancelReason: z.string().nullable(),
+  /** A cancellation waiting for a manager. */
+  cancelRequest: z.object({ id: z.string(), reason: z.string(), by: z.string() }).nullable().optional(),
   payment: z
     .object({
       method: z.enum(["CASH", "MOMO"]),

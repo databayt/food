@@ -2,8 +2,11 @@
 
 import { toLocale } from "@/components/internationalization/config"
 import { fail, ok, type ActionResponse } from "@/lib/action-response"
+import { audit, staffActor } from "@/lib/audit"
 import { getStaffSession } from "@/lib/auth"
 import { db } from "@/lib/db"
+import { ALL_ROLES, rolesWith } from "@/lib/permissions"
+import { decideCancellation, requestCancellation } from "@/lib/pos/cancellation"
 import { changeOrderStatus } from "@/lib/pos/status"
 import { fetchQueue } from "@/lib/pos/queue"
 import { dispatchToRider as dispatchCore, type DispatchResult } from "@/lib/riders/dispatch"
@@ -29,7 +32,7 @@ async function limited(userId: string): Promise<boolean> {
 
 /** Live queue for the cashier screen (polled every 5 s). */
 export async function fetchCashierQueue(locale: string): Promise<ActionResponse<CashierOrder[]>> {
-  const session = await getStaffSession(ROUTE_ROLES.cashier)
+  const session = await getStaffSession(ROUTE_ROLES.queue)
   if (!session) return fail("FORBIDDEN")
   return fetchQueue(toLocale(locale))
 }
@@ -40,9 +43,9 @@ export async function fetchCashierQueue(locale: string): Promise<ActionResponse<
  * with the desktop POS API; kitchen staff may also move their own steps.
  */
 export async function transitionOrder(input: unknown): Promise<ActionResponse<{ status: string }>> {
-  const session = await getStaffSession(["ADMIN", "CASHIER", "KITCHEN"])
+  const session = await getStaffSession(ALL_ROLES)
   if (!session) return fail("FORBIDDEN")
-  return changeOrderStatus({ kind: "staff", userId: session.user.id, role: session.user.role }, input)
+  return changeOrderStatus({ kind: "staff", userId: session.user.id, role: session.user.role, name: session.user.name }, input)
 }
 
 /**
@@ -51,7 +54,7 @@ export async function transitionOrder(input: unknown): Promise<ActionResponse<{ 
  * for a READY delivery — the conditional write makes a double tap harmless.
  */
 export async function markDispatched(input: unknown): Promise<ActionResponse<null>> {
-  const session = await getStaffSession(ROUTE_ROLES.cashier)
+  const session = await getStaffSession(rolesWith("order.dispatch"))
   if (!session) return fail("FORBIDDEN")
   if (await limited(session.user.id)) return fail("RATE_LIMITED")
 
@@ -91,7 +94,7 @@ export async function dispatchToRider(
   expectedStatus: string,
   lang?: string
 ): Promise<ActionResponse<DispatchResult>> {
-  const session = await getStaffSession(ROUTE_ROLES.cashier)
+  const session = await getStaffSession(rolesWith("order.dispatch"))
   if (!session) return fail("FORBIDDEN")
   if (await limited(session.user.id)) return fail("RATE_LIMITED")
   const parsed = DispatchToRiderSchema.safeParse({ orderId, riderId, expectedStatus })
@@ -101,7 +104,7 @@ export async function dispatchToRider(
 
 /** Record a cash or MoMo payment (PENDING → PAID). Cashier/admin only. */
 export async function markPaid(input: unknown): Promise<ActionResponse<null>> {
-  const session = await getStaffSession(ROUTE_ROLES.cashier)
+  const session = await getStaffSession(rolesWith("payment.record"))
   if (!session) return fail("FORBIDDEN")
   if (await limited(session.user.id)) return fail("RATE_LIMITED")
 
@@ -132,9 +135,9 @@ export async function markPaid(input: unknown): Promise<ActionResponse<null>> {
   return ok(null)
 }
 
-/** Mark a paid payment refunded — only once the order is cancelled. */
+/** Mark a paid payment refunded: an approver only, once the order is cancelled. Who took the money stays on the payment. */
 export async function refundPayment(input: unknown): Promise<ActionResponse<null>> {
-  const session = await getStaffSession(ROUTE_ROLES.cashier)
+  const session = await getStaffSession(rolesWith("payment.refund"))
   if (!session) return fail("FORBIDDEN")
   if (await limited(session.user.id)) return fail("RATE_LIMITED")
 
@@ -151,10 +154,17 @@ export async function refundPayment(input: unknown): Promise<ActionResponse<null
     await db.$transaction(async (tx) => {
       const updated = await tx.payment.updateMany({
         where: { orderId, status: "PAID" },
-        data: { status: "REFUNDED", refundedAt: new Date(), recordedById: session.user.id },
+        data: { status: "REFUNDED", refundedAt: new Date() },
       })
       if (updated.count !== 1) throw new StaleStateError()
       await tx.orderStatusHistory.create({ data: { orderId, event: "PAYMENT_REFUNDED", actorId: session.user.id } })
+      await audit(tx, staffActor(session), {
+        action: "payment.refund",
+        entityType: "order",
+        entityId: orderId,
+        before: { payment: "PAID" },
+        after: { payment: "REFUNDED" },
+      })
     })
   } catch (error) {
     if (error instanceof StaleStateError) return fail("NOT_PAID")
@@ -162,4 +172,18 @@ export async function refundPayment(input: unknown): Promise<ActionResponse<null
     return fail("GENERIC")
   }
   return ok(null)
+}
+
+/** Ask an owner, admin or manager to cancel or reverse a placed order. */
+export async function requestCancel(input: unknown): Promise<ActionResponse<{ id: string }>> {
+  const session = await getStaffSession(rolesWith("order.cancel.request"))
+  if (!session) return fail("FORBIDDEN")
+  return requestCancellation({ kind: "staff", userId: session.user.id, role: session.user.role, name: session.user.name }, input)
+}
+
+/** Approve or reject a cancellation request. */
+export async function decideCancel(input: unknown): Promise<ActionResponse<{ status: "APPROVED" | "REJECTED" }>> {
+  const session = await getStaffSession(rolesWith("order.cancel.approve"))
+  if (!session) return fail("FORBIDDEN")
+  return decideCancellation(session, input)
 }

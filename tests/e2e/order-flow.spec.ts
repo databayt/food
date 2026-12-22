@@ -133,7 +133,7 @@ test("@desktop delivery with a map pin goes out with a rider and arrives", async
   expect(done?.history.map((h) => h.to ?? h.event)).toEqual(["NEW", "CONFIRMED", "PREPARING", "READY", "DISPATCHED", "COMPLETED"])
 })
 
-test("@desktop cashier cancels an order and the guest sees it", async ({ page, browser }) => {
+test("@desktop cashier asks to cancel, the admin approves, and the guest sees it", async ({ page, browser }) => {
   const name = testCustomer("Cancel")
   const { number } = await placeOrder(page, name)
 
@@ -142,8 +142,22 @@ test("@desktop cashier cancels an order and the guest sees it", async ({ page, b
   const card = cashier.locator(`[data-testid="cashier-order"][data-number="${number}"]`)
   await expect(card).toBeVisible({ timeout: 20_000 })
   await card.getByTestId("cancel-order").click()
-  await cashier.getByPlaceholder("Reason (optional)").fill("Out of buns")
+  await expect(cashier.getByTestId("confirm-cancel")).toBeDisabled()
+  await cashier.getByTestId("cancel-reason").fill("Out of buns")
   await cashier.getByTestId("confirm-cancel").click()
+  await expect(card.getByTestId("cancel-request")).toContainText("Out of buns")
+  await expect(card).toHaveAttribute("data-status", "NEW")
+  await expect(card.getByTestId("approve-cancel")).toHaveCount(0)
+  await cashier.goto("/en/admin/approvals")
+  await expect(cashier).toHaveURL(/\/en\/cashier/)
+
+  const admin = await staffPage(browser, "admin")
+  await admin.goto("/en/admin/approvals")
+  const request = admin.locator(`[data-testid="approval"][data-number="${number}"]`)
+  await request.getByTestId("approve-cancel").click()
+  await expect(request).toHaveCount(0)
+  await admin.goto("/en/admin/audit?area=order")
+  await expect(admin.locator('[data-action="order.cancel.approve"]').first()).toContainText("Out of buns")
   await expect(card).toHaveAttribute("data-status", "CANCELLED")
 
   await expect(page.getByTestId("order-status")).toHaveAttribute("data-status", "CANCELLED", { timeout: 25_000 })

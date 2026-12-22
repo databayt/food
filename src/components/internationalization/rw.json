@@ -243,7 +243,7 @@
     "cancel": "Hagarika komande",
     "cancelTitle": "Guhagarika komande #{number}?",
     "cancelBody": "Umukiriya azabona ko komande yahagaritswe.",
-    "cancelReason": "Impamvu (si ngombwa)",
+    "cancelReason": "Impamvu",
     "keepOrder": "Gumana komande",
     "markPaid": "Byishyuwe",
     "markPaidTitle": "Kwishyura komande #{number}",
@@ -299,7 +299,16 @@
       "failed": "Ntibyoherejwe",
       "sendFailed": "Ntibyoherejwe hano: WhatsApp yafunguwe.",
       "placeholder": "Subiza {name}"
-    }
+    },
+    "requestCancel": "Saba guhagarika",
+    "requestCancelBody": "Umuyobozi ni we ufata icyemezo. Komande iguma uko iri kugeza icyo gihe.",
+    "cancelRequested": "Ubusabe bwoherejwe",
+    "cancelWaiting": "Bitegereje kwemezwa ngo bihagarikwe",
+    "moneyReturned": "Amafaranga yasubijwe umukiriya",
+    "approveCancel": "Emeza",
+    "rejectCancel": "Anga",
+    "cancelApproved": "Guhagarika byemejwe",
+    "cancelRejected": "Ubusabe bwanzwe"
   },
   "kitchen": {
     "title": "Igikoni",
@@ -360,7 +369,9 @@
       "devices": "Ibikoresho",
       "qr": "Kode ya QR",
       "tables": "Ameza",
-      "riders": "Abamotari"
+      "riders": "Abamotari",
+      "approvals": "Ibyemezo",
+      "audit": "Ibyakozwe"
     },
     "settings": {
       "title": "Igenamiterere rya resitora",
@@ -455,7 +466,9 @@
         "PAYMENT_PAID": "Kwishyura byanditswe",
         "PAYMENT_REFUNDED": "Gusubiza amafaranga byanditswe",
         "DISPATCHED": "Umumotari yagiye",
-        "PAYMENT_DUPLICATE": "Kwishyura kwa MoMo kwisubiyemo (subiza amafaranga)"
+        "PAYMENT_DUPLICATE": "Kwishyura kwa MoMo kwisubiyemo (subiza amafaranga)",
+        "CANCEL_REQUESTED": "Hasabwe guhagarika",
+        "CANCEL_REJECTED": "Guhagarika byanzwe"
       },
       "byCustomer": "Umukiriya",
       "previous": "Ibibanza",
@@ -531,6 +544,59 @@
       "active": "Arakora",
       "remove": "Siba umumotari",
       "empty": "Nta mumotari uraboneka."
+    },
+    "approvals": {
+      "title": "Ibyemezo",
+      "hint": "Abakozi basaba hano mbere yo guhagarika cyangwa gusubiza komande.",
+      "empty": "Nta kintu gitegereje.",
+      "decided": "Byafashweho icyemezo"
+    },
+    "audit": {
+      "title": "Ibyakozwe",
+      "hint": "Uwahinduye n'icyo yahinduye. Nta wushobora guhindura cyangwa gusiba iyi mirongo.",
+      "all": "Byose",
+      "empty": "Nta kintu kiranditswe.",
+      "newer": "Ibishya",
+      "older": "Ibya kera",
+      "areas": {
+        "menu": "Menu",
+        "order": "Komande",
+        "payment": "Ubwishyu",
+        "settings": "Igenamiterere",
+        "staff": "Abakozi",
+        "device": "Ibikoresho",
+        "rider": "Abamotari",
+        "table": "Ameza"
+      },
+      "actions": {
+        "menu_item_create": "Ikiribwa cyongeweho",
+        "menu_item_update": "Ikiribwa cyahinduwe",
+        "menu_item_availability": "Kuboneka kw'ikiribwa byahinduwe",
+        "menu_item_archive": "Ikiribwa cyabitswe cyangwa cyagaruwe",
+        "menu_category_create": "Icyiciro cyongeweho",
+        "menu_category_update": "Icyiciro cyahinduwe",
+        "menu_group_create": "Itsinda ry'amahitamo ryongeweho",
+        "menu_group_update": "Itsinda ry'amahitamo ryahinduwe",
+        "menu_option_create": "Ihitamo ryongeweho",
+        "menu_option_update": "Ihitamo ryahinduwe",
+        "order_cancel": "Komande yahagaritswe",
+        "order_cancel_approve": "Guhagarika byemejwe",
+        "order_cancel_reject": "Guhagarika byanzwe",
+        "payment_refund": "Gusubiza amafaranga byanditswe",
+        "settings_update": "Igenamiterere ryahinduwe",
+        "staff_create": "Umukozi yongeweho",
+        "staff_update": "Umukozi yahinduwe",
+        "staff_password": "Ijambo ry'ibanga ryahinduwe",
+        "device_create": "Igikoresho cyongeweho",
+        "device_revoke": "Igikoresho cyahagaritswe",
+        "rider_create": "Umumotari yongeweho",
+        "rider_update": "Umumotari yahinduwe",
+        "rider_deactivate": "Umumotari yahagaritswe",
+        "rider_delete": "Umumotari yasibwe",
+        "table_create": "Ameza yongeweho",
+        "table_update": "Ameza yahinduwe",
+        "table_code": "Kode ya QR y'ameza yasimbuwe"
+      }
     }
   },
   "enums": {
@@ -560,7 +626,16 @@
     "userRole": {
       "ADMIN": "Umuyobozi",
       "CASHIER": "Kasiye",
-      "KITCHEN": "Igikoni"
+      "KITCHEN": "Igikoni",
+      "OWNER": "Nyirubucuruzi",
+      "MANAGER": "Umuyobozi w'ishami",
+      "DISPATCHER": "Ushinzwe kohereza",
+      "WAITER": "Umuserveri"
+    },
+    "cancellationStatus": {
+      "PENDING": "Birategereje",
+      "APPROVED": "Byemejwe",
+      "REJECTED": "Byanzwe"
     }
   },
   "errors": {
@@ -609,7 +684,10 @@
     "PHONE_REQUIRED": "Andika nimero ya telefoni y'umukiriya.",
     "LABEL_REQUIRED": "Andika izina cyangwa nomero y'meza.",
     "TABLE_UNAVAILABLE": "Iyi meza ntikiboneka. Tegeka kujyana, cyangwa ubaze abakozi bacu.",
-    "TABLE_REQUIRED": "Sikana QR iri ku meza yawe kugira ngo utegeke ukirira hano."
+    "TABLE_REQUIRED": "Sikana QR iri ku meza yawe kugira ngo utegeke ukirira hano.",
+    "REASON_REQUIRED": "Andika impamvu (inyuguti 3 cyangwa zirenga).",
+    "CANCEL_ALREADY_REQUESTED": "Iyi komande isanzwe ifite ubusabe butegereje.",
+    "OWNER_ONLY": "Nyirubucuruzi ni we wenyine wongera cyangwa uhindura nyirubucuruzi."
   },
   "pwa": {
     "appDesc": "Tumiza vuba. Ifunguka yuzuye nka porogaramu.",

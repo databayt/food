@@ -34,6 +34,8 @@ export type CashierOrder = {
   note: string | null
   total: number
   cancelReason: string | null
+  /** A cancellation waiting for an owner, admin or manager. */
+  cancelRequest?: { id: string; reason: string; by: string } | null
   /** `provider` set = confirmed by MTN itself (no cashier step); `reference` is the receipt. */
   payment: { method: PaymentMethod; status: PaymentStatus; reference: string | null; provider: string | null } | null
   items: QueueItem[]

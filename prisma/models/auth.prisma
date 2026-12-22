@@ -1,9 +1,14 @@
 // Staff accounts only — customers order as guests and never sign in.
 
+/// What each role may do lives in src/lib/permissions.ts, nowhere else.
 enum UserRole {
   ADMIN
   CASHIER
   KITCHEN
+  OWNER
+  MANAGER
+  DISPATCHER
+  WAITER
 }
 
 model User {
@@ -20,6 +25,9 @@ model User {
   statusChanges OrderStatusHistory[]
   paymentsTaken Payment[]
 
+  cancellationsRequested CancellationRequest[] @relation("CancellationRequestedBy")
+  cancellationsDecided   CancellationRequest[] @relation("CancellationDecidedBy")
+
   @@map("users")
 }
 
@@ -31,4 +39,27 @@ model RateLimitCounter {
 
   @@index([expiresAt])
   @@map("rate_limit_counters")
+}
+
+/// Who changed what, and from what to what. Append-only: a database trigger
+/// refuses UPDATE and DELETE. No foreign keys on purpose, so removing a row
+/// elsewhere can never touch the trail; the actor's name is a snapshot.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorName  String
+  actorRole  String?
+  /// e.g. menu.item.update, order.cancel.approve
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
 }

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/cashier/po
 export default async function PosPage({ params }: PageProps<"/[lang]/cashier/pos">) {
   const { lang } = await params
   if (!isLocale(lang)) notFound()
-  await requireRole(lang, ROUTE_ROLES.cashier)
+  await requireRole(lang, ROUTE_ROLES.pos)
   const [menu, r] = await Promise.all([getMenu(lang), getRestaurant()])
   return (
     <PosContent

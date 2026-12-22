@@ -51,13 +51,27 @@ describe("order state machine", () => {
 })
 
 describe("role rules", () => {
-  const staff: UserRole[] = ["ADMIN", "CASHIER"]
+  const staff: UserRole[] = ["OWNER", "ADMIN", "MANAGER", "CASHIER"]
 
-  it("lets cashier and admin perform every legal transition", () => {
+  it("lets the counter and management move an order forward", () => {
     for (const role of staff) {
       expect(canTransition("NEW", "CONFIRMED", role)).toBe(true)
       expect(canTransition("READY", "COMPLETED", role)).toBe(true)
-      expect(canTransition("PREPARING", "CANCELLED", role)).toBe(true)
+    }
+  })
+
+  it("lets only an approver cancel", () => {
+    for (const role of ["OWNER", "ADMIN", "MANAGER"] as UserRole[]) expect(canTransition("PREPARING", "CANCELLED", role), role).toBe(true)
+    for (const role of ["CASHIER", "KITCHEN", "DISPATCHER", "WAITER"] as UserRole[]) {
+      for (const from of ["NEW", "CONFIRMED", "PREPARING", "READY"] as OrderStatus[]) expect(canTransition(from, "CANCELLED", role), `${role} ${from}`).toBe(false)
+    }
+  })
+
+  it("limits the dispatcher and the waiter to handing the food over", () => {
+    for (const role of ["DISPATCHER", "WAITER"] as UserRole[]) {
+      expect(canTransition("READY", "COMPLETED", role)).toBe(true)
+      expect(canTransition("NEW", "CONFIRMED", role)).toBe(false)
+      expect(canTransition("PREPARING", "READY", role)).toBe(false)
     }
   })
 
@@ -70,7 +84,7 @@ describe("role rules", () => {
   })
 
   it("never allows an illegal edge, whatever the role", () => {
-    for (const role of ["ADMIN", "CASHIER", "KITCHEN"] as UserRole[]) {
+    for (const role of ["OWNER", "ADMIN", "MANAGER", "CASHIER", "KITCHEN", "DISPATCHER", "WAITER"] as UserRole[]) {
       expect(canTransition("NEW", "COMPLETED", role)).toBe(false)
       expect(canTransition("COMPLETED", "NEW", role)).toBe(false)
     }

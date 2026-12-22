@@ -243,7 +243,7 @@
     "cancel": "Cancel order",
     "cancelTitle": "Cancel order #{number}?",
     "cancelBody": "The customer will see that the order was cancelled.",
-    "cancelReason": "Reason (optional)",
+    "cancelReason": "Reason",
     "keepOrder": "Keep order",
     "markPaid": "Mark paid",
     "markPaidTitle": "Payment for order #{number}",
@@ -299,7 +299,16 @@
       "failed": "Not sent",
       "sendFailed": "Not sent from here: the WhatsApp chat opened instead.",
       "placeholder": "Reply to {name}"
-    }
+    },
+    "requestCancel": "Request cancellation",
+    "requestCancelBody": "A manager decides. The order stays as it is until then.",
+    "cancelRequested": "Request sent",
+    "cancelWaiting": "Waiting for approval to cancel",
+    "moneyReturned": "The money was returned to the customer",
+    "approveCancel": "Approve",
+    "rejectCancel": "Reject",
+    "cancelApproved": "Cancellation approved",
+    "cancelRejected": "Request rejected"
   },
   "kitchen": {
     "title": "Kitchen",
@@ -360,7 +369,9 @@
       "devices": "Devices",
       "qr": "QR code",
       "tables": "Tables",
-      "riders": "Riders"
+      "riders": "Riders",
+      "approvals": "Approvals",
+      "audit": "Activity log"
     },
     "settings": {
       "title": "Restaurant settings",
@@ -455,7 +466,9 @@
         "PAYMENT_PAID": "Payment recorded",
         "PAYMENT_REFUNDED": "Refund recorded",
         "DISPATCHED": "Out for delivery",
-        "PAYMENT_DUPLICATE": "Duplicate MoMo payment (refund it)"
+        "PAYMENT_DUPLICATE": "Duplicate MoMo payment (refund it)",
+        "CANCEL_REQUESTED": "Cancellation requested",
+        "CANCEL_REJECTED": "Cancellation rejected"
       },
       "byCustomer": "Customer",
       "previous": "Previous",
@@ -531,6 +544,59 @@
       "active": "Active",
       "remove": "Delete rider",
       "empty": "No riders yet."
+    },
+    "approvals": {
+      "title": "Approvals",
+      "hint": "Staff ask here before an order is cancelled or reversed.",
+      "empty": "Nothing is waiting.",
+      "decided": "Decided"
+    },
+    "audit": {
+      "title": "Activity log",
+      "hint": "Who changed what. Nobody can edit or delete these lines.",
+      "all": "All",
+      "empty": "Nothing recorded yet.",
+      "newer": "Newer",
+      "older": "Older",
+      "areas": {
+        "menu": "Menu",
+        "order": "Orders",
+        "payment": "Payments",
+        "settings": "Settings",
+        "staff": "Staff",
+        "device": "Devices",
+        "rider": "Riders",
+        "table": "Tables"
+      },
+      "actions": {
+        "menu_item_create": "Item added",
+        "menu_item_update": "Item changed",
+        "menu_item_availability": "Item availability changed",
+        "menu_item_archive": "Item archived or restored",
+        "menu_category_create": "Category added",
+        "menu_category_update": "Category changed",
+        "menu_group_create": "Option group added",
+        "menu_group_update": "Option group changed",
+        "menu_option_create": "Option added",
+        "menu_option_update": "Option changed",
+        "order_cancel": "Order cancelled",
+        "order_cancel_approve": "Cancellation approved",
+        "order_cancel_reject": "Cancellation rejected",
+        "payment_refund": "Refund recorded",
+        "settings_update": "Settings changed",
+        "staff_create": "Staff member added",
+        "staff_update": "Staff member changed",
+        "staff_password": "Password reset",
+        "device_create": "Device added",
+        "device_revoke": "Device revoked",
+        "rider_create": "Rider added",
+        "rider_update": "Rider changed",
+        "rider_deactivate": "Rider deactivated",
+        "rider_delete": "Rider deleted",
+        "table_create": "Table added",
+        "table_update": "Table changed",
+        "table_code": "Table QR code replaced"
+      }
     }
   },
   "enums": {
@@ -560,7 +626,16 @@
     "userRole": {
       "ADMIN": "Admin",
       "CASHIER": "Cashier",
-      "KITCHEN": "Kitchen"
+      "KITCHEN": "Kitchen",
+      "OWNER": "Owner",
+      "MANAGER": "Manager",
+      "DISPATCHER": "Dispatcher",
+      "WAITER": "Waiter"
+    },
+    "cancellationStatus": {
+      "PENDING": "Waiting",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
     }
   },
   "errors": {
@@ -609,7 +684,10 @@
     "PHONE_REQUIRED": "Enter the customer’s phone number.",
     "LABEL_REQUIRED": "Enter the table name or number.",
     "TABLE_UNAVAILABLE": "This table isn't available any more. Order for pickup instead, or ask our staff.",
-    "TABLE_REQUIRED": "Scan the QR on your table to order dine-in."
+    "TABLE_REQUIRED": "Scan the QR on your table to order dine-in.",
+    "REASON_REQUIRED": "Give a reason (3 letters or more).",
+    "CANCEL_ALREADY_REQUESTED": "This order already has a request waiting.",
+    "OWNER_ONLY": "Only an owner can add or change an owner."
   },
   "pwa": {
     "appDesc": "Order faster. Opens full screen, like an app.",

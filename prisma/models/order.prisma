@@ -117,6 +117,8 @@ model Order {
   payment    Payment?
   history    OrderStatusHistory[]
 
+  cancellationRequests CancellationRequest[]
+
   @@index([status, createdAt])
   @@index([customerPhone])
   @@index([createdAt])
@@ -230,4 +232,36 @@ model OrderStatusHistory {
 
   @@index([orderId, createdAt])
   @@map("order_status_history")
+}
+
+enum CancellationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// A cashier can't cancel or reverse a placed order: they ask, and an owner,
+/// admin or manager decides. `openKey` is the order id while the request is
+/// PENDING and null afterwards, so an order has one open request at most.
+model CancellationRequest {
+  id              String             @id @default(cuid())
+  orderId         String
+  openKey         String?            @unique
+  status          CancellationStatus @default(PENDING)
+  reason          String
+  requestedById   String?
+  /// Staff name, or `device:<name>` for a paired till.
+  requestedByName String
+  decidedById     String?
+  decidedAt       DateTime?
+  decisionNote    String?
+  createdAt       DateTime           @default(now())
+
+  order       Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  requestedBy User? @relation("CancellationRequestedBy", fields: [requestedById], references: [id], onDelete: SetNull)
+  decidedBy   User? @relation("CancellationDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([orderId])
+  @@map("cancellation_requests")
 }

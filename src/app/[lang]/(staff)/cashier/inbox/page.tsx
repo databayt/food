@@ -19,6 +19,6 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/cashier/in
 export default async function InboxPage({ params }: PageProps<"/[lang]/cashier/inbox">) {
   const { lang } = await params
   if (!isLocale(lang)) notFound()
-  await requireRole(lang, ROUTE_ROLES.cashier)
+  await requireRole(lang, ROUTE_ROLES.inbox)
   return <InboxContent lang={lang} initial={await listInbox()} />
 }

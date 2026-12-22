@@ -11,8 +11,8 @@ import type { PosResult } from "./types"
 
 /** The signed-in cashier as an actor, or null. The rules live in lib/pos. */
 async function cashier(): Promise<PosActor | null> {
-  const session = await getStaffSession(ROUTE_ROLES.cashier)
-  return session ? { kind: "staff", userId: session.user.id, role: session.user.role } : null
+  const session = await getStaffSession(ROUTE_ROLES.pos)
+  return session ? { kind: "staff", userId: session.user.id, role: session.user.role, name: session.user.name } : null
 }
 
 /** Ring up a ticket at the counter (see `createPosOrderCore`). */

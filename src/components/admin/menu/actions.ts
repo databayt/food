@@ -3,7 +3,10 @@
 import { Prisma } from "@/generated/prisma/client"
 
 import { fail, ok, type ActionResponse } from "@/lib/action-response"
+import { audit, auditUpdate, staffActor } from "@/lib/audit"
 import { db } from "@/lib/db"
+
+import type { StaffSession } from "@/lib/auth"
 
 import { adminGuard, revalidateAll } from "../guard"
 import { firstError, splitTranslations } from "../validation"
@@ -11,8 +14,11 @@ import { ItemSchema } from "./validation"
 
 const IdSchema = (v: unknown) => (typeof v === "string" && v.length > 0 && v.length <= 40 ? v : null)
 
+/** Key order must not read as a change. */
+const sorted = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)))
+
 async function writeItem(id: string | null, input: unknown): Promise<ActionResponse<{ id: string }>> {
-  const guard = await adminGuard()
+  const guard = await adminGuard("menu.manage")
   if ("error" in guard) return fail(guard.error)
 
   const parsed = ItemSchema.safeParse(input)
@@ -31,6 +37,7 @@ async function writeItem(id: string | null, input: unknown): Promise<ActionRespo
         isAvailable: d.isAvailable,
         isNew: d.isNew,
       }
+      const old = id ? await tx.menuItem.findUnique({ where: { id }, include: { translations: true, modifierGroups: { orderBy: { sortOrder: "asc" } } } }) : null
       const row = id
         ? await tx.menuItem.update({ where: { id }, data: { ...base, source: "STAFF" } })
         : await tx.menuItem.create({ data: { ...base, source: "STAFF" } })
@@ -49,6 +56,14 @@ async function writeItem(id: string | null, input: unknown): Promise<ActionRespo
           data: [...new Set(d.groupIds)].map((groupId, i) => ({ itemId: row.id, groupId, sortOrder: i })),
         })
       }
+      const groupIds = [...new Set(d.groupIds)]
+      const names = Object.fromEntries(upserts.map((t) => [t.locale, { name: t.name, description: t.description ?? null }]))
+      const entry = { action: old ? "menu.item.update" : "menu.item.create", entityType: "menuItem", entityId: row.id }
+      const actor = staffActor(guard.session)
+      if (old) {
+        const oldNames = Object.fromEntries(old.translations.map((t) => [t.locale, { name: t.name, description: t.description }]))
+        await auditUpdate(tx, actor, entry, { ...old, names: sorted(oldNames), groupIds: old.modifierGroups.map((g) => g.groupId) }, { ...base, names: sorted(names), groupIds })
+      } else await audit(tx, actor, { ...entry, after: { ...base, names, groupIds } })
       return row
     })
     revalidateAll()
@@ -78,26 +93,35 @@ export async function updateItem(id: string, input: unknown) {
   return writeItem(itemId, input)
 }
 
+async function setFlag(session: StaffSession, id: string, field: "isAvailable" | "isArchived", value: boolean): Promise<boolean> {
+  return db.$transaction(async (tx) => {
+    const old = await tx.menuItem.findUnique({ where: { id }, select: { isAvailable: true, isArchived: true } })
+    if (!old) return false
+    await tx.menuItem.update({ where: { id }, data: { [field]: value } })
+    const action = field === "isAvailable" ? "menu.item.availability" : "menu.item.archive"
+    await auditUpdate(tx, staffActor(session), { action, entityType: "menuItem", entityId: id }, old, { [field]: value })
+    return true
+  })
+}
+
 /** Day-to-day "sold out" switch — no deletion. */
 export async function setItemAvailability(id: string, isAvailable: boolean): Promise<ActionResponse<null>> {
-  const guard = await adminGuard()
+  const guard = await adminGuard("menu.manage")
   if ("error" in guard) return fail(guard.error)
   const itemId = IdSchema(id)
   if (!itemId) return fail("NOT_FOUND")
-  const res = await db.menuItem.updateMany({ where: { id: itemId }, data: { isAvailable: isAvailable === true } })
-  if (res.count === 0) return fail("NOT_FOUND")
+  if (!(await setFlag(guard.session, itemId, "isAvailable", isAvailable === true))) return fail("NOT_FOUND")
   revalidateAll()
   return ok(null)
 }
 
 /** Archive hides an item from the menu while keeping it for order history. */
 export async function setItemArchived(id: string, isArchived: boolean): Promise<ActionResponse<null>> {
-  const guard = await adminGuard()
+  const guard = await adminGuard("menu.manage")
   if ("error" in guard) return fail(guard.error)
   const itemId = IdSchema(id)
   if (!itemId) return fail("NOT_FOUND")
-  const res = await db.menuItem.updateMany({ where: { id: itemId }, data: { isArchived: isArchived === true } })
-  if (res.count === 0) return fail("NOT_FOUND")
+  if (!(await setFlag(guard.session, itemId, "isArchived", isArchived === true))) return fail("NOT_FOUND")
   revalidateAll()
   return ok(null)
 }

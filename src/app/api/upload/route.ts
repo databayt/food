@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { getStaffSession } from "@/lib/auth"
+import { rolesWith } from "@/lib/permissions"
 import { assertRateLimit, RateLimitError } from "@/lib/rate-limit"
 import { isS3Configured, looksLike, MAX_UPLOAD_BYTES, UPLOAD_TYPES, uploadImage, type UploadType } from "@/lib/s3"
 
@@ -10,7 +11,7 @@ import { isS3Configured, looksLike, MAX_UPLOAD_BYTES, UPLOAD_TYPES, uploadImage,
  * and are checked to really be a PNG, JPEG or WebP before they reach the CDN.
  */
 export async function POST(request: Request) {
-  const session = await getStaffSession(["ADMIN"])
+  const session = await getStaffSession(rolesWith("menu.manage"))
   if (!session) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 })
 
   try {

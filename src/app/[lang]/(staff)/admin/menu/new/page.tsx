@@ -5,11 +5,12 @@ import { getEditorOptions } from "@/components/admin/menu/queries"
 import { emptyDraft } from "@/components/admin/translation-draft"
 import { isLocale } from "@/components/internationalization/config"
 import { requireRole } from "@/lib/auth"
+import { rolesWith } from "@/lib/permissions"
 
 export default async function NewItemPage({ params }: PageProps<"/[lang]/admin/menu/new">) {
   const { lang } = await params
   if (!isLocale(lang)) notFound()
-  await requireRole(lang, ["ADMIN"])
+  await requireRole(lang, rolesWith("menu.manage"))
   const options = await getEditorOptions(lang)
   return (
     <main id="main-content">

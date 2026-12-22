@@ -4,12 +4,13 @@ import { ModifiersContent } from "@/components/admin/modifiers/content"
 import { draftFrom } from "@/components/admin/translation-draft"
 import { isLocale } from "@/components/internationalization/config"
 import { requireRole } from "@/lib/auth"
+import { rolesWith } from "@/lib/permissions"
 import { db } from "@/lib/db"
 
 export default async function ModifiersPage({ params }: PageProps<"/[lang]/admin/modifiers">) {
   const { lang } = await params
   if (!isLocale(lang)) notFound()
-  await requireRole(lang, ["ADMIN"])
+  await requireRole(lang, rolesWith("menu.manage"))
   const groups = await db.modifierGroup.findMany({
     orderBy: { sortOrder: "asc" },
     include: {

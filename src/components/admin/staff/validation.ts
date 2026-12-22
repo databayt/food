@@ -1,6 +1,8 @@
 import * as z from "zod"
 
-const role = z.enum(["ADMIN", "CASHIER", "KITCHEN"])
+import { ALL_ROLES } from "@/lib/permissions"
+
+const role = z.enum(ALL_ROLES)
 
 export const CreateStaffSchema = z.object({
   name: z.string().trim().min(2, "NAME_REQUIRED").max(60, "TOO_LONG"),

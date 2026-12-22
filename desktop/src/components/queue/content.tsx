@@ -120,11 +120,18 @@ function OrderCard({ order, now }: { order: QueueOrder; now: number }) {
     }
   }
 
-  const transition = (to: string, why?: string) =>
+  const transition = (to: string) =>
     run(async () => {
-      const res = await api<{ status: string }>("POST", `/api/pos/orders/${order.id}/status?locale=${locale}`, { to, expectedStatus: order.status, reason: why })
+      const res = await api<{ status: string }>("POST", `/api/pos/orders/${order.id}/status?locale=${locale}`, { to, expectedStatus: order.status })
       return res.ok ? { ok: true } : { ok: false, error: res.error }
     }, t("cashier.updated", { number: order.number }))
+
+  // A till can't cancel: it asks, and a manager decides in the web app.
+  const requestCancel = () =>
+    run(async () => {
+      const res = await api<{ id: string }>("POST", `/api/pos/orders/${order.id}/cancel-request`, { reason })
+      return res.ok ? { ok: true } : { ok: false, error: res.error }
+    }, t("cashier.cancelRequested"))
 
   const loadRiders = async () => {
     setPickRider(true)
@@ -220,8 +227,15 @@ function OrderCard({ order, now }: { order: QueueOrder; now: number }) {
               </Button>
             )
           )}
-          <AlertDialogCancelOrder order={order} reason={reason} setReason={setReason} disabled={busy || !online} onConfirm={() => void transition("CANCELLED", reason || undefined)} />
         </div>
+      )}
+
+      {order.cancelRequest ? (
+        <p className="mt-2 rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="cancel-request">
+          <span className="font-semibold">{t("cashier.cancelWaiting")}:</span> {order.cancelRequest.reason}
+        </p>
+      ) : (
+        order.status !== "CANCELLED" && <AlertDialogCancelOrder order={order} reason={reason} setReason={setReason} disabled={busy || !online} onConfirm={() => void requestCancel()} />
       )}
 
       <Dialog open={pickRider} onOpenChange={setPickRider}>
@@ -258,19 +272,19 @@ function AlertDialogCancelOrder({ order, reason, setReason, disabled, onConfirm 
   return (
     <>
       <Button variant="ghost" size="sm" className="w-full rounded-full text-destructive" disabled={disabled} onClick={() => setOpen(true)} data-testid="cancel-order">
-        {t("cashier.cancel")}
+        {t("cashier.requestCancel")}
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("cashier.cancelTitle", { number: order.number })}</AlertDialogTitle>
-            <AlertDialogDescription>{t("cashier.cancelBody")}</AlertDialogDescription>
+            <AlertDialogDescription>{t("cashier.requestCancelBody")}</AlertDialogDescription>
           </AlertDialogHeader>
           <Input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder={t("cashier.cancelReason")} />
           <AlertDialogFooter>
             <AlertDialogCancel>{t("cashier.keepOrder")}</AlertDialogCancel>
-            <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" onClick={onConfirm} data-testid="confirm-cancel">
-              {t("cashier.cancel")}
+            <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" disabled={reason.trim().length < 3} onClick={onConfirm} data-testid="confirm-cancel">
+              {t("cashier.requestCancel")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

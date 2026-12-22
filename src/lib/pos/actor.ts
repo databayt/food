@@ -6,7 +6,7 @@ import type { UserRole } from "@/generated/prisma/client"
  * Every core function in lib/pos takes one, so both go through the same rules.
  */
 export type PosActor =
-  | { kind: "staff"; userId: string; role: UserRole }
+  | { kind: "staff"; userId: string; role: UserRole; name?: string | null }
   | { kind: "device"; deviceId: string; name: string }
 
 /** The User row to record in `actorId` / `recordedById`; null for a device. */
@@ -21,6 +21,11 @@ export function actorDeviceId(actor: PosActor): string | null {
 /** A device acts with the cashier's rights, nothing more. */
 export function actorRole(actor: PosActor): UserRole {
   return actor.kind === "staff" ? actor.role : "CASHIER"
+}
+
+/** Name snapshot for the audit log and cancellation requests. */
+export function actorName(actor: PosActor): string {
+  return actor.kind === "staff" ? actor.name || actor.userId : `device:${actor.name}`
 }
 
 /** Rate-limit identity. */

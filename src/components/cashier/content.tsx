@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import type { OrderStatus } from "@/generated/prisma/client"
+import type { OrderStatus, UserRole } from "@/generated/prisma/client"
 
 import { ReceiptGlyph } from "@/components/atom/icons"
 import type { Locale } from "@/components/internationalization/config"
@@ -10,6 +10,7 @@ import { LiveBadge } from "@/components/staff/elapsed"
 import { useLiveQueue } from "@/components/staff/live-queue"
 import { SoundToggle } from "@/components/staff/sound"
 import { useNow } from "@/hooks/use-now"
+import { can } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 
 import { fetchCashierQueue } from "./actions"
@@ -31,7 +32,7 @@ const COLUMNS: Column[] = [
  * Cashier queue — columns by status on large screens, tabs on phones. Each
  * card carries exactly one prominent next action.
  */
-export function CashierContent({ lang, initial, riders = [] }: { lang: Locale; initial: CashierOrder[]; riders?: RiderOption[] }) {
+export function CashierContent({ lang, initial, riders = [], role }: { lang: Locale; initial: CashierOrder[]; riders?: RiderOption[]; role: UserRole }) {
   const dict = useDictionary()
   const now = useNow()
   const { orders, offline, fresh, acknowledge, refresh } = useLiveQueue(initial, () => fetchCashierQueue(lang), {
@@ -51,7 +52,7 @@ export function CashierContent({ lang, initial, riders = [] }: { lang: Locale; i
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold sm:text-2xl lg:text-3xl">{dict?.cashier?.title ?? "Orders"}</h1>
         <div className="flex items-center gap-2">
-          <InboxLink lang={lang} />
+          {can(role, "inbox.use") && <InboxLink lang={lang} />}
           <SoundToggle />
           <LiveBadge offline={offline} />
         </div>
@@ -106,7 +107,7 @@ export function CashierContent({ lang, initial, riders = [] }: { lang: Locale; i
               ) : (
                 list.map((order) => (
                   <div key={order.id} onPointerDown={() => acknowledge(order.id)}>
-                    <OrderCard order={order} now={now} isFresh={fresh.has(order.id)} onChanged={refresh} riders={riders} lang={lang} />
+                    <OrderCard order={order} now={now} isFresh={fresh.has(order.id)} onChanged={refresh} riders={riders} lang={lang} role={role} />
                   </div>
                 ))
               )}

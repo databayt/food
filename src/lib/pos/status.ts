@@ -1,13 +1,15 @@
 import "server-only"
 
 import { fail, ok, type ActionResponse } from "@/lib/action-response"
+import { audit } from "@/lib/audit"
 import { db } from "@/lib/db"
 import { canTransition, isValidTransition, STATUS_TIMESTAMP } from "@/lib/order/status"
+import { fulfillmentScope } from "@/lib/permissions"
 import { sanitizeInput } from "@/lib/sanitization"
 import { notifyOrderLater, updateForStatus } from "@/lib/whatsapp/order-updates"
 import { TransitionSchema } from "@/components/cashier/validation"
 
-import { actorNote, actorRole, actorUserId, type PosActor } from "./actor"
+import { actorName, actorNote, actorRole, actorUserId, type PosActor } from "./actor"
 import { limited } from "./limit"
 
 class StaleStateError extends Error {}
@@ -30,19 +32,36 @@ export async function changeOrderStatus(actor: PosActor, input: unknown): Promis
   if (!canTransition(from, to, actorRole(actor))) return fail("FORBIDDEN")
 
   const reason = to === "CANCELLED" && parsed.data.reason ? sanitizeInput(parsed.data.reason) || null : null
+  if (to === "CANCELLED" && !reason) return fail("REASON_REQUIRED")
   const stamp = STATUS_TIMESTAMP[to]
+  const scope = fulfillmentScope(actorRole(actor))
   const userId = actorUserId(actor)
 
   try {
     await db.$transaction(async (tx) => {
       const updated = await tx.order.updateMany({
-        where: { id: orderId, status: from },
+        where: { id: orderId, status: from, ...(scope ? { fulfillment: scope } : {}) },
         data: { status: to, ...(stamp ? { [stamp]: new Date() } : {}), ...(to === "CANCELLED" ? { cancelReason: reason } : {}) },
       })
       if (updated.count !== 1) throw new StaleStateError()
       await tx.orderStatusHistory.create({
         data: { orderId, from, to, event: "STATUS", actorId: userId, note: actorNote(actor, reason) },
       })
+      if (to === "CANCELLED") {
+        // Cancelling directly also answers a request that was waiting.
+        await tx.cancellationRequest.updateMany({
+          where: { openKey: orderId },
+          data: { status: "APPROVED", openKey: null, decidedById: userId, decidedAt: new Date() },
+        })
+        await audit(tx, { id: userId, name: actorName(actor), role: actorRole(actor) }, {
+          action: "order.cancel",
+          entityType: "order",
+          entityId: orderId,
+          before: { status: from },
+          after: { status: to },
+          reason,
+        })
+      }
     })
   } catch (error) {
     if (error instanceof StaleStateError) {

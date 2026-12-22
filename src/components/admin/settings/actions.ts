@@ -1,6 +1,7 @@
 "use server"
 
 import { fail, ok, type ActionResponse } from "@/lib/action-response"
+import { auditUpdate, staffActor } from "@/lib/audit"
 import { db } from "@/lib/db"
 import { normalizeRwandaPhone } from "@/lib/order/phone"
 
@@ -9,7 +10,7 @@ import { firstError } from "../validation"
 import { SettingsSchema } from "./validation"
 
 export async function updateSettings(input: unknown): Promise<ActionResponse<null>> {
-  const guard = await adminGuard()
+  const guard = await adminGuard("settings.manage")
   if ("error" in guard) return fail(guard.error)
 
   const parsed = SettingsSchema.safeParse(input)
@@ -31,7 +32,11 @@ export async function updateSettings(input: unknown): Promise<ActionResponse<nul
     cashEnabled: d.cashEnabled,
     momoEnabled: d.momoEnabled,
   }
-  await db.restaurant.upsert({ where: { id: "default" }, update: data, create: { id: "default", ...data } })
+  await db.$transaction(async (tx) => {
+    const old = await tx.restaurant.findUnique({ where: { id: "default" } })
+    await tx.restaurant.upsert({ where: { id: "default" }, update: data, create: { id: "default", ...data } })
+    await auditUpdate(tx, staffActor(guard.session), { action: "settings.update", entityType: "restaurant", entityId: "default" }, { ...old }, data)
+  })
   revalidateAll()
   return ok(null)
 }

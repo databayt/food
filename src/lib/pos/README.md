@@ -30,6 +30,7 @@ The web server actions (`components/cashier/pos/actions.ts`, `cashier/actions.ts
 | `POST /api/pos/orders/{id}/momo/resend?locale=` | `{phone?}` | `PosResult` |
 | `POST /api/pos/orders/{id}/cancel?locale=` | – | `null` |
 | `GET /api/pos/queue?locale=` | – | `QueueOrder[]` (web cashier poll; placed orders only) |
+| `POST /api/pos/orders/{id}/cancel-request` | `{reason}` (3+ chars) | `{id}`; `422 CANCEL_ALREADY_REQUESTED` while one is open |
 | `POST /api/pos/orders/{id}/status` | `{to, expectedStatus, reason?}` | `{status}` |
 
 Another lane owns `/riders`, `/orders/{id}/dispatch`, `/inbox/**`.
@@ -69,9 +70,10 @@ Exactly the web POS grid: active categories, non-archived items, sold-out items 
 `receipt` is set once the order is placed: print it.
 
 ### status
-Cashier role table (`lib/order/status.ts`): NEW→CONFIRMED→PREPARING→READY→COMPLETED, any non-terminal→CANCELLED.
+Cashier role table (`lib/order/status.ts`): NEW→CONFIRMED→PREPARING→READY→COMPLETED.
+A device can't cancel a placed order (`403 FORBIDDEN`): it sends `cancel-request`, and an owner, admin or manager decides in the web app.
+The queue row carries the open request as `cancelRequest`.
 `expectedStatus` is the status the app saw; a mismatch → `409 STALE_STATE`; an illegal edge → `409 INVALID_TRANSITION`.
-`reason` is stored for CANCELLED only.
 
 ### cash / resend / cancel
 Same semantics as the web wait screen: `cash` = "Take cash instead" for an `AWAITING_PAYMENT` MoMo ticket (pickup: paid,

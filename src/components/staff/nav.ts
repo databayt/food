@@ -5,8 +5,8 @@ import { ROUTE_ROLES } from "@/routes"
 export type StaffNavKey = "queue" | "pos" | "kitchen" | "admin"
 
 export const STAFF_NAV: { key: StaffNavKey; href: string; roles: readonly UserRole[] }[] = [
-  { key: "queue", href: "/cashier", roles: ROUTE_ROLES.cashier },
-  { key: "pos", href: "/cashier/pos", roles: ROUTE_ROLES.cashier },
+  { key: "queue", href: "/cashier", roles: ROUTE_ROLES.queue },
+  { key: "pos", href: "/cashier/pos", roles: ROUTE_ROLES.pos },
   { key: "kitchen", href: "/kitchen", roles: ROUTE_ROLES.kitchen },
   { key: "admin", href: "/admin", roles: ROUTE_ROLES.admin },
 ]

@@ -1,12 +1,14 @@
 import type { OrderStatus, UserRole } from "@/generated/prisma/client"
 
+import { can } from "@/lib/permissions"
+
 /**
  * The order state machine — the single source of truth for which transitions
  * exist and who may perform them. Server actions consult it before writing;
  * the UI uses it to pick the one "next action" button.
  *
  *   NEW → CONFIRMED → PREPARING → READY → COMPLETED
- *   any non-terminal → CANCELLED
+ *   any non-terminal → CANCELLED (owner, admin, manager)
  *
  * AWAITING_PAYMENT sits before the flow: a MoMo push-to-pay order no staff
  * screen shows. Only the system moves it — MTN's confirmation places it as
@@ -51,9 +53,12 @@ export function canTransition(from: OrderStatus, to: OrderStatus, role: UserRole
   if (!isValidTransition(from, to)) return false
   // Staff never touch an order the guest hasn't paid for yet.
   if (from === "AWAITING_PAYMENT") return false
-  if (role === "ADMIN" || role === "CASHIER") return true
+  // A cashier asks for a cancellation (lib/pos/cancellation.ts); only an approver cancels.
+  if (to === "CANCELLED") return can(role, "order.cancel.approve")
   if (role === "KITCHEN") return KITCHEN_TRANSITIONS.some(([f, t]) => f === from && t === to)
-  return false
+  // They hand the food over: delivered, or served at the table (see fulfillmentScope).
+  if (role === "DISPATCHER" || role === "WAITER") return from === "READY" && to === "COMPLETED"
+  return can(role, "pos.sell")
 }
 
 /** Timestamp column stamped when an order enters `status`. */

@@ -52,6 +52,7 @@ export const cashierOrderSelect = {
   note: true,
   total: true,
   cancelReason: true,
+  cancellationRequests: { where: { status: "PENDING" }, take: 1, select: { id: true, reason: true, requestedByName: true } },
   payment: { select: { method: true, status: true, reference: true, provider: true } },
   items: itemSelect,
 } as const
@@ -59,10 +60,12 @@ export const cashierOrderSelect = {
 type CashierOrderRow = Prisma.OrderGetPayload<{ select: typeof cashierOrderSelect }>
 
 export function toCashierOrder(o: CashierOrderRow, locale: Locale): CashierOrder {
-  const { rider, ...rest } = o
+  const { rider, cancellationRequests, ...rest } = o
+  const request = cancellationRequests[0]
   return {
     ...rest,
     riderName: rider?.name ?? null,
+    cancelRequest: request ? { id: request.id, reason: request.reason, by: request.requestedByName } : null,
     createdAt: o.createdAt.toISOString(),
     placedAt: (o.placedAt ?? o.createdAt).toISOString(),
     dispatchedAt: o.dispatchedAt?.toISOString() ?? null,
