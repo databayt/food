@@ -20,6 +20,13 @@ import { PrismaClient } from "@/generated/prisma/client";
  *   Neon is blocked) or the default `pg` (direct TCP).
  */
 
+/**
+ * Saving an order is a dozen round trips. Prisma's default 5 s limit rolled
+ * orders back whenever the database was slow for a moment, and the guest saw
+ * an error (as a foreign-key failure: the later inserts had lost their order).
+ */
+const transactionOptions = { maxWait: 10_000, timeout: 20_000 };
+
 function nodeClient() {
   const connectionString = process.env.DATABASE_URL;
   const adapterKind = (process.env.DATABASE_URL_ADAPTER ?? "pg").toLowerCase();
@@ -31,7 +38,7 @@ function nodeClient() {
   } else {
     adapter = new PrismaPg({ connectionString });
   }
-  return new PrismaClient({ adapter, log: ["error", "warn"], errorFormat: "minimal" });
+  return new PrismaClient({ adapter, log: ["error", "warn"], errorFormat: "minimal", transactionOptions });
 }
 
 function workerClient() {
@@ -39,6 +46,7 @@ function workerClient() {
     adapter: new PrismaNeon({ connectionString: process.env.DATABASE_URL }),
     log: ["error", "warn"],
     errorFormat: "minimal",
+    transactionOptions,
   });
 }
 
