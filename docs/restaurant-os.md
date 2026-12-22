@@ -87,7 +87,8 @@ still waiting for a PIN are listed apart in the web queue: nobody can act on the
 Who is responsible, and who may move an order, are both in `src/lib/order/status.ts`. That is configuration in code, not a settings screen.
 
 **Invoice numbers** are given by the database (trigger `orders_invoice`) when an order is placed, because five places in the code place
-orders. The number, the amounts and the lines sold can't be changed afterwards, not even with SQL. A cancelled order keeps its number and
+orders. After that the database refuses any change to the number, the amounts or the
+lines sold. It does not refuse deleting an order row or adding a line to one; nothing in the app does either. A cancelled order keeps its number and
 its receipt says CANCELLED. An order never paid, or paid only after it was cancelled, has none. Numbers are unique and rise, but **may
 skip one** if an order fails while being saved. They are not a tax authority's (EBM) numbers. Orders from before were numbered in the
 order they were placed.
