@@ -3,6 +3,7 @@ import "server-only"
 import { Prisma, type FulfillmentType, type OrderStatus, type PaymentMethod } from "@/generated/prisma/client"
 
 import type { ResolvedOrderLine } from "@/components/order/checkout/resolve-order"
+import { isUnnamed } from "@/lib/customers"
 import { db } from "@/lib/db"
 import { openShiftId } from "@/lib/pos/shift"
 import { generateTrackingToken } from "@/lib/order/token"
@@ -34,7 +35,7 @@ export type NewOrder = {
   lines: ResolvedOrderLine[]
   totals: { subtotal: number; deliveryFee: number; total: number }
   /** `paid` = the cashier took the money at the counter, right now. */
-  payment: { method: PaymentMethod; paid?: { recordedById: string | null; reference: string | null } }
+  payment: { method: PaymentMethod; paid?: { recordedById: string | null; reference: string | null; tendered?: number | null } }
   /** Staff member who rang the order up (POS); null for a guest or a paired device. */
   actorId?: string | null
   /** Paired desktop POS that rang the order up (api/pos). */
@@ -68,13 +69,18 @@ export async function insertOrder(input: NewOrder): Promise<OrderRef & { created
   const statusRow = { from: null, to: stage, event: "STATUS", actorId, note: input.historyNote ?? null }
   try {
     const order = await db.$transaction(async (tx) => {
+      // The phone is the customer. An order never renames one: anyone can type any
+      // number at checkout, so only staff correct a name (components/customers).
       const customerRow = customer.phone
         ? await tx.customer.upsert({
             where: { phone: customer.phone },
-            update: { name: customer.name, lastOrderAt: now },
+            update: { lastOrderAt: now },
             create: { phone: customer.phone, name: customer.name },
           })
         : null
+      if (customerRow && isUnnamed(customerRow.name) && !isUnnamed(customer.name)) {
+        await tx.customer.updateMany({ where: { id: customerRow.id, name: customerRow.name }, data: { name: customer.name } })
+      }
       const shiftId = payment.paid ? await openShiftId(tx, payment.paid.recordedById) : null
       return tx.order.create({
         data: {
@@ -126,6 +132,7 @@ export async function insertOrder(input: NewOrder): Promise<OrderRef & { created
                   method: payment.method,
                   status: "PAID",
                   amount: input.totals.total,
+                  tendered: payment.paid.tendered ?? null,
                   paidAt: now,
                   reference: payment.paid.reference,
                   recordedById: payment.paid.recordedById,

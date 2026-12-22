@@ -12,6 +12,8 @@ const state = vi.hoisted(() => ({
   rateLimited: false,
   /** MTN Request-to-Pay configured (sandbox). */
   momo: false,
+  /** Name on the row the upsert finds; null = the phone is new. */
+  storedName: null as string | null,
   /** The customer row already stored for the phone, if any. */
   knownCustomer: null as { name: string } | null,
   /** Tables the QR codes point at (code → row). */
@@ -91,7 +93,11 @@ vi.mock("@/lib/db", async () => {
         customer: {
           upsert: vi.fn(async (args: unknown) => {
             staged.push(["customer.upsert", args])
-            return { id: "cust-1" }
+            return { id: "cust-1", name: state.storedName ?? (args as { create: { name: string } }).create.name }
+          }),
+          updateMany: vi.fn(async (args: unknown) => {
+            staged.push(["customer.rename", args])
+            return { count: 1 }
           }),
         },
         order: {
@@ -173,6 +179,7 @@ beforeEach(() => {
   state.rateLimited = false
   state.momo = false
   state.knownCustomer = null
+  state.storedName = null
   state.tables = new Map([
     ["abcdefgh23", { id: "t-4", code: "abcdefgh23", label: "4", active: true }],
     ["inactive23", { id: "t-9", code: "inactive23", label: "9", active: false }],
@@ -264,6 +271,21 @@ describe("createOrder — optional name", () => {
     state.knownCustomer = { name: "Aline Uwase" }
     await createOrder(input({ name: "" }))
     expect(customerName()).toBe("Aline Uwase")
+  })
+
+  it("never renames a customer staff already know, whoever types their number", async () => {
+    state.storedName = "Aline Uwase"
+    await createOrder(input({ name: "Someone Else" }))
+    const [, upsert] = state.committed.find(([k]) => k === "customer.upsert")!
+    expect((upsert as { update: object }).update).toEqual({ lastOrderAt: expect.any(Date) })
+    expect(state.committed.some(([k]) => k === "customer.rename")).toBe(false)
+    expect(customerName()).toBe("Someone Else") // the order keeps what was typed
+  })
+
+  it.each(["", "Guest ··4567"])("fills in a name for someone stored as %j", async (stored) => {
+    state.storedName = stored
+    await createOrder(input({ name: "Aline Uwase" }))
+    expect(state.committed.find(([k]) => k === "customer.rename")![1]).toEqual({ where: { id: "cust-1", name: stored }, data: { name: "Aline Uwase" } })
   })
 
   it("still rejects a one-letter name", async () => {

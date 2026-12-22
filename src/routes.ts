@@ -21,6 +21,7 @@ export const ROUTE_ROLES = {
   queue: rolesWith("queue.view"),
   pos: rolesWith("pos.sell"),
   shift: rolesWith("shift.use"),
+  dispatch: rolesWith("order.dispatch"),
   inbox: rolesWith("inbox.use"),
   kitchen: rolesWith("kitchen.view"),
   admin: rolesWith("admin.view"),

@@ -1,17 +1,36 @@
 import type { FulfillmentType, OrderStatus, PaymentAttemptStatus, PaymentMethod, PaymentStatus } from "@/generated/prisma/client"
 
-/** What the counter prints: the order as stored, never the client's numbers. */
+export type ReceiptItem = {
+  id: string
+  name: string
+  quantity: number
+  unitPrice: number
+  lineTotal: number
+  modifiers: string[]
+  note: string | null
+}
+
+/** What is printed: the order as stored, never the client's numbers. */
 export type PosReceipt = {
   number: number
+  /** Given by the database when the order was placed. */
+  invoiceNumber: number | null
   placedAt: string
   fulfillment: FulfillmentType
   customerName: string
+  customerPhone: string | null
+  deliveryAddress: string | null
   /** Dine-in table label, null otherwise. */
   tableLabel: string | null
-  items: { id: string; name: string; quantity: number; lineTotal: number; modifiers: string[] }[]
+  /** Who took the money, else who rang it up; null for a web order nobody has touched, or a paired till. */
+  cashierName: string | null
+  note: string | null
+  items: ReceiptItem[]
   subtotal: number
   deliveryFee: number
   total: number
+  /** Cash handed over; null when it wasn't recorded. */
+  tendered: number | null
 }
 
 /** A rung-up ticket as the POS follows it: waiting for MoMo, then placed. */

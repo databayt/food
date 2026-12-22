@@ -309,7 +309,32 @@
     "approveCancel": "Emeza",
     "rejectCancel": "Anga",
     "cancelApproved": "Guhagarika byemejwe",
-    "cancelRejected": "Ubusabe bwanzwe"
+    "cancelRejected": "Ubusabe bwanzwe",
+    "receipt": "Inyemezabuguzi",
+    "before": "Mbere: {status}",
+    "by": "na {name}",
+    "nextStep": "Igikurikira: {action} · {who}",
+    "who": {
+      "RIDER": "Umumotari",
+      "CUSTOMER": "Umukiriya"
+    },
+    "pay": "Kwishyura",
+    "views": {
+      "label": "Uko ureba komande",
+      "active": "Zirimo gukorwa",
+      "dispatch": "Kohereza",
+      "past": "Komande zashize"
+    },
+    "awaiting": "Bitegereje kwishyurwa kuri MoMo",
+    "awaitingHint": "Bijya mu gikoni MTN imaze kwemeza.",
+    "dispatchView": {
+      "title": "Kohereza",
+      "awaiting": "Byiteguye kugenda",
+      "onTheWay": "Biri mu nzira",
+      "coming": "Birategurwa",
+      "done": "Byarangiye uyu munsi",
+      "empty": "Nta kintu gihari."
+    }
   },
   "kitchen": {
     "title": "Igikoni",
@@ -356,7 +381,27 @@
     "receiptThanks": "Murakoze!",
     "receiptPaid": "Byishyuwe",
     "receiptUnpaid": "Bizishyurwa ku muryango",
-    "changeLabel": "Ibisigaye"
+    "changeLabel": "Ibisigaye",
+    "views": {
+      "label": "Uko menu igaragara",
+      "COMPACT": "Ntoya",
+      "LARGE": "Nini",
+      "DETAILED": "Irambuye"
+    },
+    "search": "Shakisha kuri menu",
+    "availableOnly": "Ibihari gusa",
+    "noMatch": "Nta gihuye.",
+    "available": "Birahari",
+    "categories": "Ibyiciro",
+    "printKitchen": "Capa itike y’igikoni",
+    "known": {
+      "new": "Umukiriya mushya",
+      "orders": "Komande zishyuwe: {count}",
+      "last": "Komande iheruka: {date}",
+      "favourites": "Akunda gutumiza: {items}",
+      "addresses": "Aho twamugejejeho",
+      "edit": "Hindura amakuru"
+    }
   },
   "admin": {
     "title": "Ubuyobozi",
@@ -374,7 +419,8 @@
       "approvals": "Ibyemezo",
       "audit": "Ibyakozwe",
       "shifts": "Amasaha y'akazi",
-      "reports": "Raporo"
+      "reports": "Raporo",
+      "customers": "Abakiriya"
     },
     "settings": {
       "title": "Igenamiterere rya resitora",
@@ -476,7 +522,13 @@
       "byCustomer": "Umukiriya",
       "previous": "Ibibanza",
       "next": "Ibikurikira",
-      "page": "Urupapuro {page}"
+      "page": "Urupapuro {page}",
+      "invoice": "Fagitire",
+      "type": "Ubwoko bwa komande",
+      "allTypes": "Ubwoko bwose",
+      "allPayments": "Uburyo bwose bwo kwishyura",
+      "recordedBy": "Byanditswe na {name}",
+      "profile": "Umwirondoro w’umukiriya"
     },
     "staff": {
       "title": "Abakozi",
@@ -570,7 +622,8 @@
         "device": "Ibikoresho",
         "rider": "Abamotari",
         "table": "Ameza",
-        "shift": "Amasaha y'akazi"
+        "shift": "Amasaha y'akazi",
+        "customer": "Abakiriya"
       },
       "actions": {
         "menu_item_create": "Ikiribwa cyongeweho",
@@ -603,7 +656,8 @@
         "shift_close": "Isanduku yabazwe",
         "shift_approve": "Amasaha yemejwe",
         "shift_adjust": "Amasaha yakosowe",
-        "shift_receive": "Amafaranga yakiriwe mu isanduku"
+        "shift_receive": "Amafaranga yakiriwe mu isanduku",
+        "customer_update": "Amakuru y’umukiriya yahinduwe"
       }
     },
     "reports": {
@@ -871,5 +925,68 @@
     "adjust": "Ongeraho ikosorwa",
     "adjustHint": "Bihindura amafaranga ateganyijwe. Koresha - kugira ngo agabanuke.",
     "ownShift": "Undi muntu ni we ugomba kubyemeza."
+  },
+  "receipt": {
+    "title": "Inyemezabuguzi",
+    "back": "Subira kuri komande",
+    "copyLabel": "Kopi",
+    "copies": {
+      "customer": "Iy’umukiriya",
+      "kitchen": "Itike y’igikoni",
+      "internal": "Kopi y’imbere"
+    },
+    "invoice": "Fagitire no. {number}",
+    "cashier": "Umukashiye",
+    "customer": "Umukiriya",
+    "phone": "Telefone",
+    "address": "Aderesi",
+    "note": "Icyitonderwa",
+    "subtotal": "Igiteranyo cy’ibanze",
+    "received": "Yakiriwe",
+    "toPay": "Bisigaye kwishyurwa",
+    "cancelled": "BYAHAGARITSWE",
+    "status": "Aho komande igeze"
+  },
+  "customers": {
+    "title": "Abakiriya",
+    "hint": "Umukiriya ni numero ya telefone. Imibare ibara komande zishyuwe gusa.",
+    "search": "Izina cyangwa telefone",
+    "empty": "Nta mukiriya uhuye.",
+    "segments": {
+      "ALL": "Bose",
+      "NEW": "Bashya",
+      "RETURNING": "Bagarutse",
+      "FREQUENT": "Baza kenshi",
+      "TOP": "Bishyuye menshi",
+      "INACTIVE": "Batagaruka"
+    },
+    "segmentHint": {
+      "ALL": "Abatanze numero ya telefone bose.",
+      "NEW": "Komande ya mbere yishyuwe mu minsi {days} ishize.",
+      "RETURNING": "Komande ebyiri cyangwa zirenga zishyuwe.",
+      "FREQUENT": "Komande {orders} cyangwa zirenga zishyuwe mu minsi {days} ishize.",
+      "TOP": "Abishyuye bose, uhereye ku wishyuye menshi.",
+      "INACTIVE": "Nta komande mu minsi irenga {days}."
+    },
+    "retention": "{percent}% by’abishyuye baragarutse",
+    "name": "Izina",
+    "phone": "Telefone",
+    "email": "Imeyili",
+    "comments": "Ibisobanuro",
+    "preferences": "Ibyo akunda",
+    "orders": "Komande zishyuwe",
+    "spent": "Ayo yishyuye yose",
+    "average": "Impuzandengo ya komande",
+    "last": "Komande iheruka",
+    "since": "Umukiriya kuva",
+    "usually": "Akenshi",
+    "usualTime": "{type}, ahagana {hour}",
+    "favourites": "Ibyo akunda gutumiza",
+    "addresses": "Aho tumugezaho",
+    "history": "Amateka ya komande",
+    "details": "Amakuru",
+    "id": "Indangamukiriya",
+    "unnamed": "Nta zina",
+    "edited": "Amakuru y’umukiriya yavuguruwe"
   }
 }

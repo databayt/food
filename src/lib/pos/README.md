@@ -66,7 +66,8 @@ Exactly the web POS grid: active categories, non-archived items, sold-out items 
 
 ### PosResult
 `{orderId, token, number, status, fulfillment, total, payment:{method,status,reference}, attempt:{status,reason,createdAt}|null,
- receipt:{number,placedAt,fulfillment,customerName,tableLabel,items[{id,name,quantity,lineTotal,modifiers[]}],subtotal,deliveryFee,total}|null, change:number|null}`.
+ receipt:{number,placedAt,fulfillment,customerName,tableLabel,items[{id,name,quantity,unitPrice?,lineTotal,modifiers[],note?}],subtotal,deliveryFee,total,
+invoiceNumber?,customerPhone?,deliveryAddress?,cashierName?,note?,tendered?}|null, change:number|null}`.
 `receipt` is set once the order is placed: print it.
 
 ### status

@@ -19,6 +19,10 @@ export const PERMISSIONS = [
   "inbox.use",
   "admin.view",
   "orders.history",
+  "receipt.print",
+  "customers.lookup",
+  "customers.edit",
+  "customers.view",
   "menu.manage",
   "tables.manage",
   "riders.manage",
@@ -39,6 +43,10 @@ const CASHIER: readonly Permission[] = [
   "order.dispatch",
   "order.cancel.request",
   "inbox.use",
+  // Recognise a caller, correct their details, reprint a receipt. Nobody deletes a customer.
+  "receipt.print",
+  "customers.lookup",
+  "customers.edit",
 ]
 
 /** Runs the floor and approves corrections, but not staff, settings, tills or financial reports. */
@@ -49,6 +57,7 @@ const MANAGER: readonly Permission[] = [
   "payment.refund",
   "admin.view",
   "orders.history",
+  "customers.view",
   "menu.manage",
   "tables.manage",
   "riders.manage",

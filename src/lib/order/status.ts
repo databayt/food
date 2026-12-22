@@ -1,4 +1,4 @@
-import type { OrderStatus, UserRole } from "@/generated/prisma/client"
+import type { FulfillmentType, OrderStatus, UserRole } from "@/generated/prisma/client"
 
 import { can } from "@/lib/permissions"
 
@@ -59,6 +59,34 @@ export function canTransition(from: OrderStatus, to: OrderStatus, role: UserRole
   // They hand the food over: delivered, or served at the table (see fulfillmentScope).
   if (role === "DISPATCHER" || role === "WAITER") return from === "READY" && to === "COMPLETED"
   return can(role, "pos.sell")
+}
+
+export type NextStep = {
+  action: "PAY" | "DISPATCH" | "DELIVER" | OrderStatus
+  /** Whose job it is. Others allowed by `canTransition` may still do it. */
+  who: UserRole | "RIDER" | "CUSTOMER"
+}
+
+/** Who finishes each kind of order. Delivery is split: dispatched first, then delivered by the rider. */
+const FINISHED_BY: Record<Exclude<FulfillmentType, "DELIVERY">, UserRole> = { PICKUP: "CASHIER", DINE_IN: "WAITER" }
+
+/** What an order waits for, and from whom. Null once it is over. */
+export function nextStep(order: { status: OrderStatus; fulfillment: FulfillmentType; dispatchedAt: unknown }): NextStep | null {
+  switch (order.status) {
+    case "AWAITING_PAYMENT":
+      return { action: "PAY", who: "CUSTOMER" }
+    case "NEW":
+      return { action: "CONFIRMED", who: "CASHIER" }
+    case "CONFIRMED":
+      return { action: "PREPARING", who: "KITCHEN" }
+    case "PREPARING":
+      return { action: "READY", who: "KITCHEN" }
+    case "READY":
+      if (order.fulfillment !== "DELIVERY") return { action: "COMPLETED", who: FINISHED_BY[order.fulfillment] }
+      return order.dispatchedAt ? { action: "DELIVER", who: "RIDER" } : { action: "DISPATCH", who: "DISPATCHER" }
+    default:
+      return null
+  }
 }
 
 /** Timestamp column stamped when an order enters `status`. */

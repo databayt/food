@@ -1,8 +1,9 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import Link from "next/link"
 import type { FulfillmentType, UserRole } from "@/generated/prisma/client"
-import { Armchair, Bike, Loader2, MapPin, Phone, Send, Store } from "lucide-react"
+import { Armchair, Bike, Loader2, MapPin, Phone, Printer, Send, Store } from "lucide-react"
 import { toast } from "sonner"
 
 import { WhatsAppIcon } from "@/components/atom/icons"
@@ -27,7 +28,7 @@ import { Input } from "@/components/ui/input"
 import type { ActionResponse } from "@/lib/action-response"
 import { mapsUrl, orderPin } from "@/lib/order/location"
 import { formatLocalPhone } from "@/lib/order/phone"
-import { canTransition, isTerminal, nextStatus } from "@/lib/order/status"
+import { canTransition, isTerminal, nextStatus, nextStep } from "@/lib/order/status"
 import { whatsAppHref } from "@/lib/order/whatsapp"
 import { can, fulfillmentScope } from "@/lib/permissions"
 import { BRAND_NAME } from "@/lib/site"
@@ -113,6 +114,18 @@ export function OrderCard({
         : dict?.cashier?.pickedUp
       : (dict?.cashier?.actions as Record<string, string> | undefined)?.[next ?? ""]
 
+  const step = nextStep(order)
+  const stepLabel = step && { PAY: dict?.cashier?.pay, DISPATCH: dict?.cashier?.dispatch, DELIVER: dict?.cashier?.delivered }[step.action as string]
+  const stepText =
+    step &&
+    interpolate(dict?.cashier?.nextStep ?? "Next: {action} · {who}", {
+      action: stepLabel ?? nextLabel ?? step.action,
+      who:
+        step.who === "RIDER" && order.riderName
+          ? order.riderName
+          : ((dict?.cashier?.who as Record<string, string> | undefined)?.[step.who] ?? (dict?.enums?.userRole as Record<string, string> | undefined)?.[step.who] ?? step.who),
+    })
+
   const dispatch = () =>
     run(
       () => markDispatched({ orderId: order.id }),
@@ -195,6 +208,11 @@ export function OrderCard({
             : dict?.enums?.fulfillment?.[order.fulfillment]}
         </span>
       </div>
+      <p className="mt-1 text-xs" data-testid="order-trail">
+        {order.previous && <>{interpolate(dict?.cashier?.before ?? "Before: {status}", { status: dict?.enums?.orderStatus?.[order.previous] ?? order.previous })} </>}
+        {order.lastBy && interpolate(dict?.cashier?.by ?? "by {name}", { name: order.lastBy })}
+        {stepText && <span className="block font-medium text-foreground">{stepText}</span>}
+      </p>
       {order.deliveryAddress && (
         <p className="mt-1 text-sm">
           <span className="font-medium text-foreground">{dict?.cashier?.address}:</span> {order.deliveryAddress}
@@ -309,6 +327,14 @@ export function OrderCard({
       )}
 
       <div className="mt-2 flex flex-wrap gap-2">
+        {can(role, "receipt.print") && (
+          <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Link href={`/${lang}/cashier/receipt/${order.id}`} data-testid="order-receipt">
+              <Printer />
+              {dict?.cashier?.receipt ?? "Receipt"}
+            </Link>
+          </Button>
+        )}
         {paymentPending && order.status !== "CANCELLED" && can(role, "payment.record") && (
           <AlertDialog>
             <AlertDialogTrigger asChild>

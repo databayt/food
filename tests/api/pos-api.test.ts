@@ -37,7 +37,9 @@ vi.mock("@/components/order/payment/settle", () => ({ refreshPendingAttempts: vi
 vi.mock("@/components/cashier/queries", () => ({ getCashierQueue: vi.fn(async () => []) }))
 vi.mock("@/lib/whatsapp/order-updates", () => ({ notifyOrderLater: vi.fn(), updateForStatus: vi.fn(() => null) }))
 vi.mock("@/components/cashier/pos/queries", () => ({
-  loadPosResult: vi.fn(async (orderId: string, _locale: string, change: number | null = null) => {
+  // The real one works the change out from what was stored (pos-result.test.ts).
+  loadPosResult: vi.fn(async (orderId: string) => {
+    const change = null
     state.result = { change }
     return { orderId, change, status: "CONFIRMED" }
   }),
@@ -104,7 +106,7 @@ vi.mock("@/lib/db", () => {
     $transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) => {
       const staged: Array<[string, any]> = []
       const tx = {
-        customer: { upsert: vi.fn(async () => ({ id: "cust-1" })) },
+        customer: { upsert: vi.fn(async () => ({ id: "cust-1", name: "Aline" })) },
         order: {
           create: vi.fn(async (args: { data: { idempotencyKey: string; publicToken: string; status: string } }) => {
             staged.push(["order.create", args])
@@ -288,7 +290,7 @@ describe("POST /api/pos/orders", () => {
       expect.objectContaining({ actorId: null, note: expect.stringMatching(/^device:Counter 1 · OFFLINE A-17 @ /) }),
       expect.objectContaining({ event: "PAYMENT_PAID", actorId: null }),
     ])
-    expect(state.result?.change).toBe(4000)
+    expect(data.payment.create).toMatchObject({ amount: 6000, tendered: 10000 })
   })
 
   it("is idempotent: a re-sent offline ticket returns the stored order and writes nothing", async () => {
@@ -305,7 +307,7 @@ describe("POST /api/pos/orders", () => {
     const res = await postOrder(req("/api/pos/orders", ticket({ tendered: 5000, offlineTicket: "A-1", createdAtLocal: hoursAgo(2) })))
     expect(res.status).toBe(200)
     expect(committed().payment.create.status).toBe("PAID")
-    expect(state.result?.change).toBe(0)
+    expect(committed().payment.create).toMatchObject({ amount: 6000, tendered: 5000 })
   })
 
   it("online, a short tender is refused", async () => {

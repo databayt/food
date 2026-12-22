@@ -31,6 +31,9 @@ export type CashierOrder = {
   tableLabel?: string | null
   /** Delivery: who carries it (set when dispatched through the rider list). */
   riderName?: string | null
+  /** The status before this one, and who moved it (a name, or a till's). */
+  previous?: OrderStatus | null
+  lastBy?: string | null
   note: string | null
   total: number
   cancelReason: string | null

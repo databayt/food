@@ -1,7 +1,7 @@
 import type { OrderStatus, UserRole } from "@/generated/prisma/client"
 import { describe, expect, it } from "vitest"
 
-import { canTransition, isTerminal, isValidTransition, nextStatus } from "@/lib/order/status"
+import { canTransition, isTerminal, isValidTransition, nextStatus, nextStep } from "@/lib/order/status"
 
 const ALL: OrderStatus[] = ["NEW", "CONFIRMED", "PREPARING", "READY", "COMPLETED", "CANCELLED"]
 
@@ -88,5 +88,28 @@ describe("role rules", () => {
       expect(canTransition("NEW", "COMPLETED", role)).toBe(false)
       expect(canTransition("COMPLETED", "NEW", role)).toBe(false)
     }
+  })
+})
+
+describe("nextStep", () => {
+  const step = (status: Parameters<typeof nextStep>[0]["status"], fulfillment: Parameters<typeof nextStep>[0]["fulfillment"] = "PICKUP", dispatchedAt: unknown = null) => nextStep({ status, fulfillment, dispatchedAt })
+
+  it("names who finishes each kind of order", () => {
+    expect(step("READY")).toEqual({ action: "COMPLETED", who: "CASHIER" })
+    expect(step("READY", "DINE_IN")).toEqual({ action: "COMPLETED", who: "WAITER" })
+    expect(step("READY", "DELIVERY")).toEqual({ action: "DISPATCH", who: "DISPATCHER" })
+    expect(step("READY", "DELIVERY", new Date())).toEqual({ action: "DELIVER", who: "RIDER" })
+  })
+  it("sends cooking to the kitchen and stops when the order is over", () => {
+    expect(step("CONFIRMED")?.who).toBe("KITCHEN")
+    expect(step("PREPARING")?.who).toBe("KITCHEN")
+    expect(step("AWAITING_PAYMENT")).toEqual({ action: "PAY", who: "CUSTOMER" })
+    expect(step("COMPLETED")).toBeNull()
+    expect(step("CANCELLED")).toBeNull()
+  })
+  it("only names someone whose role may really do it", () => {
+    expect(canTransition("NEW", "CONFIRMED", step("NEW")!.who as never)).toBe(true)
+    expect(canTransition("CONFIRMED", "PREPARING", step("CONFIRMED")!.who as never)).toBe(true)
+    expect(canTransition("READY", "COMPLETED", step("READY", "DINE_IN")!.who as never)).toBe(true)
   })
 })

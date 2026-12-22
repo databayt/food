@@ -309,7 +309,32 @@
     "approveCancel": "Approve",
     "rejectCancel": "Reject",
     "cancelApproved": "Cancellation approved",
-    "cancelRejected": "Request rejected"
+    "cancelRejected": "Request rejected",
+    "receipt": "Receipt",
+    "before": "Before: {status}",
+    "by": "by {name}",
+    "nextStep": "Next: {action} · {who}",
+    "who": {
+      "RIDER": "Rider",
+      "CUSTOMER": "Customer"
+    },
+    "pay": "Pay",
+    "views": {
+      "label": "Order views",
+      "active": "Active",
+      "dispatch": "Dispatch",
+      "past": "Past orders"
+    },
+    "awaiting": "Waiting for MoMo payment",
+    "awaitingHint": "They go to the kitchen once MTN confirms.",
+    "dispatchView": {
+      "title": "Dispatch",
+      "awaiting": "Ready to leave",
+      "onTheWay": "On the way",
+      "coming": "Being prepared",
+      "done": "Finished today",
+      "empty": "Nothing here."
+    }
   },
   "kitchen": {
     "title": "Kitchen",
@@ -356,7 +381,27 @@
     "receiptThanks": "Thank you!",
     "receiptPaid": "Paid",
     "receiptUnpaid": "To pay on delivery",
-    "changeLabel": "Change"
+    "changeLabel": "Change",
+    "views": {
+      "label": "Menu view",
+      "COMPACT": "Compact",
+      "LARGE": "Large",
+      "DETAILED": "Detailed"
+    },
+    "search": "Search the menu",
+    "availableOnly": "Available only",
+    "noMatch": "Nothing matches.",
+    "available": "Available",
+    "categories": "Categories",
+    "printKitchen": "Print kitchen ticket",
+    "known": {
+      "new": "New customer",
+      "orders": "{count} paid orders",
+      "last": "Last order {date}",
+      "favourites": "Usually orders: {items}",
+      "addresses": "Delivered before to",
+      "edit": "Edit details"
+    }
   },
   "admin": {
     "title": "Admin",
@@ -374,7 +419,8 @@
       "approvals": "Approvals",
       "audit": "Activity log",
       "shifts": "Shifts",
-      "reports": "Reports"
+      "reports": "Reports",
+      "customers": "Customers"
     },
     "settings": {
       "title": "Restaurant settings",
@@ -476,7 +522,13 @@
       "byCustomer": "Customer",
       "previous": "Previous",
       "next": "Next",
-      "page": "Page {page}"
+      "page": "Page {page}",
+      "invoice": "Invoice",
+      "type": "Order type",
+      "allTypes": "All types",
+      "allPayments": "All payments",
+      "recordedBy": "Recorded by {name}",
+      "profile": "Customer profile"
     },
     "staff": {
       "title": "Staff",
@@ -570,7 +622,8 @@
         "device": "Devices",
         "rider": "Riders",
         "table": "Tables",
-        "shift": "Shifts"
+        "shift": "Shifts",
+        "customer": "Customers"
       },
       "actions": {
         "menu_item_create": "Item added",
@@ -603,7 +656,8 @@
         "shift_close": "Drawer counted",
         "shift_approve": "Shift approved",
         "shift_adjust": "Shift adjusted",
-        "shift_receive": "Cash received into a drawer"
+        "shift_receive": "Cash received into a drawer",
+        "customer_update": "Customer details changed"
       }
     },
     "reports": {
@@ -871,5 +925,68 @@
     "adjust": "Add an adjustment",
     "adjustHint": "Changes the expected amount. Use a minus sign to lower it.",
     "ownShift": "Someone else must approve this one."
+  },
+  "receipt": {
+    "title": "Receipt",
+    "back": "Back to orders",
+    "copyLabel": "Copy",
+    "copies": {
+      "customer": "Customer receipt",
+      "kitchen": "Kitchen ticket",
+      "internal": "Internal copy"
+    },
+    "invoice": "Invoice no. {number}",
+    "cashier": "Cashier",
+    "customer": "Customer",
+    "phone": "Phone",
+    "address": "Address",
+    "note": "Note",
+    "subtotal": "Subtotal",
+    "received": "Received",
+    "toPay": "To pay",
+    "cancelled": "CANCELLED",
+    "status": "Order status"
+  },
+  "customers": {
+    "title": "Customers",
+    "hint": "A customer is a phone number. Figures count paid orders only.",
+    "search": "Name or phone",
+    "empty": "No customers match.",
+    "segments": {
+      "ALL": "All",
+      "NEW": "New",
+      "RETURNING": "Returning",
+      "FREQUENT": "Frequent",
+      "TOP": "Top spending",
+      "INACTIVE": "Inactive"
+    },
+    "segmentHint": {
+      "ALL": "Everyone who gave a phone number.",
+      "NEW": "First paid order in the last {days} days.",
+      "RETURNING": "Two or more paid orders.",
+      "FREQUENT": "{orders} or more paid orders in the last {days} days.",
+      "TOP": "Everyone who has paid, biggest total first.",
+      "INACTIVE": "No order for more than {days} days."
+    },
+    "retention": "{percent}% of paying customers came back",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "comments": "Comments",
+    "preferences": "Preferences",
+    "orders": "Paid orders",
+    "spent": "Total spent",
+    "average": "Average order",
+    "last": "Last order",
+    "since": "Customer since",
+    "usually": "Usually",
+    "usualTime": "{type}, around {hour}",
+    "favourites": "Favourites",
+    "addresses": "Delivery addresses",
+    "history": "Order history",
+    "details": "Details",
+    "id": "Customer ID",
+    "unnamed": "No name",
+    "edited": "Customer updated"
   }
 }

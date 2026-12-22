@@ -40,7 +40,7 @@ export function docFromResult(result: PosResult, r: Restaurant): ReceiptDoc | nu
     numberLabel: t("track.title", { number: rc.number }),
     metaLeft: t(`enums.fulfillment.${rc.fulfillment}`),
     metaRight: receiptTime(rc.placedAt),
-    infoLines: [rc.tableLabel ? `Table ${rc.tableLabel}` : "", rc.customerName].filter(Boolean),
+    infoLines: [rc.invoiceNumber ? `Invoice no. ${rc.invoiceNumber}` : "", rc.tableLabel ? `Table ${rc.tableLabel}` : "", rc.customerName].filter(Boolean),
     lines: rc.items.map((i) => ({ quantity: i.quantity, name: i.name, total: formatRwf(i.lineTotal), modifiers: i.modifiers, note: null })),
     rows,
     footerLines: [t("pos.receiptThanks")],

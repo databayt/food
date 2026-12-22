@@ -167,6 +167,13 @@ export const PosResultSchema = z.object({
       customerName: z.string(),
       /** Dine-in table label (print "Table N"), null otherwise. */
       tableLabel: z.string().nullable(),
+      // Since 2026-12-22; optional so an app talking to an older server still reads the answer.
+      invoiceNumber: z.number().nullable().optional(),
+      customerPhone: z.string().nullable().optional(),
+      deliveryAddress: z.string().nullable().optional(),
+      cashierName: z.string().nullable().optional(),
+      note: z.string().nullable().optional(),
+      tendered: z.number().nullable().optional(),
       items: z.array(
         z.object({
           id: z.string(),
@@ -174,6 +181,8 @@ export const PosResultSchema = z.object({
           quantity: z.number(),
           lineTotal: z.number(),
           modifiers: z.array(z.string()),
+          unitPrice: z.number().optional(),
+          note: z.string().nullable().optional(),
         })
       ),
       subtotal: z.number(),

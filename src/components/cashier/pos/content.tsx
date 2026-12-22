@@ -1,9 +1,9 @@
 "use client"
 
 import { useMemo, useState, useTransition } from "react"
-import Image from "next/image"
+import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
-import { Banknote, Bike, Check, Loader2, Minus, Plus, Printer, Smartphone, SlidersHorizontal, Store, Trash2, X } from "lucide-react"
+import { Banknote, Bike, Check, Loader2, LayoutGrid, LayoutList, Minus, Plus, Printer, Rows3, Search, Smartphone, Store, Trash2, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { BagGlyph } from "@/components/atom/icons"
@@ -28,8 +28,13 @@ import { MAX_QUANTITY } from "@/lib/order/pricing"
 import { cn } from "@/lib/utils"
 
 import { createPosOrder, fetchPosPayment, posCancelPayment, posTakeCash } from "./actions"
+import { CustomerCard, useCustomerLookup, type Found } from "./customer"
+import { MenuGrid } from "./menu-grid"
 import { Receipt } from "./receipt"
+import type { ReceiptCopy } from "./receipt-copy"
+import { visibleItems } from "./search"
 import type { PosResult } from "./types"
+import { POS_VIEWS, usePosView, type PosView } from "./use-pos-view"
 import { useTicket, useTicketHydrated } from "./use-ticket"
 
 export type PosSettings = {
@@ -46,6 +51,11 @@ type Phase = { kind: "ticket" } | { kind: "momo"; result: PosResult; phone: stri
 const MOMO_POLL_MS = 3_000
 /** Counter quick-cash buttons, in francs. */
 const NOTES = [2_000, 5_000, 10_000, 20_000]
+const VIEW_ICONS: Record<PosView, React.ReactNode> = {
+  COMPACT: <Rows3 className="size-4" />,
+  LARGE: <LayoutGrid className="size-4" />,
+  DETAILED: <LayoutList className="size-4" />,
+}
 /** After this, offer "send again" while a prompt is still out. */
 const RESEND_AFTER_MS = 45_000
 
@@ -69,6 +79,10 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
   const hasBlocking = resolved.some((r) => r.unavailable)
 
   const [categoryId, setCategoryId] = useState(menu.categories[0]?.id ?? "")
+  const [query, setQuery] = useState("")
+  const [availableOnly, setAvailableOnly] = useState(false)
+  const { view, setView } = usePosView()
+  const { found, lookup } = useCustomerLookup(lang)
   const [sheetItem, setSheetItem] = useState<MenuItemView | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [ticketOpen, setTicketOpen] = useState(false)
@@ -83,7 +97,9 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
   const tendered = cash === "" ? 0 : Number(cash)
   const change = tendered - total
   const canCharge = hydrated && count > 0 && !hasBlocking && !pending && (!cashNow || tendered >= total)
-  const category = menu.categories.find((c) => c.id === categoryId) ?? menu.categories[0]
+  const searching = query.trim() !== ""
+  const category = searching ? undefined : (menu.categories.find((c) => c.id === categoryId) ?? menu.categories[0])
+  const shown = visibleItems(menu, { categoryId, query, availableOnly })
 
   const openSheet = (item: MenuItemView) => {
     setSheetItem(item)
@@ -156,6 +172,9 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
 
   const ticketPanel = (
     <TicketPanel
+      lang={lang}
+      found={found}
+      lookup={lookup}
       settings={settings}
       method={method}
       setMethod={setMethod}
@@ -210,18 +229,25 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
 
   return (
     <main id="main-content" className="mx-auto max-w-7xl px-4 pb-28 pt-4 lg:pb-4">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <section aria-label={t?.title ?? "New order"} className="min-w-0">
-          <div role="tablist" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <section aria-label={t?.title ?? "New order"} className="min-w-0 lg:grid lg:grid-cols-[150px_minmax(0,1fr)] lg:gap-4">
+          <div
+            role="tablist"
+            aria-label={t?.categories ?? "Categories"}
+            className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:sticky lg:top-18 lg:mx-0 lg:mb-0 lg:max-h-[calc(100dvh-5.5rem)] lg:flex-col lg:self-start lg:overflow-y-auto lg:px-0"
+          >
             {menu.categories.map((c) => (
               <button
                 key={c.id}
                 role="tab"
                 type="button"
                 aria-selected={c.id === category?.id}
-                onClick={() => setCategoryId(c.id)}
+                onClick={() => {
+                  setCategoryId(c.id)
+                  setQuery("")
+                }}
                 className={cn(
-                  "shrink-0 rounded-full border px-4 py-2 text-sm font-medium",
+                  "shrink-0 rounded-full border px-4 py-2 text-sm font-medium lg:min-h-11 lg:rounded-xl lg:px-3 lg:text-start",
                   c.id === category?.id ? "border-foreground bg-foreground text-background" : "bg-background"
                 )}
                 data-testid={`pos-category-${c.slug}`}
@@ -230,42 +256,47 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
               </button>
             ))}
           </div>
-          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
-            {category?.items.map((item) => (
-              <li key={item.id} className="relative">
-                <button
-                  type="button"
-                  onClick={() => tap(item)}
-                  disabled={!item.isAvailable}
-                  className="flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card text-start shadow-xs transition-transform active:scale-[0.98] disabled:opacity-50"
-                  data-pos-item={item.slug}
-                >
-                  <span className="relative block aspect-[4/3] w-full bg-muted/60">
-                    {item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="(min-width: 1024px) 200px, 45vw" className="object-contain p-2" />}
-                  </span>
-                  <span className="flex flex-1 flex-col gap-0.5 p-2.5">
-                    <span className="line-clamp-2 text-sm font-semibold text-foreground">{item.name}</span>
-                    {item.isAvailable ? (
-                      <Price amount={item.price} className="text-sm" />
-                    ) : (
-                      <span className="text-sm font-medium text-destructive">{dict?.order?.soldOut ?? "Sold out"}</span>
-                    )}
-                  </span>
-                </button>
-                {item.isAvailable && item.modifierGroups.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => openSheet(item)}
-                    className="absolute end-1.5 top-1.5 grid size-9 place-items-center rounded-full border bg-background/90 shadow-xs"
-                    aria-label={`${t?.options ?? "Options"} · ${item.name}`}
-                    data-testid="pos-item-options"
-                  >
-                    <SlidersHorizontal className="size-4" />
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
+          <div className="min-w-0">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <label className="flex h-11 min-w-40 flex-1 items-center gap-2 rounded-xl border bg-background px-3">
+                <Search className="size-4 shrink-0" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    // One match left: Enter rings it up, hands stay on the keyboard.
+                    if (e.key !== "Enter" || !searching || shown.length !== 1) return
+                    e.preventDefault()
+                    tap(shown[0]!)
+                    setQuery("")
+                  }}
+                  enterKeyHint="done"
+                  className="min-w-0 flex-1 bg-transparent text-base outline-none sm:text-sm"
+                  placeholder={t?.search ?? "Search the menu"}
+                  aria-label={t?.search ?? "Search the menu"}
+                  data-testid="pos-search"
+                />
+              </label>
+              <button
+                type="button"
+                aria-pressed={availableOnly}
+                onClick={() => setAvailableOnly(!availableOnly)}
+                className={cn("h-11 rounded-xl border px-3 text-sm font-medium", availableOnly ? "border-foreground bg-foreground text-background" : "bg-background")}
+                data-testid="pos-available-only"
+              >
+                {t?.availableOnly ?? "Available only"}
+              </button>
+              <Segmented
+                label={t?.views?.label ?? "Menu view"}
+                value={view}
+                onChange={(v) => setView(v as PosView)}
+                options={POS_VIEWS.map((v) => ({ value: v, label: t?.views?.[v] ?? v, icon: VIEW_ICONS[v] }))}
+                testId="pos-view"
+              />
+            </div>
+            <MenuGrid items={shown} view={view} onTap={tap} onOptions={openSheet} />
+          </div>
         </section>
 
         <aside className="hidden lg:block">
@@ -312,6 +343,9 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
 }
 
 function TicketPanel({
+  lang,
+  found,
+  lookup,
   settings,
   method,
   setMethod,
@@ -326,6 +360,9 @@ function TicketPanel({
   onEnter,
   footer,
 }: {
+  lang: Locale
+  found: Found | null
+  lookup: (phone: string, force?: boolean) => Promise<void>
   settings: PosSettings
   method: Method
   setMethod: (m: Method) => void
@@ -429,7 +466,10 @@ function TicketPanel({
         <Field error={errorText(errors.phone)}>
           <Input
             value={ticket.phone}
-            onChange={(e) => ticket.setField("phone", e.target.value)}
+            onChange={(e) => {
+              ticket.setField("phone", e.target.value)
+              void lookup(e.target.value)
+            }}
             type="tel"
             inputMode="tel"
             dir="ltr"
@@ -441,6 +481,7 @@ function TicketPanel({
           />
         </Field>
       </div>
+      <CustomerCard lang={lang} found={found} onEdited={() => void lookup(ticket.phone, true)} />
       {isDelivery && (
         <Field error={errorText(errors.address)}>
           <Textarea
@@ -464,6 +505,12 @@ function TicketPanel({
       />
 
       <dl className="space-y-1 border-t pt-3 text-sm">
+        <div className="flex justify-between">
+          <dt>{dict?.cart?.subtotal ?? "Subtotal"}</dt>
+          <dd>
+            <Price amount={cartSubtotal(resolved)} />
+          </dd>
+        </div>
         {isDelivery && settings.deliveryFee > 0 && (
           <div className="flex justify-between">
             <dt>{dict?.cart?.deliveryFee}</dt>
@@ -688,6 +735,12 @@ function Done({ lang, result, restaurant, onNext }: { lang: Locale; result: PosR
   const t = dict?.pos
   const paidMomo = result.payment.status === "PAID" && result.payment.method === "MOMO"
   const collect = result.payment.status !== "PAID"
+  const [copy, setCopy] = useState<ReceiptCopy>("customer")
+  const print = (which: ReceiptCopy) => {
+    // The chosen copy must be on the page before the print dialog reads it.
+    flushSync(() => setCopy(which))
+    window.print()
+  }
 
   return (
     <section className="rounded-2xl border bg-background p-5 text-center" data-testid="pos-done" data-number={result.number}>
@@ -719,30 +772,38 @@ function Done({ lang, result, restaurant, onNext }: { lang: Locale; result: PosR
           {t?.newTicket ?? "New ticket"}
         </Button>
         {result.receipt && (
-          <Button type="button" variant="outline" className="h-12 rounded-2xl" onClick={() => window.print()} data-testid="pos-print">
-            <Printer />
-            {t?.print ?? "Print receipt"}
-          </Button>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button type="button" variant="outline" className="h-12 rounded-2xl" onClick={() => print("customer")} data-testid="pos-print">
+              <Printer />
+              {t?.print ?? "Print receipt"}
+            </Button>
+            <Button type="button" variant="outline" className="h-12 rounded-2xl" onClick={() => print("kitchen")} data-testid="pos-print-kitchen">
+              <Printer />
+              {t?.printKitchen ?? "Print kitchen ticket"}
+            </Button>
+          </div>
         )}
       </div>
-      <Receipt lang={lang} result={result} restaurant={restaurant} />
+      <Receipt lang={lang} result={result} restaurant={restaurant} copy={copy} />
     </section>
   )
 }
 
 function Segmented({
+  label,
   value,
   onChange,
   options,
   testId,
 }: {
+  label?: string
   value: string
   onChange: (value: string) => void
   options: { value: string; label: string; icon: React.ReactNode }[]
   testId: string
 }) {
   return (
-    <div role="radiogroup" className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-muted p-1" data-testid={testId}>
+    <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-muted p-1" data-testid={testId}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -751,7 +812,7 @@ function Segmented({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold",
+            "flex h-10 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold",
             value === o.value ? "bg-background text-foreground shadow-xs" : "text-muted-foreground"
           )}
           data-testid={`${testId}-${o.value}`}

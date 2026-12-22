@@ -11,7 +11,7 @@ import { ok, type ActionResponse } from "@/lib/action-response"
  * settles MoMo prompts the guest answered after closing their tab — not
  * awaited, so an MTN hiccup never slows the poll; the next poll shows it.
  */
-export async function fetchQueue(locale: Locale): Promise<ActionResponse<CashierOrder[]>> {
+export async function fetchQueue(locale: Locale, options?: Parameters<typeof getCashierQueue>[1]): Promise<ActionResponse<CashierOrder[]>> {
   void refreshRecentPendingAttempts().catch((error) => console.error("[cashier] momo refresh failed", error))
-  return ok(await getCashierQueue(locale))
+  return ok(await getCashierQueue(locale, options))
 }

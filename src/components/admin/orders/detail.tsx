@@ -24,7 +24,15 @@ export function OrderDetail({ lang, dict, order }: { lang: Locale; dict: Diction
       </Button>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-extrabold tabular-nums sm:text-2xl lg:text-3xl">{interpolate(dict.track.title, { number: order.number })}</h1>
-        <span className="rounded-full bg-muted px-3 py-1 text-sm font-medium">{dict.enums.orderStatus[order.status]}</span>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {order.invoiceNumber !== null && <span data-testid="order-invoice">{interpolate(dict.receipt.invoice, { number: order.invoiceNumber })}</span>}
+          <span className="rounded-full bg-muted px-3 py-1 font-medium">{dict.enums.orderStatus[order.status]}</span>
+          {order.placedAt && (
+            <Button asChild variant="outline" size="sm" className="rounded-full">
+              <Link href={`/${lang}/cashier/receipt/${order.id}`}>{dict.receipt.title}</Link>
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -50,6 +58,13 @@ export function OrderDetail({ lang, dict, order }: { lang: Locale; dict: Diction
               </a>
             </p>
           )}
+          {order.customerId && (
+            <p>
+              <Link href={`/${lang}/admin/customers/${order.customerId}`} className="font-medium underline underline-offset-2">
+                {t.profile}
+              </Link>
+            </p>
+          )}
           {order.note && <p className="rounded bg-amber-50 px-2 py-1 text-amber-900">{order.note}</p>}
           {order.cancelReason && <p className="text-destructive">{order.cancelReason}</p>}
         </section>
@@ -63,6 +78,12 @@ export function OrderDetail({ lang, dict, order }: { lang: Locale; dict: Diction
               </p>
               {order.payment.reference && <p dir="ltr">{order.payment.reference}</p>}
               {order.payment.paidAt && <p>{fmt.format(order.payment.paidAt)}</p>}
+              {order.payment.recordedBy?.name && <p>{interpolate(t.recordedBy, { name: order.payment.recordedBy.name })}</p>}
+              {order.payment.tendered !== null && (
+                <p>
+                  {dict.receipt.received} <Price amount={order.payment.tendered} />
+                </p>
+              )}
             </>
           )}
         </section>

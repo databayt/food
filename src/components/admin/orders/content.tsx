@@ -27,20 +27,36 @@ export function OrdersContent({
   const fmt = new Intl.DateTimeFormat(localeConfig[lang].intl, { dateStyle: "medium", timeStyle: "short", timeZone: TIME_ZONE })
   const pages = Math.max(1, Math.ceil(result.total / PAGE_SIZE))
   const pageHref = (page: number) => {
-    const sp = new URLSearchParams({ ...(filters.q && { q: filters.q }), ...(filters.status && { status: filters.status }), ...(filters.from && { from: filters.from }), ...(filters.to && { to: filters.to }), page: String(page) })
+    const sp = new URLSearchParams({ ...(filters.q && { q: filters.q }), ...(filters.status && { status: filters.status }), ...(filters.type && { type: filters.type }), ...(filters.payment && { payment: filters.payment }), ...(filters.from && { from: filters.from }), ...(filters.to && { to: filters.to }), page: String(page) })
     return `/${lang}/admin/orders?${sp}`
   }
 
   return (
     <main id="main-content" className="space-y-4">
       <h1 className="text-2xl font-extrabold sm:text-2xl lg:text-3xl">{t.title}</h1>
-      <form className="grid gap-2 rounded-2xl border bg-background p-3 sm:grid-cols-[1fr_auto_auto_auto_auto]" method="get">
+      <form className="grid gap-2 rounded-2xl border bg-background p-3 sm:grid-cols-3 xl:grid-cols-[1fr_auto_auto_auto_auto_auto_auto]" method="get">
         <Input name="q" defaultValue={filters.q} placeholder={t.search} aria-label={t.search} />
         <select name="status" defaultValue={filters.status} aria-label={t.status} className="h-9 rounded-md border bg-background px-3 text-sm">
           <option value="">{t.allStatuses}</option>
           {(Object.keys(dict.enums.orderStatus) as (keyof typeof dict.enums.orderStatus)[]).map((s) => (
             <option key={s} value={s}>
               {dict.enums.orderStatus[s]}
+            </option>
+          ))}
+        </select>
+        <select name="type" defaultValue={filters.type} aria-label={t.type} className="h-9 rounded-md border bg-background px-3 text-sm">
+          <option value="">{t.allTypes}</option>
+          {(Object.keys(dict.enums.fulfillment) as (keyof typeof dict.enums.fulfillment)[]).map((s) => (
+            <option key={s} value={s}>
+              {dict.enums.fulfillment[s]}
+            </option>
+          ))}
+        </select>
+        <select name="payment" defaultValue={filters.payment} aria-label={t.payment} className="h-9 rounded-md border bg-background px-3 text-sm">
+          <option value="">{t.allPayments}</option>
+          {(Object.keys(dict.enums.paymentStatus) as (keyof typeof dict.enums.paymentStatus)[]).map((s) => (
+            <option key={s} value={s}>
+              {dict.enums.paymentStatus[s]}
             </option>
           ))}
         </select>
@@ -56,6 +72,7 @@ export function OrdersContent({
           <TableHeader>
             <TableRow>
               <TableHead className="text-start">{t.number}</TableHead>
+              <TableHead className="text-start">{t.invoice}</TableHead>
               <TableHead className="text-start">{t.date}</TableHead>
               <TableHead className="text-start">{t.customer}</TableHead>
               <TableHead className="text-start">{t.status}</TableHead>
@@ -66,7 +83,7 @@ export function OrdersContent({
           <TableBody>
             {result.rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center">
+                <TableCell colSpan={7} className="py-10 text-center">
                   {t.noOrders}
                 </TableCell>
               </TableRow>
@@ -78,6 +95,7 @@ export function OrdersContent({
                       {/* i18n-exempt — order number token */}#{o.number}
                     </Link>
                   </TableCell>
+                  <TableCell className="tabular-nums">{o.invoiceNumber ?? "—"}</TableCell>
                   <TableCell className="whitespace-nowrap">{fmt.format(o.createdAt)}</TableCell>
                   <TableCell>
                     {o.customerName || dict.cashier.walkIn}

@@ -157,7 +157,7 @@ export async function createPosOrderCore(
       note: data.note || null,
       lines: resolved.lines,
       totals,
-      payment: { method: data.method, ...(cashNow ? { paid: { recordedById: actorUserId(actor), reference: null } } : {}) },
+      payment: { method: data.method, ...(cashNow ? { paid: { recordedById: actorUserId(actor), reference: null, tendered: data.tendered ?? null } } : {}) },
       actorId: actorUserId(actor),
       deviceId: actorDeviceId(actor),
       offlineTicket: offline?.ticket ?? null,
@@ -176,8 +176,7 @@ export async function createPosOrderCore(
       console.error("[createPosOrder] prompt failed", error)
     }
   }
-  const change = cashNow ? Math.max(0, (data.tendered ?? 0) - totals.total) : null
-  const result = await loadPosResult(order.id, locale, change)
+  const result = await loadPosResult(order.id, locale)
   return result ? ok(result) : fail("GENERIC")
 }
 
@@ -227,7 +226,7 @@ export async function takeCashCore(actor: PosActor, input: unknown): Promise<Act
     await tx.payment.updateMany({
       where: { orderId, status: "PENDING" },
       data: cashNow
-        ? { method: "CASH", status: "PAID", paidAt: now, recordedById: userId, provider: null, shiftId: await openShiftId(tx, userId) }
+        ? { method: "CASH", status: "PAID", paidAt: now, tendered: tendered ?? null, recordedById: userId, provider: null, shiftId: await openShiftId(tx, userId) }
         : { method: "CASH" },
     })
     await tx.orderStatusHistory.create({
@@ -244,7 +243,7 @@ export async function takeCashCore(actor: PosActor, input: unknown): Promise<Act
     // MTN got there first: it's paid and already in the kitchen.
     return current ? ok(current) : fail("NOT_FOUND")
   }
-  const result = await loadPosResult(orderId, locale, cashNow ? (tendered ?? 0) - order.total : null)
+  const result = await loadPosResult(orderId, locale)
   return result ? ok(result) : fail("GENERIC")
 }
 

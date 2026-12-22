@@ -309,7 +309,32 @@
     "approveCancel": "موافقة",
     "rejectCancel": "رفض",
     "cancelApproved": "تمت الموافقة على الإلغاء",
-    "cancelRejected": "رُفض الطلب"
+    "cancelRejected": "رُفض الطلب",
+    "receipt": "الإيصال",
+    "before": "قبلها: {status}",
+    "by": "بواسطة {name}",
+    "nextStep": "التالي: {action} · {who}",
+    "who": {
+      "RIDER": "السائق",
+      "CUSTOMER": "الزبون"
+    },
+    "pay": "الدفع",
+    "views": {
+      "label": "طرق عرض الطلبات",
+      "active": "النشطة",
+      "dispatch": "التوصيل",
+      "past": "الطلبات السابقة"
+    },
+    "awaiting": "بانتظار دفع MoMo",
+    "awaitingHint": "تنتقل إلى المطبخ بعد تأكيد MTN.",
+    "dispatchView": {
+      "title": "التوصيل",
+      "awaiting": "جاهزة للخروج",
+      "onTheWay": "في الطريق",
+      "coming": "قيد التحضير",
+      "done": "انتهت اليوم",
+      "empty": "لا يوجد شيء هنا."
+    }
   },
   "kitchen": {
     "title": "المطبخ",
@@ -356,7 +381,27 @@
     "receiptThanks": "شكرًا لكم!",
     "receiptPaid": "مدفوع",
     "receiptUnpaid": "يُدفع عند التوصيل",
-    "changeLabel": "الباقي"
+    "changeLabel": "الباقي",
+    "views": {
+      "label": "طريقة عرض القائمة",
+      "COMPACT": "مختصر",
+      "LARGE": "كبير",
+      "DETAILED": "مفصل"
+    },
+    "search": "ابحث في القائمة",
+    "availableOnly": "المتوفر فقط",
+    "noMatch": "لا توجد نتائج.",
+    "available": "متوفر",
+    "categories": "الأقسام",
+    "printKitchen": "اطبع تذكرة المطبخ",
+    "known": {
+      "new": "زبون جديد",
+      "orders": "الطلبات المدفوعة: {count}",
+      "last": "آخر طلب {date}",
+      "favourites": "يطلب عادة: {items}",
+      "addresses": "عناوين سابقة",
+      "edit": "تعديل البيانات"
+    }
   },
   "admin": {
     "title": "الإدارة",
@@ -374,7 +419,8 @@
       "approvals": "الموافقات",
       "audit": "سجل النشاط",
       "shifts": "الورديات",
-      "reports": "التقارير"
+      "reports": "التقارير",
+      "customers": "الزبائن"
     },
     "settings": {
       "title": "إعدادات المطعم",
@@ -476,7 +522,13 @@
       "byCustomer": "العميل",
       "previous": "السابق",
       "next": "التالي",
-      "page": "صفحة {page}"
+      "page": "صفحة {page}",
+      "invoice": "الفاتورة",
+      "type": "نوع الطلب",
+      "allTypes": "كل الأنواع",
+      "allPayments": "كل المدفوعات",
+      "recordedBy": "سجلها {name}",
+      "profile": "ملف الزبون"
     },
     "staff": {
       "title": "الموظفون",
@@ -570,7 +622,8 @@
         "device": "الأجهزة",
         "rider": "السائقون",
         "table": "الطاولات",
-        "shift": "الورديات"
+        "shift": "الورديات",
+        "customer": "الزبائن"
       },
       "actions": {
         "menu_item_create": "أُضيف صنف",
@@ -603,7 +656,8 @@
         "shift_close": "عُدّ الدرج",
         "shift_approve": "تمت الموافقة على وردية",
         "shift_adjust": "سُوّيت وردية",
-        "shift_receive": "استُلم نقد في درج"
+        "shift_receive": "استُلم نقد في درج",
+        "customer_update": "تغيير بيانات الزبون"
       }
     },
     "reports": {
@@ -871,5 +925,68 @@
     "adjust": "إضافة تسوية",
     "adjustHint": "يغيّر المبلغ المتوقع. استخدم علامة الناقص لخفضه.",
     "ownShift": "يجب أن يوافق شخص آخر على هذه."
+  },
+  "receipt": {
+    "title": "الإيصال",
+    "back": "العودة إلى الطلبات",
+    "copyLabel": "النسخة",
+    "copies": {
+      "customer": "إيصال الزبون",
+      "kitchen": "تذكرة المطبخ",
+      "internal": "نسخة داخلية"
+    },
+    "invoice": "فاتورة رقم {number}",
+    "cashier": "أمين الصندوق",
+    "customer": "الزبون",
+    "phone": "الهاتف",
+    "address": "العنوان",
+    "note": "ملاحظة",
+    "subtotal": "المجموع الفرعي",
+    "received": "المستلم",
+    "toPay": "مطلوب الدفع",
+    "cancelled": "ملغي",
+    "status": "حالة الطلب"
+  },
+  "customers": {
+    "title": "الزبائن",
+    "hint": "الزبون هو رقم هاتف. الأرقام تحسب الطلبات المدفوعة فقط.",
+    "search": "الاسم أو الهاتف",
+    "empty": "لا يوجد زبائن مطابقون.",
+    "segments": {
+      "ALL": "الكل",
+      "NEW": "جدد",
+      "RETURNING": "عائدون",
+      "FREQUENT": "متكررون",
+      "TOP": "الأعلى إنفاقاً",
+      "INACTIVE": "غير نشطين"
+    },
+    "segmentHint": {
+      "ALL": "كل من أعطى رقم هاتف.",
+      "NEW": "أول طلب مدفوع خلال آخر {days} يوماً.",
+      "RETURNING": "طلبان مدفوعان أو أكثر.",
+      "FREQUENT": "{orders} طلبات مدفوعة أو أكثر خلال آخر {days} يوماً.",
+      "TOP": "كل من دفع، الأعلى أولاً.",
+      "INACTIVE": "لا طلبات منذ أكثر من {days} يوماً."
+    },
+    "retention": "{percent}% من الزبائن الذين دفعوا عادوا",
+    "name": "الاسم",
+    "phone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "comments": "ملاحظات",
+    "preferences": "التفضيلات",
+    "orders": "الطلبات المدفوعة",
+    "spent": "إجمالي الإنفاق",
+    "average": "متوسط الطلب",
+    "last": "آخر طلب",
+    "since": "زبون منذ",
+    "usually": "عادة",
+    "usualTime": "{type}، حوالي {hour}",
+    "favourites": "المفضلة",
+    "addresses": "عناوين التوصيل",
+    "history": "سجل الطلبات",
+    "details": "البيانات",
+    "id": "رقم الزبون",
+    "unnamed": "بدون اسم",
+    "edited": "تم تحديث بيانات الزبون"
   }
 }

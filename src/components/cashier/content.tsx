@@ -15,7 +15,9 @@ import { cn } from "@/lib/utils"
 
 import { fetchCashierQueue } from "./actions"
 import { OrderCard } from "./order-card"
+import { Awaiting } from "./awaiting"
 import { InboxLink } from "./inbox/inbox-link"
+import { OrderViews } from "./order-views"
 import type { CashierOrder, RiderOption } from "./types"
 
 type Column = { key: OrderStatus | "DONE"; statuses: OrderStatus[] }
@@ -38,6 +40,7 @@ export function CashierContent({ lang, initial, riders = [], role }: { lang: Loc
   const { orders, offline, fresh, acknowledge, refresh } = useLiveQueue(initial, () => fetchCashierQueue(lang), {
     waiting: (list) => list.filter((o) => o.status === "NEW").length,
     remind: true,
+    pending: (o) => o.status === "AWAITING_PAYMENT",
   })
   const [tab, setTab] = useState<Column["key"]>("NEW")
 
@@ -57,6 +60,9 @@ export function CashierContent({ lang, initial, riders = [], role }: { lang: Loc
           <LiveBadge offline={offline} />
         </div>
       </div>
+
+      <OrderViews lang={lang} role={role} active="active" />
+      <Awaiting orders={orders.filter((o) => o.status === "AWAITING_PAYMENT")} now={now} />
 
       {/* Phone tabs */}
       <div role="tablist" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden">

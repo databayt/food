@@ -5,7 +5,7 @@ import { fail, ok, type ActionResponse } from "@/lib/action-response"
 import { audit, staffActor } from "@/lib/audit"
 import { getStaffSession } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { ALL_ROLES, rolesWith } from "@/lib/permissions"
+import { ALL_ROLES, can, rolesWith } from "@/lib/permissions"
 import { openShiftId, refundShiftId } from "@/lib/pos/shift"
 import { decideCancellation, requestCancellation } from "@/lib/pos/cancellation"
 import { changeOrderStatus } from "@/lib/pos/status"
@@ -35,7 +35,14 @@ async function limited(userId: string): Promise<boolean> {
 export async function fetchCashierQueue(locale: string): Promise<ActionResponse<CashierOrder[]>> {
   const session = await getStaffSession(ROUTE_ROLES.queue)
   if (!session) return fail("FORBIDDEN")
-  return fetchQueue(toLocale(locale))
+  return fetchQueue(toLocale(locale), { awaiting: can(session.user.role, "payment.record") })
+}
+
+/** Deliveries only, for the dispatch screen. */
+export async function fetchDispatchQueue(locale: string): Promise<ActionResponse<CashierOrder[]>> {
+  const session = await getStaffSession(ROUTE_ROLES.dispatch)
+  if (!session) return fail("FORBIDDEN")
+  return fetchQueue(toLocale(locale), { fulfillment: "DELIVERY" })
 }
 
 /**

@@ -44,6 +44,11 @@ model Customer {
   id          String   @id @default(cuid())
   phone       String   @unique // E.164, e.g. +250794000095
   name        String
+  email       String?
+  /// What staff should know, e.g. "call at the gate".
+  comments    String?
+  /// How they like it, e.g. "no onions".
+  preferences String?
   lastOrderAt DateTime @default(now())
   createdAt   DateTime @default(now())
 
@@ -56,6 +61,9 @@ model Order {
   id             String          @id @default(cuid())
   /// Human-friendly number shown as "#1042". Sequence restarts at 1001.
   number         Int             @unique @default(autoincrement())
+  /// Given by the database (trigger "orders_invoice") the moment the order is
+  /// placed, whichever code placed it. Never set it here. Null = no sale.
+  invoiceNumber  Int?            @unique
   /// Unguessable token for the guest tracking URL.
   publicToken    String          @unique
   /// Client-generated per checkout attempt; a retry returns the same order.
@@ -121,6 +129,7 @@ model Order {
 
   @@index([status, createdAt])
   @@index([customerPhone])
+  @@index([customerId])
   @@index([createdAt])
   @@index([tableId])
   @@index([riderId])
@@ -170,6 +179,8 @@ model Payment {
   method        PaymentMethod
   status        PaymentStatus @default(PENDING)
   amount        Int
+  /// Cash handed over at the counter, so a reprint shows the change. Null = not recorded.
+  tendered      Int?
   reference     String?
   /// Set when a provider confirmed the money (e.g. "MTN_MOMO"); null = cashier.
   provider      String?

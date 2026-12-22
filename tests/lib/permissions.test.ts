@@ -16,6 +16,15 @@ describe("permissions", () => {
     for (const p of ["staff.manage", "settings.manage", "devices.manage", "audit.view", "reports.view"] as const) expect(can("MANAGER", p)).toBe(false)
   })
 
+  it("lets the counter recognise and correct customers, but not see their spending", () => {
+    for (const p of ["customers.lookup", "customers.edit", "receipt.print"] as const) expect(can("CASHIER", p)).toBe(true)
+    expect(can("CASHIER", "customers.view")).toBe(false)
+    expect(can("MANAGER", "customers.view")).toBe(true)
+    for (const role of ["KITCHEN", "DISPATCHER", "WAITER"] as const) for (const p of PERMISSIONS.filter((x) => /^customers|^receipt/.test(x))) expect(can(role, p), `${role} ${p}`).toBe(false)
+    // Nobody deletes a customer or an invoice: there is no such permission to give.
+    expect(PERMISSIONS.filter((p) => /delete/.test(p))).toEqual([])
+  })
+
   it("gives nobody anything without a role", () => {
     for (const p of PERMISSIONS) expect(can(undefined, p)).toBe(false)
   })

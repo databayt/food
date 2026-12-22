@@ -1,6 +1,6 @@
 import "server-only"
 
-import type { Prisma } from "@/generated/prisma/client"
+import type { FulfillmentType, Prisma } from "@/generated/prisma/client"
 import type { Locale } from "@/components/internationalization/config"
 import { db } from "@/lib/db"
 import { snapshotName } from "@/lib/order/localize"
@@ -54,17 +54,22 @@ export const cashierOrderSelect = {
   cancelReason: true,
   cancellationRequests: { where: { status: "PENDING" }, take: 1, select: { id: true, reason: true, requestedByName: true } },
   payment: { select: { method: true, status: true, reference: true, provider: true } },
+  history: { where: { event: "STATUS" }, orderBy: { createdAt: "desc" }, take: 1, select: { from: true, note: true, actor: { select: { name: true } } } },
   items: itemSelect,
 } as const
 
 type CashierOrderRow = Prisma.OrderGetPayload<{ select: typeof cashierOrderSelect }>
 
 export function toCashierOrder(o: CashierOrderRow, locale: Locale): CashierOrder {
-  const { rider, cancellationRequests, ...rest } = o
+  const { rider, cancellationRequests, history, ...rest } = o
+  const last = history[0]
   const request = cancellationRequests[0]
   return {
     ...rest,
     riderName: rider?.name ?? null,
+    previous: last?.from ?? null,
+    // A till has no person: its name is at the start of the note (lib/pos/actor.ts).
+    lastBy: last?.actor?.name ?? last?.note?.match(/^device:(.+?)(?: · |$)/)?.[1] ?? null,
     cancelRequest: request ? { id: request.id, reason: request.reason, by: request.requestedByName } : null,
     createdAt: o.createdAt.toISOString(),
     placedAt: (o.placedAt ?? o.createdAt).toISOString(),
@@ -80,16 +85,20 @@ export async function getCashierOrder(id: string, locale: Locale): Promise<Cashi
 
 /**
  * Active orders (oldest first) plus today's completed/cancelled ones. Only
- * PLACED orders: a MoMo order waiting for its PIN (or one never paid) is not
- * the cashier's business.
+ * PLACED orders, unless `awaiting` also asks for the MoMo ones still waiting
+ * for a PIN: the web queue lists those apart, with nothing to do on them.
  */
-export async function getCashierQueue(locale: Locale): Promise<CashierOrder[]> {
+export async function getCashierQueue(
+  locale: Locale,
+  { awaiting = false, fulfillment }: { awaiting?: boolean; fulfillment?: FulfillmentType } = {}
+): Promise<CashierOrder[]> {
   const orders = await db.order.findMany({
     where: {
-      placedAt: { not: null },
+      ...(fulfillment ? { fulfillment } : {}),
       OR: [
-        { status: { in: [...ACTIVE_STATUSES] } },
-        { status: { in: [...TERMINAL_STATUSES] }, updatedAt: { gte: startOfTodayKigali() } },
+        { placedAt: { not: null }, status: { in: [...ACTIVE_STATUSES] } },
+        { placedAt: { not: null }, status: { in: [...TERMINAL_STATUSES] }, updatedAt: { gte: startOfTodayKigali() } },
+        ...(awaiting ? [{ status: "AWAITING_PAYMENT" as const }] : []),
       ],
     },
     orderBy: { placedAt: "asc" },

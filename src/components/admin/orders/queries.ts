@@ -1,6 +1,6 @@
 import "server-only"
 
-import type { OrderStatus, Prisma } from "@/generated/prisma/client"
+import type { FulfillmentType, OrderStatus, PaymentStatus, Prisma } from "@/generated/prisma/client"
 
 import type { Locale } from "@/components/internationalization/config"
 import { db } from "@/lib/db"
@@ -10,9 +10,11 @@ import { kigaliDayStart } from "@/lib/site"
 
 export const PAGE_SIZE = 25
 const STATUSES: OrderStatus[] = ["AWAITING_PAYMENT", "NEW", "CONFIRMED", "PREPARING", "READY", "COMPLETED", "CANCELLED"]
+const TYPES: FulfillmentType[] = ["PICKUP", "DELIVERY", "DINE_IN"]
+const PAYMENTS: PaymentStatus[] = ["PENDING", "PAID", "REFUNDED"]
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 
-export type OrderFilters = { q: string; status: OrderStatus | ""; from: string; to: string; page: number }
+export type OrderFilters = { q: string; status: OrderStatus | ""; type: FulfillmentType | ""; payment: PaymentStatus | ""; from: string; to: string; page: number }
 
 export function parseFilters(sp: Record<string, string | string[] | undefined>): OrderFilters {
   const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string).trim().slice(0, 60) : "")
@@ -20,6 +22,8 @@ export function parseFilters(sp: Record<string, string | string[] | undefined>):
   return {
     q: str("q"),
     status: STATUSES.includes(status) ? status : "",
+    type: TYPES.find((t) => t === sp.type) ?? "",
+    payment: PAYMENTS.find((p) => p === sp.payment) ?? "",
     from: DATE.test(str("from")) ? str("from") : "",
     to: DATE.test(str("to")) ? str("to") : "",
     page: Math.max(1, Math.min(1000, Number.parseInt(str("page") || "1", 10) || 1)),
@@ -29,6 +33,8 @@ export function parseFilters(sp: Record<string, string | string[] | undefined>):
 export async function searchOrders(f: OrderFilters) {
   const where: Prisma.OrderWhereInput = {}
   if (f.status) where.status = f.status
+  if (f.type) where.fulfillment = f.type
+  if (f.payment) where.payment = { status: f.payment }
   if (f.from || f.to) {
     where.createdAt = {
       ...(f.from ? { gte: kigaliDayStart(f.from) } : {}),
@@ -41,7 +47,7 @@ export async function searchOrders(f: OrderFilters) {
     where.OR = [
       { customerName: { contains: f.q, mode: "insensitive" } },
       ...(phone ? [{ customerPhone: phone }] : []),
-      ...(/^\d{1,9}$/.test(digits) ? [{ number: Number(digits) }] : []),
+      ...(/^\d{1,9}$/.test(digits) ? [{ number: Number(digits) }, { invoiceNumber: Number(digits) }] : []),
     ]
   }
   const [rows, total] = await Promise.all([
@@ -53,6 +59,7 @@ export async function searchOrders(f: OrderFilters) {
       select: {
         id: true,
         number: true,
+        invoiceNumber: true,
         createdAt: true,
         customerName: true,
         status: true,
