@@ -10,6 +10,8 @@ export function Elapsed({ since, now, className }: { since: string; now: number;
   const minutes = Math.max(0, Math.floor((now - new Date(since).getTime()) / 60_000))
   return (
     <span
+      // The minute can turn between server and browser; a mismatch would rebuild the page and swallow a tap.
+      suppressHydrationWarning
       className={cn(
         "tabular-nums",
         minutes >= 30 ? "font-semibold text-destructive" : minutes >= 15 ? "font-semibold text-amber-600" : "text-muted-foreground",

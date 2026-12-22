@@ -184,3 +184,19 @@ test("@desktop past orders filter, customer figures match, and a cashier sees ne
     await expect(cashier).toHaveURL(/\/en\/cashier$/)
   }
 })
+
+test("@desktop a minute turning over while the queue loads doesn't rebuild the page", async ({ browser }) => {
+  const id = `e2e-clock-${Date.now()}`
+  const placedAt = new Date(Date.now() - 10 * 60_000)
+  await db.order.create({
+    data: { publicToken: id, idempotencyKey: id, customerName: testCustomer("Clock"), fulfillment: "PICKUP", status: "CONFIRMED", placedAt, subtotal: 100, total: 100 },
+  })
+  const page = await staffPage(browser, "cashier")
+  const errors: string[] = []
+  page.on("pageerror", (e) => errors.push(e.message))
+  await page.clock.setFixedTime(new Date(Date.now() + 3 * 60_000))
+  await page.goto("/en/cashier")
+  await page.getByTestId("orders-view-dispatch").click()
+  await page.waitForURL("**/cashier/dispatch")
+  expect(errors.filter((e) => /hydrat/i.test(e))).toEqual([])
+})
