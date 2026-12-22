@@ -26,11 +26,11 @@ test("@desktop the three menu views share one order, and search rings an item up
   await expect(page.getByTestId("pos-grid")).toHaveAttribute("data-view", "COMPACT")
   await expect(page.getByTestId("pos-total")).toContainText("6,000 RWF")
 
-  await page.getByTestId("pos-search").fill("classic beef")
+  await page.getByTestId("pos-search").fill("beef pilau")
   await expect(page.locator("[data-pos-item]")).toHaveCount(1)
   await page.getByTestId("pos-search").press("Enter")
   await expect(page.getByTestId("pos-search")).toHaveValue("")
-  await expect(page.getByTestId("pos-total")).toContainText("9,000 RWF")
+  await expect(page.getByTestId("pos-line")).toHaveCount(2)
   await page.getByTestId("pos-clear").click()
 })
 

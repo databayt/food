@@ -27,7 +27,7 @@ export function OrderViews({ lang, role, active }: { lang: Locale; role: UserRol
           href={`/${lang}${v.href}`}
           aria-current={v.key === active ? "page" : undefined}
           className={cn(
-            "flex h-10 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-4 text-sm font-semibold",
+            "flex min-h-10 min-w-0 flex-1 items-center justify-center rounded-lg px-2 text-center text-sm font-semibold leading-tight sm:whitespace-nowrap sm:px-4",
             v.key === active ? "bg-background text-foreground shadow-xs" : "text-muted-foreground"
           )}
           data-testid={`orders-view-${v.key}`}

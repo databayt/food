@@ -81,10 +81,10 @@ export function MenuGrid({
                           {i > 0 && ", "}
                           <bdi>{o.name}</bdi>
                           {o.price > 0 && (
-                            <>
+                            <span className="whitespace-nowrap">
                               {" +"}
                               <Price amount={o.price} />
-                            </>
+                            </span>
                           )}
                         </span>
                       ))}

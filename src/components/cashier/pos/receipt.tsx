@@ -58,7 +58,7 @@ export function Receipt({
 
   return (
     <div
-      className={cn("pos-receipt text-start text-[12px] leading-snug text-black", preview ? "block" : "hidden print:block")}
+      className={cn("pos-receipt text-start text-[12px] leading-snug text-black [&_*]:text-black", preview ? "block" : "hidden print:block")}
       aria-hidden={preview ? undefined : true}
       data-testid="receipt"
       data-copy={copy}
@@ -80,9 +80,7 @@ export function Receipt({
       {result.status === "CANCELLED" && <p className="my-1 border-2 border-black text-center text-[15px] font-bold">{t?.cancelled ?? "CANCELLED"}</p>}
       <p className={cn("mt-2 flex justify-between gap-2 border-t border-dashed border-black pt-1 font-bold", kitchen && "text-[18px]")}>
         <span>{interpolate(dict?.track?.title ?? "Order #{number}", { number: r.number })}</span>
-        <span dir="ltr" className="text-[12px]">
-          {when}
-        </span>
+        <bdi className="text-[12px]">{when}</bdi>
       </p>
       {!kitchen && r.invoiceNumber !== null && <p data-testid="receipt-invoice">{interpolate(t?.invoice ?? "Invoice no. {number}", { number: r.invoiceNumber })}</p>}
       {r.tableLabel && <p className="text-[15px] font-bold">{interpolate(dict?.order?.tableChip ?? "Table {label}", { label: r.tableLabel })}</p>}

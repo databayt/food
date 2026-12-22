@@ -76,12 +76,48 @@ report that can disagree with the money. The code is `src/lib/sales/` (`period.t
 - **Cashier** is whoever recorded the payment. MoMo prompts, riders and paired tills have none.
 - **Customers** are phone numbers. New means their first paid order is in the period.
 
+## Phase 4: till, order views, receipts, customers (#9)
+
+**Till.** The menu shows as Compact (most products), Large (touch) or Detailed (description, options, availability). The choice is kept
+per browser, apart from the order, so switching never touches it. Search looks through the whole menu; Enter adds the only match.
+
+**Orders.** Three views: Active (the queue), Dispatch (`/cashier/dispatch`, deliveries only) and Past orders (Admin → Order history, for
+those with `orders.history`). A card names the status before, who moved the order, and what comes next and whose job it is. MoMo orders
+still waiting for a PIN are listed apart in the web queue: nobody can act on them, and they chime only once paid.
+Who is responsible, and who may move an order, are both in `src/lib/order/status.ts`. That is configuration in code, not a settings screen.
+
+**Invoice numbers** are given by the database (trigger `orders_invoice`) when an order is placed, because five places in the code place
+orders. The number, the amounts and the lines sold can't be changed afterwards, not even with SQL. A cancelled order keeps its number and
+its receipt says CANCELLED. An order never paid, or paid only after it was cancelled, has none. Numbers are unique and rise, but **may
+skip one** if an order fails while being saved. They are not a tax authority's (EBM) numbers. Orders from before were numbered in the
+order they were placed.
+
+**Receipts** come in three copies from one builder (`loadPosResult`): customer, kitchen (no phone, address or money) and internal. The
+counter can reprint open orders and today's; older ones need `orders.history`. Cash handed over is stored from now on, so a reprint shows
+the change. The restaurant's name, address and phone are today's, not those of the day of sale.
+
+**Customers** are phone numbers. Typing one at the till brings up the name, usual items, past addresses, preferences and comments.
+
+| | Cashier | Manager, Admin, Owner |
+| --- | --- | --- |
+| Recognise, correct details (logged) | Yes | Yes |
+| Spending, groups, full profile | No | Yes |
+| Delete | Nobody | Nobody |
+
+- An order no longer renames a customer: before, anyone who typed a number at checkout could, and a till order without a name erased it.
+- Figures count paid orders and leave refunded ones out. They are worked out each time, never stored.
+- Groups (`src/lib/customers.ts`) are our starting point, not the restaurant's: new = first paid order in 30 days, frequent = 5 in 90
+  days, inactive = none for 60 days.
+
+**Not in this phase:** discounts (nobody has said who may give one, or how much), tax lines, dine-in orders at the till (guests order from the table's
+QR code), split payments, and the new views on the desktop till, which only gains the invoice number on its receipt.
+
 ## Roadmap
 
 1. Control: roles, approvals, activity log (this phase).
 2. Shifts and cash: done, described above.
 3. Reports: done, described above. Inventory figures and profit join in phase 5, automatic reports in phase 6.
-4. Till and floor: three POS views, dispatch and past-order views, invoice numbers and receipts, customer profiles.
+4. Till and floor: done, described above.
 5. Inventory: items, recipes, deduction, alerts, automatic availability.
 6. Automation and notifications.
 
@@ -91,9 +127,12 @@ report that can disagree with the money. The code is `src/lib/sales/` (`period.t
 - **VAT and EBM.** Receipts show no tax until this is answered.
 - **When stock is deducted** (at confirmation or completion), before phase 5.
 - **Whether managers see financial reports.** Today only owners and admins do (`reports.view`).
+- **Discounts.** Who may give one, and up to how much.
+- **When a customer counts as frequent or inactive** (see phase 4).
 - **When the business day ends.** Reports use midnight; a restaurant that closes later may want another hour.
 
 ## Deploy order
 
-The code needs the new tables, so migrate **both** production databases before deploying. They only add, so the version
-running today keeps working after them. Both migrations (roles and shifts) were rehearsed on 2026-12-22 on a copy of both databases.
+The code needs the new tables, so migrate **both** production databases before deploying. They only add (and number past orders), so the version
+running today keeps working after them. All four migrations (roles, shifts, invoices and
+customers, index) were rehearsed on 2026-12-22 on a copy of both databases.

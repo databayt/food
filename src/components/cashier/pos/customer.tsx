@@ -19,7 +19,7 @@ import { useTicket } from "./use-ticket"
 export type Found = { phone: string; customer: KnownCustomer | null }
 
 /**
- * Recognise the caller. A complete number is looked up once as it is typed;
+ * Recognise the caller. A complete number is looked up as it is typed;
  * the answer is used only if that number is still in the field.
  */
 export function useCustomerLookup(lang: Locale) {
@@ -28,25 +28,24 @@ export function useCustomerLookup(lang: Locale) {
   const filled = useRef<string | null>(null)
   const current = () => normalizeRwandaPhone(useTicket.getState().phone)
 
-  const fill = (customer: KnownCustomer | null) => {
-    const ticket = useTicket.getState()
-    if (!customer?.name || (ticket.name && ticket.name !== filled.current)) return
-    ticket.setField("name", customer.name)
-    filled.current = customer.name
-  }
-
   const lookup = async (raw: string, force = false) => {
     const phone = normalizeRwandaPhone(raw)
-    // The same person again, on a new ticket.
-    if (phone && found?.phone === phone && !force) return fill(found.customer)
-    if (filled.current !== null && useTicket.getState().name === filled.current && !force) useTicket.getState().setField("name", "")
-    if (!force) filled.current = null
-    if (!phone) return setFound(null)
+    if (!force) {
+      // Never answer from the last ticket: that sale may have been this customer's first.
+      setFound(null)
+      if (filled.current !== null && useTicket.getState().name === filled.current) useTicket.getState().setField("name", "")
+      filled.current = null
+    }
+    if (!phone) return
     try {
       const res = await lookupCustomer({ phone, locale: lang })
       if (!res.success || current() !== phone) return
       setFound({ phone, customer: res.data })
-      fill(res.data)
+      const ticket = useTicket.getState()
+      // Being charged: a change now would drop the key that stops a retry charging twice.
+      if (!res.data?.name || ticket.chargeKey || (ticket.name && ticket.name !== filled.current)) return
+      ticket.setField("name", res.data.name)
+      filled.current = res.data.name
     } catch {
       // Offline: selling goes on without the card.
     }
