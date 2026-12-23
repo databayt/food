@@ -38,7 +38,8 @@ export default async function CheckoutPage({ params }: PageProps<"/[lang]/order/
           momoApi: r.momoEnabled && isMomoApiConfigured(),
         }}
       />
-      <p className="px-4 pb-8 text-center">
+      {/* Clear of the payment bar, which is fixed to the bottom. */}
+      <p className="px-4 pb-40 text-center">
         <ReportIssue />
       </p>
     </>

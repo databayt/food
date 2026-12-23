@@ -4,7 +4,7 @@ import { writeFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
 
 import { generateTrackingToken } from "../../src/lib/order/token"
-import { db, staffPage, testCustomer } from "./helpers"
+import { addBurgerWithCheese, db, goToCheckout, staffPage, testCustomer } from "./helpers"
 
 /**
  * "Report an issue" against a report service of our own: the real one files a public GitHub issue.
@@ -100,5 +100,20 @@ test.describe.serial("@desktop report an issue", () => {
     }
     expect(received.map((r) => r.route)).toEqual(["/en/login", "/en/order/checkout", "/en/track/[id]", "/en/r/[id]", "/en/track/[id]", "/en/r/[id]"])
     expect(JSON.stringify(received)).not.toMatch(new RegExp(`${publicToken}|${riderToken}`))
+  })
+
+  test("at checkout on a phone, it stays clear of the payment bar", async ({ browser }) => {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 740 } })).newPage()
+    await page.goto("/en/order")
+    await addBurgerWithCheese(page)
+    await goToCheckout(page)
+    await expect(page.getByTestId("place-order")).toBeVisible()
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      const [link, bar] = await Promise.all([page.getByTestId("report-issue").boundingBox(), page.getByTestId("place-order").boundingBox()])
+      expect(link!.y + link!.height).toBeLessThan(bar!.y)
+    }).toPass({ timeout: 10_000 })
+    if (process.env.E2E_REPORT_SHOT) await page.screenshot({ path: process.env.E2E_REPORT_SHOT })
+    await page.context().close()
   })
 })
