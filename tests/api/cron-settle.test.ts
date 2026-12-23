@@ -14,6 +14,7 @@ vi.mock("@/lib/db", () => ({
       count: vi.fn(async () => state.pendingCounts.shift() ?? 0),
     },
     order: { count: vi.fn(async () => state.awaitingCounts.shift() ?? 0) },
+    jobRun: { upsert: vi.fn(async () => { throw new Error("a note that fails must not fail the job") }) },
     $queryRaw: vi.fn(async () => [{ done: 2 }]),
   },
 }))

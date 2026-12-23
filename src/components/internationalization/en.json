@@ -423,7 +423,8 @@
       "shifts": "Shifts",
       "reports": "Reports",
       "customers": "Customers",
-      "stock": "Stock"
+      "stock": "Stock",
+      "notifications": "Notifications"
     },
     "settings": {
       "title": "Restaurant settings",
@@ -1037,7 +1038,8 @@
     "STOCK_LINES_REQUIRED": "Add at least one item.",
     "STOCK_DUPLICATE": "Each ingredient can be listed once.",
     "HOURS_INVALID": "Fill in both hours, and make them different.",
-    "DATE_INVALID": "Enter a valid date."
+    "DATE_INVALID": "Enter a valid date.",
+    "WHATSAPP_NOT_SENT": "WhatsApp could not send it. Check that the restaurant’s phone is connected, then try again."
   },
   "pwa": {
     "appDesc": "Order faster. Opens full screen, like an app.",
@@ -1178,5 +1180,131 @@
     "id": "Customer ID",
     "unnamed": "No name",
     "edited": "Customer updated"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "hint": "What needs someone now, and what happened.",
+    "unseen": "Notifications, {count} new",
+    "new": "New",
+    "all": "All",
+    "now": "Needs attention now",
+    "nothingNow": "Nothing needs you right now.",
+    "earlier": "Earlier",
+    "nothingEarlier": "Nothing yet.",
+    "newer": "Newer",
+    "older": "Older",
+    "over": "over since {when}",
+    "openToSee": "Open it to see the amounts.",
+    "offMenu": "Sold out on the menu: {list}",
+    "comma": ", ",
+    "test": "Test from {restaurant}: your alerts will arrive here.",
+    "topics": {
+      "approvals": "Cancellations to approve",
+      "payments": "Money to give back",
+      "shifts": "Closed shifts",
+      "stock": "Stock",
+      "reports": "Reports",
+      "system": "System problems"
+    },
+    "kinds": {
+      "CANCEL_REQUESTED": {
+        "title": "Cancel order #{number}?",
+        "body": "Asked by {name}"
+      },
+      "REFUND_DUE": {
+        "title": "Order #{number} was cancelled but not refunded",
+        "body": "Give back {amount}, then record it on the order."
+      },
+      "PAYMENT_DUPLICATE": {
+        "title": "Order #{number} was paid twice",
+        "body": "The second payment came by MoMo. Give it back."
+      },
+      "SHIFT_CLOSED": {
+        "title": "{name} closed a shift, waiting for approval",
+        "body": "The drawer differs by {difference}"
+      },
+      "STOCK_OUT": {
+        "title": "Out of stock: {name}",
+        "body": "Record the next delivery to bring it back."
+      },
+      "STOCK_LOW": {
+        "title": "Time to reorder: {name}",
+        "body": "{quantity} left"
+      },
+      "STOCK_EXPIRED": {
+        "title": "Expired: {name}",
+        "body": "Check it, and record what you throw away."
+      },
+      "STOCK_EXPIRING": {
+        "title": "Expires soon: {name}",
+        "body": "{quantity} in stock"
+      },
+      "STOCK_MISMATCH": {
+        "title": "Count does not match: {name}",
+        "body": "The records say {quantity}. Count it again."
+      },
+      "STOCK_UNUSUAL": {
+        "title": "Used much more than usual: {name}",
+        "body": "{quantity} left"
+      },
+      "REPORT_DAY": {
+        "title": "Report for {when}",
+        "body": ""
+      },
+      "REPORT_MONTH": {
+        "title": "Report for {when}",
+        "body": ""
+      },
+      "REPORT_YEAR": {
+        "title": "Report for {when}",
+        "body": ""
+      },
+      "STOCK_STUCK": {
+        "title": "Stock was not deducted for some orders",
+        "body": "{count} orders are still waiting. Tell support."
+      },
+      "PAYMENTS_JOB_DOWN": {
+        "title": "The payment check stopped",
+        "body": "MoMo payments may be confirmed late. Tell support."
+      },
+      "WHATSAPP_DOWN": {
+        "title": "WhatsApp is disconnected",
+        "body": "Customers and riders get no messages until the phone is connected again."
+      }
+    },
+    "figures": {
+      "net": "Net sales {amount}",
+      "orders": "Paid orders: {count}",
+      "refunds": "Refunds {amount}",
+      "cancelled": "Cancelled: {count}",
+      "difference": "Drawers differ by {amount}",
+      "top": "Best seller: {name}",
+      "exact": "The drawer matches."
+    },
+    "job": {
+      "ok": "Checked automatically every 5 minutes. Last: {when}",
+      "late": "The automatic check has not run since {when}, so this list may be old. Tell support.",
+      "never": "The automatic check has not run yet.",
+      "failed": "Part of the last automatic check failed. It tries again every 5 minutes."
+    },
+    "alerts": {
+      "title": "My WhatsApp alerts",
+      "hint": "Choose what is sent to your own phone. Nothing is sent until you do.",
+      "unavailable": "This restaurant has no WhatsApp connected, so nothing can be sent yet. You can already save your choice.",
+      "phone": "My WhatsApp number",
+      "language": "Language",
+      "about": "Tell me about",
+      "amounts": "Write the amounts in the message",
+      "amountsHint": "Off, you get a link. Whoever holds the restaurant’s WhatsApp phone can read what it sends.",
+      "test": "Send me a test",
+      "testSent": "Test sent",
+      "lastSent": "Last message sent {when}",
+      "lastFailed": "The last message could not be sent ({when})",
+      "lastUnsure": "The last message may not have arrived ({when})"
+    },
+    "reportHour": {
+      "title": "When reports are ready",
+      "hint": "Yesterday’s report is announced from this hour, Kigali time. Months and years follow on the first day after."
+    }
   }
 }

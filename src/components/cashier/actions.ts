@@ -5,6 +5,7 @@ import { fail, ok, type ActionResponse } from "@/lib/action-response"
 import { audit, staffActor } from "@/lib/audit"
 import { getStaffSession } from "@/lib/auth"
 import { db } from "@/lib/db"
+import { notifySoon } from "@/lib/notifications/run"
 import { ALL_ROLES, can, rolesWith } from "@/lib/permissions"
 import { openShiftId, refundShiftId } from "@/lib/pos/shift"
 import { decideCancellation, requestCancellation } from "@/lib/pos/cancellation"
@@ -179,6 +180,7 @@ export async function refundPayment(input: unknown): Promise<ActionResponse<null
     console.error("[refundPayment] failed", error)
     return fail("GENERIC")
   }
+  notifySoon("people")
   return ok(null)
 }
 

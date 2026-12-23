@@ -8,6 +8,7 @@ import { audit, staffActor } from "@/lib/audit"
 import type { StaffSession } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { isTerminal } from "@/lib/order/status"
+import { notifySoon } from "@/lib/notifications/run"
 import { can, fulfillmentScope } from "@/lib/permissions"
 import { sanitizeInput } from "@/lib/sanitization"
 import { notifyOrderLater, updateForStatus } from "@/lib/whatsapp/order-updates"
@@ -67,6 +68,7 @@ export async function requestCancellation(actor: PosActor, input: unknown): Prom
       })
       return row.id
     })
+    notifySoon("people")
     return ok({ id })
   } catch (error) {
     // openKey is unique: this order already has a request waiting.
@@ -142,5 +144,6 @@ export async function decideCancellation(session: StaffSession, input: unknown):
   // A guest whose order was already handed over doesn't need a "cancelled" message.
   const kind = approve && !isTerminal(order.status) ? updateForStatus("CANCELLED") : null
   if (kind) notifyOrderLater(orderId, kind)
+  notifySoon("people")
   return ok({ status })
 }

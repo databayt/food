@@ -4,6 +4,8 @@ import { db } from "./db"
 
 /** Remove every order and customer created by the e2e suite. */
 export default async function globalTeardown() {
+  // Alerts the suite caused; the real state raises its own again.
+  if (process.env.E2E_STARTED_AT) await db.notification.deleteMany({ where: { createdAt: { gte: new Date(process.env.E2E_STARTED_AT) } } })
   const orders = await db.order.deleteMany({ where: { customerName: { startsWith: "E2E " } } })
   await db.customer.deleteMany({ where: { name: { startsWith: "E2E " }, orders: { none: {} } } })
   // admin.spec.ts rows (items before categories: a category with items can't go).

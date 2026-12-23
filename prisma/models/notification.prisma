@@ -1,0 +1,67 @@
+// What the app tells the people who run the restaurant, and how it reached
+// them. Money, orders and stock stay the only source of truth: a notification
+// points at them and can be thrown away without losing a fact.
+
+/// One thing worth knowing. Who may see it follows from `kind`
+/// (src/lib/notifications/topics.ts), text is written when it is read.
+model Notification {
+  id         String    @id @default(cuid())
+  /// See KINDS in src/lib/notifications/topics.ts.
+  kind       String
+  /// What it is about, e.g. "stock-out:<item id>". Unique, so the same thing is
+  /// never told twice; emptied once it is over, so it can happen again.
+  openKey    String?   @unique
+  /// `openKey` for good, to recognise something that comes back at once.
+  subject    String
+  /// Names and figures for the text, as they were at that moment.
+  data       Json      @default("{}")
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  deliveries NotificationDelivery[]
+
+  @@index([createdAt])
+  @@index([subject, createdAt])
+  @@map("notifications")
+}
+
+enum DeliveryStatus {
+  WAITING
+  SENDING
+  SENT
+  FAILED
+}
+
+/// One WhatsApp message line to one person. The unique pair is what stops a
+/// second copy; a row is claimed (SENDING) before anything leaves.
+model NotificationDelivery {
+  id             String         @id @default(cuid())
+  notificationId String
+  userId         String
+  status         DeliveryStatus @default(WAITING)
+  attempts       Int            @default(0)
+  /// Not before this moment (a retry waits longer each time).
+  nextAt         DateTime       @default(now())
+  claimedAt      DateTime?
+  sentAt         DateTime?
+  error          String?
+  createdAt      DateTime       @default(now())
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, userId])
+  @@index([status, nextAt])
+  @@index([userId, createdAt])
+  @@map("notification_deliveries")
+}
+
+/// When each background job last ran, so a job that stopped is noticed.
+model JobRun {
+  name      String    @id
+  lastRunAt DateTime
+  lastOkAt  DateTime?
+  error     String?
+
+  @@map("job_runs")
+}

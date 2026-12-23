@@ -26,6 +26,8 @@ model Restaurant {
   stockStartedAt  DateTime?
   /// Show an item as sold out when its ingredients run out.
   stockAutoHide   Boolean     @default(true)
+  /// Hour (Kigali) from which yesterday's report is announced.
+  reportHour      Int         @default(7)
   updatedAt       DateTime    @updatedAt
 
   tables     Table[]

@@ -5,6 +5,7 @@ import type { PaymentAttemptStatus } from "@/generated/prisma/client"
 import { db } from "@/lib/db"
 import { getRequestToPayStatus, MomoError } from "@/lib/momo/client"
 import { getMomoConfig } from "@/lib/momo/config"
+import { notifySoon } from "@/lib/notifications/run"
 import { notifyOrderLater } from "@/lib/whatsapp/order-updates"
 
 /**
@@ -67,6 +68,7 @@ async function closeAttempt(id: string, status: Exclude<PaymentAttemptStatus, "P
 
 async function settlePaid(attempt: AttemptRow, receipt: string | null): Promise<void> {
   let placedOrderId: string | null = null
+  let toRefund = false
   await db.$transaction(async (tx) => {
     const now = new Date()
     const moved = await tx.paymentAttempt.updateMany({
@@ -84,6 +86,7 @@ async function settlePaid(attempt: AttemptRow, receipt: string | null): Promise<
     const orderId = payment.orderId
     if (paid.count !== 1) {
       // Already marked paid (cashier, or another attempt): money came in twice.
+      toRefund = true
       console.warn("[momo] duplicate payment, refund needed", { orderId, receipt })
       await tx.orderStatusHistory.create({ data: { orderId, event: "PAYMENT_DUPLICATE", note: receipt } })
       return
@@ -103,11 +106,13 @@ async function settlePaid(attempt: AttemptRow, receipt: string | null): Promise<
       })
     } else {
       // Paid after it expired (or was cancelled): show it to staff so they refund it.
+      toRefund = true
       await tx.order.updateMany({ where: { id: orderId, placedAt: null }, data: { placedAt: now } })
     }
   })
   // Paid and placed: tell the guest (best effort, after the money is safe).
   if (placedOrderId) notifyOrderLater(placedOrderId, "confirmed")
+  if (toRefund) notifySoon("people")
 }
 
 /**

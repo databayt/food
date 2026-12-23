@@ -1,8 +1,8 @@
-import { timingSafeEqual } from "node:crypto"
 import { NextResponse, type NextRequest } from "next/server"
 
 import { expireUnpaidOrders, refreshPendingAttempts } from "@/components/order/payment/settle"
 import { db } from "@/lib/db"
+import { noteRun, refuseCron } from "@/lib/jobs"
 
 /**
  * Scheduled settlement (Cloudflare cron, every 5 min — cf/worker.js): re-reads
@@ -14,19 +14,9 @@ import { db } from "@/lib/db"
  */
 export const dynamic = "force-dynamic"
 
-function sameSecret(given: string | null, expected: string): boolean {
-  if (!given) return false
-  const a = Buffer.from(given)
-  const b = Buffer.from(expected)
-  return a.length === b.length && timingSafeEqual(a, b)
-}
-
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET?.trim()
-  if (!secret) return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 503 })
-  if (!sameSecret(request.headers.get("x-cron-secret"), secret)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  }
+  const refused = refuseCron(request)
+  if (refused) return refused
 
   try {
     // Every pending prompt, however old (the staff poll only looks at recent ones): a stuck
@@ -40,6 +30,7 @@ export async function GET(request: NextRequest) {
     const awaitingAfter = await db.order.count({ where: { status: "AWAITING_PAYMENT" } })
     // Orders whose stock could not be taken at the time (a lock, a broken recipe) get another try.
     const [stock] = await db.$queryRaw<{ done: number }[]>`SELECT stock_apply_missed() AS done`
+    await noteRun("settle", null)
     return NextResponse.json({
       ok: true,
       stockDeducted: stock?.done ?? 0,
@@ -49,6 +40,7 @@ export async function GET(request: NextRequest) {
     })
   } catch (error) {
     console.error("[cron settle] failed", error)
+    await noteRun("settle", "FAILED")
     return NextResponse.json({ ok: false, error: "FAILED" }, { status: 500 })
   }
 }

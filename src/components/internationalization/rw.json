@@ -423,7 +423,8 @@
       "shifts": "Amasaha y'akazi",
       "reports": "Raporo",
       "customers": "Abakiriya",
-      "stock": "Ububiko"
+      "stock": "Ububiko",
+      "notifications": "Amatangazo"
     },
     "settings": {
       "title": "Igenamiterere rya resitora",
@@ -1037,7 +1038,8 @@
     "STOCK_LINES_REQUIRED": "Ongeramo nibura kimwe.",
     "STOCK_DUPLICATE": "Buri kigize cyandikwa rimwe.",
     "HOURS_INVALID": "Uzuza amasaha yombi, kandi atandukane.",
-    "DATE_INVALID": "Andika itariki yemewe."
+    "DATE_INVALID": "Andika itariki yemewe.",
+    "WHATSAPP_NOT_SENT": "WhatsApp ntiyabashije kubyohereza. Reba niba telefoni ya resitora ihujwe, wongere ugerageze."
   },
   "pwa": {
     "appDesc": "Tumiza vuba. Ifunguka yuzuye nka porogaramu.",
@@ -1178,5 +1180,131 @@
     "id": "Indangamukiriya",
     "unnamed": "Nta zina",
     "edited": "Amakuru y’umukiriya yavuguruwe"
+  },
+  "notifications": {
+    "title": "Amatangazo",
+    "hint": "Ibikeneye umuntu ubu, n’ibyabaye.",
+    "unseen": "Amatangazo, {count} mashya",
+    "new": "Gishya",
+    "all": "Byose",
+    "now": "Bikeneye kwitabwaho ubu",
+    "nothingNow": "Nta kigukeneye ubu.",
+    "earlier": "Ibyahise",
+    "nothingEarlier": "Nta kirahaba.",
+    "newer": "Ibishya",
+    "older": "Ibya kera",
+    "over": "byarangiye {when}",
+    "openToSee": "Bifungure urebe amafaranga.",
+    "offMenu": "Byashize kuri menu: {list}",
+    "comma": ", ",
+    "test": "Igerageza rya {restaurant}: amatangazo yawe azajya agera hano.",
+    "topics": {
+      "approvals": "Ihagarikwa ritegereje kwemezwa",
+      "payments": "Amafaranga yo gusubiza",
+      "shifts": "Shift zafunzwe",
+      "stock": "Ububiko",
+      "reports": "Raporo",
+      "system": "Ibibazo bya sisitemu"
+    },
+    "kinds": {
+      "CANCEL_REQUESTED": {
+        "title": "Guhagarika komande #{number}?",
+        "body": "Byasabwe na {name}"
+      },
+      "REFUND_DUE": {
+        "title": "Komande #{number} yahagaritswe ariko amafaranga ntarasubizwa",
+        "body": "Subiza {amount}, hanyuma ubyandike kuri komande."
+      },
+      "PAYMENT_DUPLICATE": {
+        "title": "Komande #{number} yishyuwe kabiri",
+        "body": "Ubwishyu bwa kabiri bwaje kuri MoMo. Busubize."
+      },
+      "SHIFT_CLOSED": {
+        "title": "{name} yafunze shift, itegereje kwemezwa",
+        "body": "Ikinyuranyo cy’amafaranga: {difference}"
+      },
+      "STOCK_OUT": {
+        "title": "Byashize mu bubiko: {name}",
+        "body": "Andika ibizakurikira kwakirwa kugira ngo bigaruke."
+      },
+      "STOCK_LOW": {
+        "title": "Igihe cyo gutumiza: {name}",
+        "body": "Hasigaye {quantity}"
+      },
+      "STOCK_EXPIRED": {
+        "title": "Byarengeje igihe: {name}",
+        "body": "Bigenzure, wandike ibyo ujugunye."
+      },
+      "STOCK_EXPIRING": {
+        "title": "Bigiye kurenza igihe: {name}",
+        "body": "Mu bubiko harimo {quantity}"
+      },
+      "STOCK_MISMATCH": {
+        "title": "Ibarura ntirihura: {name}",
+        "body": "Inyandiko zivuga {quantity}. Ongera ubare."
+      },
+      "STOCK_UNUSUAL": {
+        "title": "Byakoreshejwe cyane kurusha ibisanzwe: {name}",
+        "body": "Hasigaye {quantity}"
+      },
+      "REPORT_DAY": {
+        "title": "Raporo yo ku wa {when}",
+        "body": ""
+      },
+      "REPORT_MONTH": {
+        "title": "Raporo ya {when}",
+        "body": ""
+      },
+      "REPORT_YEAR": {
+        "title": "Raporo ya {when}",
+        "body": ""
+      },
+      "STOCK_STUCK": {
+        "title": "Ububiko ntibwakuwemo kuri komande zimwe",
+        "body": "Komande {count} ziracyategereje. Bwira abashinzwe ubufasha."
+      },
+      "PAYMENTS_JOB_DOWN": {
+        "title": "Igenzura ry’ubwishyu ryahagaze",
+        "body": "Ubwishyu bwa MoMo bushobora gutinda kwemezwa. Bwira abashinzwe ubufasha."
+      },
+      "WHATSAPP_DOWN": {
+        "title": "WhatsApp ntihujwe",
+        "body": "Abakiriya n’abatwara ibyo batumije nta butumwa babona kugeza telefoni yongeye guhuzwa."
+      }
+    },
+    "figures": {
+      "net": "Ibyacurujwe {amount}",
+      "orders": "Komande zishyuwe: {count}",
+      "refunds": "Ayasubijwe {amount}",
+      "cancelled": "Izahagaritswe: {count}",
+      "difference": "Ikinyuranyo cy’amafaranga {amount}",
+      "top": "Icyagurishijwe cyane: {name}",
+      "exact": "Amafaranga arahura."
+    },
+    "job": {
+      "ok": "Bigenzurwa buri minota 5. Iheruka: {when}",
+      "late": "Igenzura ryikora riheruka {when}, bityo uru rutonde rushobora kuba rushaje. Bwira abashinzwe ubufasha.",
+      "never": "Igenzura ryikora ntirirakora.",
+      "failed": "Igice cy’igenzura riheruka cyanze. Ryongera kugerageza buri minota 5."
+    },
+    "alerts": {
+      "title": "Amatangazo yanjye kuri WhatsApp",
+      "hint": "Hitamo ibyoherezwa kuri telefoni yawe. Nta cyoherezwa utarahitamo.",
+      "unavailable": "Iyi resitora nta WhatsApp ihujwe ifite, bityo nta cyoherezwa. Ushobora kubika amahitamo yawe.",
+      "phone": "Nimero yanjye ya WhatsApp",
+      "language": "Ururimi",
+      "about": "Mbwira ibijyanye na",
+      "amounts": "Andika amafaranga mu butumwa",
+      "amountsHint": "Bitari ibyo, uhabwa link. Ufite telefoni ya WhatsApp ya resitora ashobora gusoma ibyo yohereza.",
+      "test": "Nyoherereza igerageza",
+      "testSent": "Igerageza ryoherejwe",
+      "lastSent": "Ubutumwa buheruka bwoherejwe {when}",
+      "lastFailed": "Ubutumwa buheruka ntibwoherejwe ({when})",
+      "lastUnsure": "Ubutumwa buheruka bushobora kuba butaragezeyo ({when})"
+    },
+    "reportHour": {
+      "title": "Igihe raporo ziba zabonetse",
+      "hint": "Raporo y’ejo itangazwa guhera kuri iyi saha, ku isaha ya Kigali. Iy’ukwezi n’iy’umwaka zitangazwa ku munsi wa mbere ukurikira."
+    }
   }
 }

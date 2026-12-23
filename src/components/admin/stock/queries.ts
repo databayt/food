@@ -1,6 +1,6 @@
 import "server-only"
 
-import type { StockCategory, StockEvent, StockMovementKind, StockUnit } from "@/generated/prisma/client"
+import type { Prisma, StockCategory, StockEvent, StockMovementKind, StockUnit } from "@/generated/prisma/client"
 import type { Locale } from "@/components/internationalization/config"
 import { db } from "@/lib/db"
 import { pickTranslation } from "@/lib/order/localize"
@@ -34,7 +34,7 @@ export type StockRow = {
 }
 
 /** Stock items with their alerts, worked out from the ledger. */
-export async function getStock(where: { id?: string } = {}): Promise<StockRow[]> {
+export async function getStock(where: Prisma.StockItemWhereInput = {}): Promise<StockRow[]> {
   const now = new Date()
   const items = await db.stockItem.findMany({
     where,

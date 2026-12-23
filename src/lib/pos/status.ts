@@ -4,6 +4,7 @@ import { fail, ok, type ActionResponse } from "@/lib/action-response"
 import { audit } from "@/lib/audit"
 import { db } from "@/lib/db"
 import { canTransition, isValidTransition, STATUS_TIMESTAMP } from "@/lib/order/status"
+import { notifySoon } from "@/lib/notifications/run"
 import { fulfillmentScope } from "@/lib/permissions"
 import { sanitizeInput } from "@/lib/sanitization"
 import { notifyOrderLater, updateForStatus } from "@/lib/whatsapp/order-updates"
@@ -73,5 +74,6 @@ export async function changeOrderStatus(actor: PosActor, input: unknown): Promis
   }
   const kind = updateForStatus(to)
   if (kind) notifyOrderLater(orderId, kind)
+  if (to === "CANCELLED") notifySoon("people")
   return ok({ status: to })
 }

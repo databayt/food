@@ -28,6 +28,19 @@ model User {
   cancellationsRequested CancellationRequest[] @relation("CancellationRequestedBy")
   cancellationsDecided   CancellationRequest[] @relation("CancellationDecidedBy")
 
+  /// Everything up to here was seen on the notifications page.
+  notificationsSeenAt DateTime?
+  /// WhatsApp alerts: only what this person switched on for themselves.
+  notifyPhone         String?
+  notifyLocale        String    @default("en")
+  notifyTopics        String[]  @default([])
+  /// Put amounts in the message. Off: just a link, because whoever holds the
+  /// restaurant's WhatsApp phone can read what it sends.
+  notifyAmounts       Boolean   @default(false)
+  /// Switched on at: nothing older is ever sent.
+  notifySince         DateTime?
+  deliveries          NotificationDelivery[]
+
   @@map("users")
 }
 

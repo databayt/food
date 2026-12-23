@@ -44,6 +44,17 @@ export async function loadShortages(): Promise<Shortages> {
   }
 }
 
+/** Which stock item keeps which dish off the menu, for the alert that says so. */
+export async function loadBlocked(settings: StockSettings): Promise<{ stockItemId: string; menuItemId: string }[]> {
+  if (!stockLimits(settings)) return []
+  return db.$queryRaw`
+    WITH ${freeStock()}
+    SELECT r."stockItemId", r."menuItemId"
+    FROM recipe_lines r JOIN free ON free.id = r."stockItemId" JOIN menu_items m ON m.id = r."menuItemId"
+    WHERE r.quantity > free.free AND NOT m."isArchived" AND m."isAvailable" AND NOT m."ignoreStock"
+    ORDER BY m."sortOrder", m.id`
+}
+
 /** Free stock per stock item, for the recipe editor. */
 export async function loadFree(): Promise<Map<string, number>> {
   const rows = await db.$queryRaw<{ id: string; free: number }[]>`WITH ${freeStock()} SELECT id, free::float8 AS free FROM free`

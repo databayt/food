@@ -5,6 +5,7 @@ import { Prisma } from "@/generated/prisma/client"
 import { fail, ok, type ActionResponse } from "@/lib/action-response"
 import { audit, auditUpdate, staffActor } from "@/lib/audit"
 import { db } from "@/lib/db"
+import { notifySoon } from "@/lib/notifications/run"
 import { sanitizeInput } from "@/lib/sanitization"
 
 import { adminGuard, revalidateAll } from "../guard"
@@ -107,6 +108,7 @@ export async function moveStock(input: unknown): Promise<ActionResponse<null>> {
         reason: row.reason,
       })
     })
+    notifySoon("stock")
     return ok(null)
   } catch (error) {
     if (sentTwice(error)) return ok(null)
@@ -123,7 +125,7 @@ export async function receiveStock(input: unknown): Promise<ActionResponse<null>
   const actor = staffActor(guard.session)
   const by = { createdById: guard.session.user.id, createdByName: actor.name }
   try {
-    return await db.$transaction(async (tx) => {
+    const res = await db.$transaction(async (tx) => {
       const supplier = d.supplierId ? await tx.supplier.findUnique({ where: { id: d.supplierId }, select: { name: true } }) : null
       if (d.supplierId && !supplier) return fail("NOT_FOUND")
       const purchase = await tx.stockPurchase.create({
@@ -145,6 +147,8 @@ export async function receiveStock(input: unknown): Promise<ActionResponse<null>
       await audit(tx, actor, { action: "stock.receive", entityType: "stockPurchase", entityId: purchase.id, after: { supplier: supplier?.name ?? null, reference: purchase.reference, lines } })
       return ok(null)
     })
+    notifySoon("stock")
+    return res
   } catch (error) {
     if (sentTwice(error)) return ok(null)
     return handle(error, "receiveStock")

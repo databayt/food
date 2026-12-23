@@ -15,6 +15,7 @@ export const TEST_PASSWORD = process.env.TEST_STAFF_PASSWORD ?? "test-staff-pass
 export const authFile = (role: keyof typeof TEST_STAFF) => `playwright/.auth/${role}.json`
 
 export default async function globalSetup(config: FullConfig) {
+  process.env.E2E_STARTED_AT = new Date().toISOString()
   const baseURL = config.projects[0]?.use.baseURL ?? "http://localhost:3000"
 
   // Deterministic staff accounts + an open restaurant with every option on.

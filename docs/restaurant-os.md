@@ -150,17 +150,55 @@ average with at least 5 days to compare; mismatch = a count over 10% off.
 
 **Limits.** Two orders for the last portion in the same instant can both pass; the balance then goes below zero and is flagged. What is left
 of each delivery is estimated oldest first. A transfer names the other place but there is one balance per item, not one per place.
-A purchase paid from a drawer is entered in both places. Alerts show in the admin; sending them is phase 6.
+A purchase paid from a drawer is entered in both places. Alerts show in the admin and, from phase 6, in the notifications.
 Units are grams, millilitres and pieces, shown as kilos and litres when large.
+
+## Phase 6: automation and notifications (#11)
+
+**Everyone sees what concerns them.** Admin → Notifications, and a bell on every staff screen for managers and above. Who sees what follows from the
+permissions of phase 1 (`src/lib/notifications/topics.ts`), checked on the server when the list is read and again when a message leaves.
+
+| Topic | Tells about | Manager | Admin, Owner |
+| --- | --- | --- | --- |
+| Approvals | A cancellation somebody asked for | Yes | Yes |
+| Payments | An order cancelled but still paid, a MoMo payment that came twice | Yes | Yes |
+| Shifts | A counted drawer waiting for approval | Yes | Yes |
+| Stock | Out (with the dishes it takes off the menu), low, expired, expiring, mismatch, unusual use | Yes | Yes |
+| Reports | Yesterday, last month and last year, once they are complete | No | Yes |
+| System | The payment check stopped, WhatsApp disconnected, stock not deducted | No | Yes |
+
+**Notifications are worked out, not collected.** Every five minutes, and right after an action people wait for, the job reads the records and
+compares: what is true and not yet told is told, what is over is closed. So nothing is lost when a step fails, and running it twice or three times at once tells
+nothing twice (`openKey` is unique). Something that ends and returns within two hours is the same event. `plan.ts` holds these rules without a database.
+
+**Automatic reports.** From a chosen hour (07:00 at first), yesterday's report is announced with its main figures and a link. Months and years follow on the first of the
+next one, up to three days late if the job was down. A missed day is not announced later, but its report is always there. The figures in the
+notification are those of that moment; the report itself is still worked out when opened. A day in which nothing happened is not announced.
+
+**WhatsApp** is each person's own choice, for their own number; nothing is sent until they choose. Several alerts at once make one message.
+
+- Messages do **not** go through the inbox, because every cashier can read that. Whoever holds the restaurant's phone still can, so amounts are left out
+  unless the person asks for them.
+- A failed message is tried four more times over about five hours. One that got no answer in time may have arrived, so it is not repeated.
+- Someone who loses a role or is deactivated stops getting messages at once.
+- TCC has no WhatsApp connected, so it has the list only.
+
+**The schedule** is the same single Cloudflare cron. `cf/worker.js` calls `/api/cron/settle`, then `/api/cron/notify` as a request of its own, so alerts can't get in the way of
+settling money. `job_runs` keeps when each last ran, and the page says so when the check stops.
+
+**Our starting points, to be confirmed:** reports at 07:00; no quiet hours at night; anything older than seven days is not announced.
+
+**Not in this phase:** e-mail and browser push (they need a mail provider or a new package), a message to the guest when their order is cancelled (what it should say about
+the money is the restaurant's call), and performance work: nothing was measured as slow, so nothing was changed.
 
 ## Roadmap
 
 1. Control: roles, approvals, activity log (this phase).
 2. Shifts and cash: done, described above.
-3. Reports: done, described above. Automatic reports in phase 6.
+3. Reports: done, described above.
 4. Till and floor: done, described above.
 5. Inventory: done, described above.
-6. Automation and notifications.
+6. Automation and notifications: done, described above.
 
 ## Decisions waiting on the restaurant
 
@@ -171,13 +209,14 @@ Units are grams, millilitres and pieces, shown as kilos and litres when large.
 - **Whether managers see financial reports.** Today only owners and admins do (`reports.view`).
 - **Discounts.** Who may give one, and up to how much.
 - **When a customer counts as frequent or inactive** (see phase 4).
+- **The notification starting points** listed under phase 6, and what a guest is told when their order is cancelled.
 - **When the business day ends.** Reports use midnight; a restaurant that closes later may want another hour.
 
 ## Deploy order
 
 The code needs the new tables, so migrate **both** production databases before deploying. They only add (and number past orders), so the version
-running today keeps working after them. All five migrations (roles, shifts, invoices and
-customers, index, stock) were rehearsed on 2026-12-22 and 23 on a copy of both databases.
+running today keeps working after them. All six migrations (roles, shifts, invoices and
+customers, index, stock, notifications) were rehearsed on 2026-12-22 and 23 on a copy of both databases.
 
-The new stock queries have only run through the Node database driver. Before going live, open the menu, the till, Stock and Reports in
-`scripts/deploy-cloudflare.sh <env> preview` pointed at a copy of the database, because Workers use a different driver.
+The stock and notification code was tested with the live site's database driver (Neon), but not yet inside the Cloudflare runtime. Before going live, open the
+menu, the till, Stock, Reports and Notifications, and call `/api/cron/notify` once, in `scripts/deploy-cloudflare.sh <env> preview` pointed at a copy of the database.

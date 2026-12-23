@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { LogOut } from "lucide-react"
 import type { UserRole } from "@/generated/prisma/client"
 
+import { NotificationBell } from "@/components/admin/notifications/bell"
 import { BrandMark } from "@/components/atom/brand-mark"
 import { BurgerGlyph, ChefGlyph, ReceiptGlyph, SettingsGlyph, StrokeGlyph } from "@/components/atom/icons"
 import { logout } from "@/components/auth/login/actions"
@@ -12,6 +13,7 @@ import type { Locale } from "@/components/internationalization/config"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { Button } from "@/components/ui/button"
+import { can } from "@/lib/permissions"
 import { BRAND_NAME } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
@@ -82,6 +84,7 @@ export function StaffShell({
             <span className="hidden text-sm text-muted-foreground lg:inline">
               {userName} · {dict?.enums?.userRole?.[role] ?? role}
             </span>
+            {can(role, "admin.view") && <NotificationBell lang={lang} />}
             <LanguageSwitcher />
             <form action={logout.bind(null, lang)}>
               <Button type="submit" variant="ghost" size="icon" className="rounded-full px-0" aria-label={dict?.common?.signOut ?? "Sign out"}>
