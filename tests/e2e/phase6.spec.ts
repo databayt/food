@@ -11,7 +11,8 @@ import { db, staffPage, testCustomer } from "./helpers"
  * server of our own: nothing here can reach a real phone. The app under test
  * must be started with
  *   CRON_SECRET=e2e-cron EVOLUTION_URL=http://127.0.0.1:3299 EVOLUTION_API_KEY=e2e
- * and the suite with E2E_WHATSAPP=1; otherwise these tests are skipped.
+ * and the suite with E2E_WHATSAPP=1; otherwise these tests are skipped. Run
+ * them alone: they share the stock switch and the bell with other specs.
  */
 const stamp = Date.now().toString(36)
 const DAY = 86_400_000
@@ -171,8 +172,9 @@ test.describe.serial("@desktop notifications", () => {
     await page.goto("/en/admin/notifications", { waitUntil: "networkidle" })
     await page.getByTestId("topic-payments").click()
     await page.getByTestId("alerts-save").click()
-    await expect(page.getByTestId("alerts").getByText("phone", { exact: false }).last()).toBeVisible()
-    expect((await db.user.findUniqueOrThrow({ where: { id: adminId } })).notifySince).toBeNull()
+    // Refused without a number: the field says so, and nothing was saved.
+    await expect(page.locator("#alerts-phone")).toHaveAttribute("aria-invalid", "true")
+    expect(await db.user.findUniqueOrThrow({ where: { id: adminId } })).toMatchObject({ notifyTopics: [], notifySince: null })
 
     await page.locator("#alerts-phone").fill("0788 000 001")
     await page.getByTestId("alerts-save").click()

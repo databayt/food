@@ -219,4 +219,9 @@ running today keeps working after them. All six migrations (roles, shifts, invoi
 customers, index, stock, notifications) were rehearsed on 2026-12-22 and 23 on a copy of both databases.
 
 The stock and notification code was tested with the live site's database driver (Neon), but not yet inside the Cloudflare runtime. Before going live, open the
-menu, the till, Stock, Reports and Notifications, and call `/api/cron/notify` once, in `scripts/deploy-cloudflare.sh <env> preview` pointed at a copy of the database.
+menu, the till, Stock, Reports, Notifications and the bell in the header, and call `/api/cron/notify` once, in `scripts/deploy-cloudflare.sh <env> preview` pointed at a copy of the database.
+
+After deploying, Admin → Notifications must say "Checked automatically every 5 minutes. Last: …" with a time that moves: that is the proof the schedule runs.
+Then save a number and press "Send me a test": no message has gone through the real WhatsApp server yet.
+
+The phase 6 browser tests need a server of their own; the command is at the top of `tests/e2e/phase6.spec.ts`. A plain `pnpm test:e2e` skips them.
