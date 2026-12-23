@@ -202,9 +202,8 @@ which files it here as an issue labelled `report`. Nothing is stored in the rest
 - **This repository is public, so the issues are too.** `/track/<token>` and `/r/<token>` are private links: `maskPath` in
   `src/lib/report-service/schema.ts` keeps only the parts of an address it knows. A new page must be added to its list; a test fails until it is.
 - A guest is anonymous. A staff member is sent as id and role, never by name.
-- **To connect it (once, for all restaurants):** make a key and keep it in the Keychain as `report-app-key-food`; add `food` to the service's
-  `APPS` secret with `repo: databayt/food`, origins `https://*.databayt.org` and `http://localhost:*`, and **`shortReports: true`** (without it the
-  service drops a guest's short report and still answers "received"). `scripts/cf-keychain-env.sh` then passes the key to every restaurant. A new
-  restaurant on its own domain needs that domain in `origins`.
-- Until then the form says "Reports cannot be sent right now".
+- Connected on 2026-12-23 for every restaurant: `food` is in the service's `APPS` secret with **`shortReports: true`** (without it the service drops a
+  guest's short report and still answers "received"), the key is Keychain `report-app-key-food`, and `scripts/cf-keychain-env.sh` passes it on. A
+  restaurant on a domain of its own needs that domain in `origins`.
+- Without the key the form says "Reports cannot be sent right now".
 - Browser tests use a stand-in service; the command is at the top of `tests/e2e/report-issue.spec.ts`. Never point them at the real one: it files public issues.
