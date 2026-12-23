@@ -17,9 +17,11 @@ import type { MenuItemView, MenuView } from "@/components/order/menu/types"
 import { startMomoPayment } from "@/components/order/payment/actions"
 import { playChime } from "@/components/staff/sound"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { useNow } from "@/hooks/use-now"
 import { useVisiblePoll } from "@/hooks/use-visible-poll"
 import type { ActionResponse } from "@/lib/action-response"
@@ -32,7 +34,7 @@ import { CustomerCard, useCustomerLookup, type Found } from "./customer"
 import { MenuGrid } from "./menu-grid"
 import { Receipt } from "./receipt"
 import type { ReceiptCopy } from "./receipt-copy"
-import { visibleItems } from "./search"
+import { visibleGroups } from "./search"
 import type { PosResult } from "./types"
 import { POS_VIEWS, usePosView, type PosView } from "./use-pos-view"
 import { useTicket, useTicketHydrated } from "./use-ticket"
@@ -63,8 +65,8 @@ const MENU_REFRESH_MS = 60_000
 /**
  * Counter POS — ring up a walk-in or a phone order in a few taps: items →
  * ticket → cash (tender + change) or MoMo (PIN prompt to the payer's phone,
- * placed automatically once MTN confirms). Tablet: menu and ticket side by
- * side; phone: the ticket opens from a bottom bar.
+ * placed automatically once MTN confirms). The menu fills the screen; the
+ * ticket opens from the bar at the bottom, a dialog or, on a phone, a sheet.
  */
 export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuView; settings: PosSettings }) {
   const dict = useDictionary()
@@ -79,7 +81,7 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
   const count = cartCount(ticket.lines)
   const hasBlocking = resolved.some((r) => r.unavailable)
 
-  const [categoryId, setCategoryId] = useState(menu.categories[0]?.id ?? "")
+  const [categoryId, setCategoryId] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [availableOnly, setAvailableOnly] = useState(false)
   const { view, setView } = usePosView()
@@ -99,8 +101,9 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
   const change = tendered - total
   const canCharge = hydrated && count > 0 && !hasBlocking && !pending && (!cashNow || tendered >= total)
   const searching = query.trim() !== ""
-  const category = searching ? undefined : (menu.categories.find((c) => c.id === categoryId) ?? menu.categories[0])
-  const shown = visibleItems(menu, { categoryId, query, availableOnly })
+  const groups = visibleGroups(menu, { categoryId, query, availableOnly })
+  const shown = groups.flatMap((g) => g.items)
+  const isMobile = useIsMobile()
 
   const openSheet = (item: MenuItemView) => {
     setSheetItem(item)
@@ -232,89 +235,71 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
   }
 
   return (
-    <main id="main-content" className="mx-auto max-w-7xl px-4 pb-28 pt-4 lg:pb-4">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <section aria-label={t?.title ?? "New order"} className="min-w-0 lg:grid lg:grid-cols-[150px_minmax(0,1fr)] lg:gap-4">
-          <div
-            role="tablist"
-            aria-label={t?.categories ?? "Categories"}
-            className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:sticky lg:top-18 lg:mx-0 lg:mb-0 lg:max-h-[calc(100dvh-5.5rem)] lg:flex-col lg:self-start lg:overflow-y-auto lg:px-0"
-          >
-            {menu.categories.map((c) => (
-              <button
-                key={c.id}
-                role="tab"
-                type="button"
-                aria-selected={c.id === category?.id}
-                onClick={() => {
-                  setCategoryId(c.id)
-                  setQuery("")
-                }}
-                className={cn(
-                  "shrink-0 rounded-full border px-4 py-2 text-sm font-medium lg:min-h-11 lg:rounded-xl lg:px-3 lg:text-start",
-                  c.id === category?.id ? "border-foreground bg-foreground text-background" : "bg-background"
-                )}
-                data-testid={`pos-category-${c.slug}`}
-              >
-                {c.name}
-              </button>
-            ))}
-          </div>
-          <div className="min-w-0">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <label className="flex h-11 min-w-40 flex-1 items-center gap-2 rounded-xl border bg-background px-3">
-                <Search className="size-4 shrink-0" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    // One match left: Enter rings it up, hands stay on the keyboard.
-                    if (e.key !== "Enter" || !searching || shown.length !== 1) return
-                    e.preventDefault()
-                    tap(shown[0]!)
-                    setQuery("")
-                  }}
-                  enterKeyHint="done"
-                  className="min-w-0 flex-1 bg-transparent text-base outline-none sm:text-sm"
-                  placeholder={t?.search ?? "Search the menu"}
-                  aria-label={t?.search ?? "Search the menu"}
-                  data-testid="pos-search"
-                />
-              </label>
-              <button
-                type="button"
-                aria-pressed={availableOnly}
-                onClick={() => setAvailableOnly(!availableOnly)}
-                className={cn("h-11 rounded-xl border px-3 text-sm font-medium", availableOnly ? "border-foreground bg-foreground text-background" : "bg-background")}
-                data-testid="pos-available-only"
-              >
-                {t?.availableOnly ?? "Available only"}
-              </button>
-              <Segmented
-                label={t?.views?.label ?? "Menu view"}
-                value={view}
-                onChange={(v) => setView(v as PosView)}
-                options={POS_VIEWS.map((v) => ({ value: v, label: t?.views?.[v] ?? v, icon: VIEW_ICONS[v] }))}
-                testId="pos-view"
-              />
-            </div>
-            <MenuGrid items={shown} view={view} onTap={tap} onOptions={openSheet} />
-          </div>
-        </section>
-
-        <aside className="hidden lg:block">
-          <div className="sticky top-18 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border bg-background p-4">{ticketPanel}</div>
-        </aside>
+    <main id="main-content" className="px-4 pb-36 md:pb-28">
+      <div className="-mx-4 mb-4 flex flex-wrap items-center gap-2 px-4 pt-4 md:sticky md:top-14 md:z-20 md:border-b md:bg-background md:py-3">
+        <select
+          value={searching ? "" : (categoryId ?? "")}
+          onChange={(e) => {
+            setCategoryId(e.target.value || null)
+            setQuery("")
+          }}
+          className="h-11 max-w-44 rounded-xl border bg-background px-3 text-base font-medium sm:text-sm"
+          aria-label={t?.categories ?? "Categories"}
+          data-testid="pos-category"
+        >
+          <option value="">{t?.allMenu ?? "All menu"}</option>
+          {menu.categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <label className="flex h-11 min-w-40 flex-1 items-center gap-2 rounded-xl border bg-background px-3">
+          <Search className="size-4 shrink-0" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              // One match left: Enter rings it up, hands stay on the keyboard.
+              if (e.key !== "Enter" || !searching || shown.length !== 1) return
+              e.preventDefault()
+              tap(shown[0]!)
+              setQuery("")
+            }}
+            enterKeyHint="done"
+            className="min-w-0 flex-1 bg-transparent text-base outline-none sm:text-sm"
+            placeholder={t?.search ?? "Search the menu"}
+            aria-label={t?.search ?? "Search the menu"}
+            data-testid="pos-search"
+          />
+        </label>
+        <button
+          type="button"
+          aria-pressed={availableOnly}
+          onClick={() => setAvailableOnly(!availableOnly)}
+          className={cn("h-11 rounded-xl border px-3 text-sm font-medium", availableOnly ? "border-foreground bg-foreground text-background" : "bg-background")}
+          data-testid="pos-available-only"
+        >
+          {t?.availableOnly ?? "Available only"}
+        </button>
+        <Segmented
+          label={t?.views?.label ?? "Menu view"}
+          value={view}
+          onChange={(v) => setView(v as PosView)}
+          options={POS_VIEWS.map((v) => ({ value: v, label: t?.views?.[v] ?? v, icon: VIEW_ICONS[v] }))}
+          testId="pos-view"
+        />
       </div>
+      <MenuGrid groups={groups} view={view} onTap={tap} onOptions={openSheet} />
 
-      {/* Phones: the ticket rides in a bottom bar and opens as a sheet. */}
-      <div className="fixed inset-x-0 bottom-16 z-30 px-4 pb-2 md:bottom-0 md:pb-4 lg:hidden">
+      {/* Always in reach, however far the menu is scrolled. Open also when empty: a caller's number can come first. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-16 z-30 px-4 pb-2 md:bottom-0 md:pb-4">
         <button
           type="button"
           onClick={() => setTicketOpen(true)}
-          disabled={count === 0}
-          className="mx-auto flex h-14 w-full max-w-lg items-center gap-3 rounded-full bg-primary px-5 text-primary-foreground shadow-lg disabled:opacity-60"
+          aria-haspopup="dialog"
+          className="pointer-events-auto mx-auto flex h-14 w-full max-w-lg items-center gap-3 rounded-full bg-primary px-5 text-primary-foreground shadow-lg"
           data-testid="pos-ticket-bar"
         >
           <BagGlyph size={22} />
@@ -322,16 +307,35 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
           <Price amount={total} className="font-semibold" />
         </button>
       </div>
-      <Sheet open={ticketOpen} onOpenChange={setTicketOpen}>
-        <SheetContent side="bottom" className="mx-auto h-[92dvh] max-w-lg gap-0 rounded-t-[2rem] p-0 lg:hidden">
-          {/* The panel carries its own visible "Ticket" heading. */}
-          <SheetHeader className="sr-only">
-            <SheetTitle>{t?.ticket ?? "Ticket"}</SheetTitle>
-            <SheetDescription>{t?.title}</SheetDescription>
-          </SheetHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-10">{ticketPanel}</div>
-        </SheetContent>
-      </Sheet>
+      {/* The panel carries its own visible "Ticket" heading. */}
+      {isMobile ? (
+        <Sheet open={ticketOpen} onOpenChange={setTicketOpen}>
+          <SheetContent side="bottom" className="mx-auto h-[92dvh] max-w-lg gap-0 rounded-t-[2rem] p-0">
+            <SheetHeader className="sr-only">
+              <SheetTitle>{t?.ticket ?? "Ticket"}</SheetTitle>
+              <SheetDescription>{t?.title}</SheetDescription>
+            </SheetHeader>
+            <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-10">{ticketPanel}</div>
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog open={ticketOpen} onOpenChange={setTicketOpen}>
+          <DialogContent
+            className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl sm:max-w-[min(56rem,calc(100%-2rem))]"
+            // Cash is what is typed next; the keypad hand need not reach for the mouse.
+            onOpenAutoFocus={(e) => {
+              const cashField = count > 0 ? (e.currentTarget as HTMLElement).querySelector<HTMLInputElement>("[data-testid=pos-tendered]") : null
+              if (!cashField) return
+              e.preventDefault()
+              cashField.focus()
+            }}
+          >
+            <DialogTitle className="sr-only">{t?.ticket ?? "Ticket"}</DialogTitle>
+            <DialogDescription className="sr-only">{t?.title}</DialogDescription>
+            {ticketPanel}
+          </DialogContent>
+        </Dialog>
+      )}
 
       <ItemSheet
         item={sheetItem}
@@ -389,203 +393,207 @@ function TicketPanel({
   const errorText = (code?: string) => (code ? ((dict?.errors as Record<string, string> | undefined)?.[code] ?? code) : undefined)
 
   return (
-    <div className="space-y-4" data-testid="pos-ticket">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold sm:text-lg lg:text-lg">{t?.ticket ?? "Ticket"}</h2>
-        {ticket.lines.length > 0 && (
-          <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => ticket.clear()} data-testid="pos-clear">
-            <X />
-            {t?.clear ?? "Clear"}
-          </Button>
-        )}
-      </div>
-
-      {resolved.length === 0 ? (
-        <p className="rounded-xl border border-dashed px-3 py-8 text-center text-sm">{t?.empty ?? "Tap an item to add it."}</p>
-      ) : (
-        <ul className="divide-y">
-          {resolved.map(({ line, item, options, lineTotal, unavailable }) => (
-            <li key={line.key} className={cn("flex items-center gap-2 py-2", unavailable && "opacity-60")} data-testid="pos-line">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-foreground">
-                  <bdi>{item?.name ?? "—"}</bdi>
-                </p>
-                {options.length > 0 && <p className="truncate text-xs">+ {options.map((o) => o.name).join(", ")}</p>}
-                {line.note && <p className="truncate text-xs italic">{line.note}</p>}
-                {unavailable && <p className="text-xs font-medium text-destructive">{dict?.order?.soldOut ?? "Sold out"}</p>}
-              </div>
-              <div className="flex items-center rounded-full border">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-9 rounded-full px-0"
-                  onClick={() => (line.quantity <= 1 ? ticket.remove(line.key) : ticket.setQuantity(line.key, line.quantity - 1))}
-                  aria-label={line.quantity <= 1 ? (dict?.cart?.remove ?? "Remove") : (dict?.order?.decrease ?? "Decrease quantity")}
-                >
-                  {line.quantity <= 1 ? <Trash2 /> : <Minus />}
-                </Button>
-                <span className="w-6 text-center text-sm font-semibold tabular-nums">{line.quantity}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-9 rounded-full px-0"
-                  disabled={line.quantity >= MAX_QUANTITY}
-                  onClick={() => ticket.setQuantity(line.key, line.quantity + 1)}
-                  aria-label={dict?.order?.increase ?? "Increase quantity"}
-                >
-                  <Plus />
-                </Button>
-              </div>
-              <Price amount={lineTotal} className="w-20 shrink-0 text-end text-sm font-semibold text-foreground" />
-            </li>
-          ))}
-        </ul>
-      )}
-      {hasBlocking && <p className="text-sm text-destructive">{dict?.errors?.ITEM_UNAVAILABLE}</p>}
-
-      {settings.deliveryEnabled && (
-        <Segmented
-          value={ticket.fulfillment}
-          onChange={(v) => ticket.setFulfillment(v as "PICKUP" | "DELIVERY")}
-          options={[
-            { value: "PICKUP", label: dict?.enums?.fulfillment?.PICKUP ?? "Pickup", icon: <Store className="size-4" /> },
-            { value: "DELIVERY", label: dict?.enums?.fulfillment?.DELIVERY ?? "Delivery", icon: <Bike className="size-4" /> },
-          ]}
-          testId="pos-fulfillment"
-        />
-      )}
-
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-        <Field error={errorText(errors.name)}>
-          <Input
-            value={ticket.name}
-            onChange={(e) => ticket.setField("name", e.target.value)}
-            maxLength={60}
-            className="h-11"
-            placeholder={t?.name ?? "Name (optional)"}
-            aria-label={t?.name ?? "Name (optional)"}
-            data-testid="pos-name"
-          />
-        </Field>
-        <Field error={errorText(errors.phone)}>
-          <Input
-            value={ticket.phone}
-            onChange={(e) => {
-              ticket.setField("phone", e.target.value)
-              void lookup(e.target.value)
-            }}
-            type="tel"
-            inputMode="tel"
-            dir="ltr"
-            maxLength={20}
-            className="h-11"
-            placeholder={isDelivery || method === "MOMO" ? (t?.phone ?? "Phone") : (t?.phoneOptional ?? "Phone (optional)")}
-            aria-label={t?.phone ?? "Phone"}
-            data-testid="pos-phone"
-          />
-        </Field>
-      </div>
-      <CustomerCard lang={lang} found={found} onEdited={() => void lookup(ticket.phone, true)} />
-      {isDelivery && (
-        <Field error={errorText(errors.address)}>
-          <Textarea
-            value={ticket.address}
-            onChange={(e) => ticket.setField("address", e.target.value)}
-            rows={2}
-            maxLength={200}
-            placeholder={t?.address ?? "Delivery address"}
-            aria-label={t?.address ?? "Delivery address"}
-            data-testid="pos-address"
-          />
-        </Field>
-      )}
-      <Input
-        value={ticket.note}
-        onChange={(e) => ticket.setField("note", e.target.value)}
-        maxLength={280}
-        className="h-11"
-        placeholder={t?.note ?? "Note for the kitchen (optional)"}
-        aria-label={t?.note ?? "Note for the kitchen (optional)"}
-      />
-
-      <dl className="space-y-1 border-t pt-3 text-sm">
-        <div className="flex justify-between">
-          <dt>{dict?.cart?.subtotal ?? "Subtotal"}</dt>
-          <dd>
-            <Price amount={cartSubtotal(resolved)} />
-          </dd>
-        </div>
-        {isDelivery && settings.deliveryFee > 0 && (
-          <div className="flex justify-between">
-            <dt>{dict?.cart?.deliveryFee}</dt>
-            <dd>
-              <Price amount={settings.deliveryFee} />
-            </dd>
-          </div>
-        )}
-        <div className="flex justify-between text-xl font-extrabold text-foreground">
-          <dt>{dict?.cart?.total ?? "Total"}</dt>
-          <dd data-testid="pos-total">
-            <Price amount={total} />
-          </dd>
-        </div>
-      </dl>
-
-      <Segmented
-        value={method}
-        onChange={(v) => setMethod(v as Method)}
-        options={[
-          { value: "CASH", label: t?.cash ?? "Cash", icon: <Banknote className="size-4" /> },
-          ...(settings.momo ? [{ value: "MOMO", label: t?.momo ?? "MoMo", icon: <Smartphone className="size-4" /> }] : []),
-        ]}
-        testId="pos-method"
-      />
-
-      {cashNow && (
-        <div className="space-y-2">
-          <Field error={errorText(errors.tendered)}>
-            <label className="flex items-center gap-3 rounded-xl border px-3">
-              <span className="shrink-0 text-sm font-medium">{t?.received ?? "Received"}</span>
-              <input
-                value={cash}
-                onChange={(e) => setCash(e.target.value.replace(/\D/g, "").slice(0, 8))}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault()
-                    onEnter()
-                  }
-                }}
-                inputMode="numeric"
-                enterKeyHint="done"
-                dir="ltr"
-                className="h-12 min-w-0 flex-1 bg-transparent text-end text-xl font-bold tabular-nums outline-none"
-                placeholder="0"
-                data-testid="pos-tendered"
-              />
-            </label>
-          </Field>
-          <div className="grid grid-cols-5 gap-1.5">
-            <Button type="button" variant="outline" className="h-10 px-1 text-xs" onClick={() => setCash(String(total))} data-testid="pos-exact">
-              {t?.exact ?? "Exact"}
+    <div className="grid gap-4 md:grid-cols-2 md:gap-6" data-testid="pos-ticket">
+      <div className="min-w-0 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold sm:text-lg lg:text-lg">{t?.ticket ?? "Ticket"}</h2>
+          {ticket.lines.length > 0 && (
+            <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => ticket.clear()} data-testid="pos-clear">
+              <X />
+              {t?.clear ?? "Clear"}
             </Button>
-            {NOTES.map((n) => (
-              <Button key={n} type="button" variant="outline" className="h-10 px-1 text-xs tabular-nums" onClick={() => setCash(String(n))}>
-                <Price amount={n} />
-              </Button>
-            ))}
-          </div>
-          {cash !== "" && (
-            <p className={cn("text-center text-lg font-bold", change >= 0 ? "text-emerald-700" : "text-destructive")} data-testid="pos-change">
-              <Priced
-                template={(change >= 0 ? (t?.change ?? "Change {amount}") : (t?.short ?? "{amount} short")).replace("{amount}", "{price}")}
-                amount={Math.abs(change)}
-              />
-            </p>
           )}
         </div>
-      )}
 
-      {footer}
+        {resolved.length === 0 ? (
+          <p className="rounded-xl border border-dashed px-3 py-8 text-center text-sm">{t?.empty ?? "Tap an item to add it."}</p>
+        ) : (
+          <ul className="divide-y md:max-h-[40dvh] md:overflow-y-auto">
+            {resolved.map(({ line, item, options, lineTotal, unavailable }) => (
+              <li key={line.key} className={cn("flex items-center gap-2 py-2", unavailable && "opacity-60")} data-testid="pos-line">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-foreground">
+                    <bdi>{item?.name ?? "—"}</bdi>
+                  </p>
+                  {options.length > 0 && <p className="truncate text-xs">+ {options.map((o) => o.name).join(", ")}</p>}
+                  {line.note && <p className="truncate text-xs italic">{line.note}</p>}
+                  {unavailable && <p className="text-xs font-medium text-destructive">{dict?.order?.soldOut ?? "Sold out"}</p>}
+                </div>
+                <div className="flex items-center rounded-full border">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-9 rounded-full px-0"
+                    onClick={() => (line.quantity <= 1 ? ticket.remove(line.key) : ticket.setQuantity(line.key, line.quantity - 1))}
+                    aria-label={line.quantity <= 1 ? (dict?.cart?.remove ?? "Remove") : (dict?.order?.decrease ?? "Decrease quantity")}
+                  >
+                    {line.quantity <= 1 ? <Trash2 /> : <Minus />}
+                  </Button>
+                  <span className="w-6 text-center text-sm font-semibold tabular-nums">{line.quantity}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-9 rounded-full px-0"
+                    disabled={line.quantity >= MAX_QUANTITY}
+                    onClick={() => ticket.setQuantity(line.key, line.quantity + 1)}
+                    aria-label={dict?.order?.increase ?? "Increase quantity"}
+                  >
+                    <Plus />
+                  </Button>
+                </div>
+                <Price amount={lineTotal} className="w-20 shrink-0 text-end text-sm font-semibold text-foreground" />
+              </li>
+            ))}
+          </ul>
+        )}
+        {hasBlocking && <p className="text-sm text-destructive">{dict?.errors?.ITEM_UNAVAILABLE}</p>}
+
+        {settings.deliveryEnabled && (
+          <Segmented
+            value={ticket.fulfillment}
+            onChange={(v) => ticket.setFulfillment(v as "PICKUP" | "DELIVERY")}
+            options={[
+              { value: "PICKUP", label: dict?.enums?.fulfillment?.PICKUP ?? "Pickup", icon: <Store className="size-4" /> },
+              { value: "DELIVERY", label: dict?.enums?.fulfillment?.DELIVERY ?? "Delivery", icon: <Bike className="size-4" /> },
+            ]}
+            testId="pos-fulfillment"
+          />
+        )}
+
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Field error={errorText(errors.name)}>
+            <Input
+              value={ticket.name}
+              onChange={(e) => ticket.setField("name", e.target.value)}
+              maxLength={60}
+              className="h-11"
+              placeholder={t?.name ?? "Name (optional)"}
+              aria-label={t?.name ?? "Name (optional)"}
+              data-testid="pos-name"
+            />
+          </Field>
+          <Field error={errorText(errors.phone)}>
+            <Input
+              value={ticket.phone}
+              onChange={(e) => {
+                ticket.setField("phone", e.target.value)
+                void lookup(e.target.value)
+              }}
+              type="tel"
+              inputMode="tel"
+              dir="ltr"
+              maxLength={20}
+              className="h-11"
+              placeholder={isDelivery || method === "MOMO" ? (t?.phone ?? "Phone") : (t?.phoneOptional ?? "Phone (optional)")}
+              aria-label={t?.phone ?? "Phone"}
+              data-testid="pos-phone"
+            />
+          </Field>
+        </div>
+        <CustomerCard lang={lang} found={found} onEdited={() => void lookup(ticket.phone, true)} />
+        {isDelivery && (
+          <Field error={errorText(errors.address)}>
+            <Textarea
+              value={ticket.address}
+              onChange={(e) => ticket.setField("address", e.target.value)}
+              rows={2}
+              maxLength={200}
+              placeholder={t?.address ?? "Delivery address"}
+              aria-label={t?.address ?? "Delivery address"}
+              data-testid="pos-address"
+            />
+          </Field>
+        )}
+        <Input
+          value={ticket.note}
+          onChange={(e) => ticket.setField("note", e.target.value)}
+          maxLength={280}
+          className="h-11"
+          placeholder={t?.note ?? "Note for the kitchen (optional)"}
+          aria-label={t?.note ?? "Note for the kitchen (optional)"}
+        />
+
+      </div>
+      <div className="min-w-0 space-y-4">
+        <dl className="space-y-1 border-t pt-3 text-sm md:border-t-0 md:pt-10">
+          <div className="flex justify-between">
+            <dt>{dict?.cart?.subtotal ?? "Subtotal"}</dt>
+            <dd>
+              <Price amount={cartSubtotal(resolved)} />
+            </dd>
+          </div>
+          {isDelivery && settings.deliveryFee > 0 && (
+            <div className="flex justify-between">
+              <dt>{dict?.cart?.deliveryFee}</dt>
+              <dd>
+                <Price amount={settings.deliveryFee} />
+              </dd>
+            </div>
+          )}
+          <div className="flex justify-between text-xl font-extrabold text-foreground">
+            <dt>{dict?.cart?.total ?? "Total"}</dt>
+            <dd data-testid="pos-total">
+              <Price amount={total} />
+            </dd>
+          </div>
+        </dl>
+
+        <Segmented
+          value={method}
+          onChange={(v) => setMethod(v as Method)}
+          options={[
+            { value: "CASH", label: t?.cash ?? "Cash", icon: <Banknote className="size-4" /> },
+            ...(settings.momo ? [{ value: "MOMO", label: t?.momo ?? "MoMo", icon: <Smartphone className="size-4" /> }] : []),
+          ]}
+          testId="pos-method"
+        />
+
+        {cashNow && (
+          <div className="space-y-2">
+            <Field error={errorText(errors.tendered)}>
+              <label className="flex items-center gap-3 rounded-xl border px-3">
+                <span className="shrink-0 text-sm font-medium">{t?.received ?? "Received"}</span>
+                <input
+                  value={cash}
+                  onChange={(e) => setCash(e.target.value.replace(/\D/g, "").slice(0, 8))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      onEnter()
+                    }
+                  }}
+                  inputMode="numeric"
+                  enterKeyHint="done"
+                  dir="ltr"
+                  className="h-12 min-w-0 flex-1 bg-transparent text-end text-xl font-bold tabular-nums outline-none"
+                  placeholder="0"
+                  data-testid="pos-tendered"
+                />
+              </label>
+            </Field>
+            <div className="grid grid-cols-5 gap-1.5">
+              <Button type="button" variant="outline" className="h-10 px-1 text-xs" onClick={() => setCash(String(total))} data-testid="pos-exact">
+                {t?.exact ?? "Exact"}
+              </Button>
+              {NOTES.map((n) => (
+                <Button key={n} type="button" variant="outline" className="h-10 px-1 text-xs tabular-nums" onClick={() => setCash(String(n))}>
+                  <Price amount={n} />
+                </Button>
+              ))}
+            </div>
+            {cash !== "" && (
+              <p className={cn("text-center text-lg font-bold", change >= 0 ? "text-emerald-700" : "text-destructive")} data-testid="pos-change">
+                <Priced
+                  template={(change >= 0 ? (t?.change ?? "Change {amount}") : (t?.short ?? "{amount} short")).replace("{amount}", "{price}")}
+                  amount={Math.abs(change)}
+                />
+              </p>
+            )}
+          </div>
+        )}
+
+        {footer}
+      </div>
     </div>
   )
 }

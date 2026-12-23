@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test"
 
-import { addBurgerWithCheese, db, fillCheckout, goToCheckout, staffPage, testCustomer } from "./helpers"
+import { addBurgerWithCheese, db, fillCheckout, goToCheckout, openTicket, staffPage, testCustomer } from "./helpers"
 
 /**
  * Stock and recipes, on an item and ingredients of their own. The restaurant's
@@ -157,6 +157,7 @@ test.describe.serial("@desktop stock and recipes", () => {
     await tile.click()
     await tile.click()
     const before = await db.order.count()
+    await openTicket(till)
     await till.getByTestId("pos-tendered").fill("10000")
     await till.getByTestId("pos-charge").click()
     await expect(till.getByText("There isn’t enough left for that quantity")).toBeVisible()

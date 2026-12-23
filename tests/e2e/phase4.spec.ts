@@ -1,37 +1,40 @@
 import { expect, test } from "@playwright/test"
 
 import { normalizeRwandaPhone } from "../../src/lib/order/phone"
-import { db, ordersFor, staffPage, testCustomer, testPhone } from "./helpers"
+import { db, openTicket, ordersFor, staffPage, testCustomer, testPhone } from "./helpers"
 
 /** POS views, order views, receipts and customer profiles. */
 const BURGER = '[data-pos-item="classic-beef-burger"]'
 
 test("@desktop the three menu views share one order, and search rings an item up", async ({ browser }) => {
   const page = await staffPage(browser, "cashier")
+  const bar = page.getByTestId("pos-ticket-bar")
   await page.goto("/en/cashier/pos")
   await expect(page.getByTestId("pos-grid")).toHaveAttribute("data-view", "LARGE")
   await page.locator(BURGER).click()
-  await expect(page.getByTestId("pos-line")).toHaveCount(1)
+  await expect(bar).toContainText("Ticket · 1")
 
   for (const view of ["COMPACT", "DETAILED", "LARGE", "COMPACT"]) {
     await page.getByTestId(`pos-view-${view}`).click()
     await expect(page.getByTestId("pos-grid")).toHaveAttribute("data-view", view)
-    await expect(page.getByTestId("pos-line")).toHaveCount(1)
+    await expect(bar).toContainText("Ticket · 1")
   }
   await page.locator(BURGER).click()
-  await expect(page.getByTestId("pos-total")).toContainText("6,000 RWF")
+  await expect(bar).toContainText("6,000 RWF")
 
   // The choice and the order both survive a reload.
   await page.reload()
   await expect(page.getByTestId("pos-grid")).toHaveAttribute("data-view", "COMPACT")
-  await expect(page.getByTestId("pos-total")).toContainText("6,000 RWF")
+  await expect(bar).toContainText("6,000 RWF")
 
   await page.getByTestId("pos-search").fill("beef pilau")
   await expect(page.locator("[data-pos-item]")).toHaveCount(1)
   await page.getByTestId("pos-search").press("Enter")
   await expect(page.getByTestId("pos-search")).toHaveValue("")
+  await openTicket(page)
   await expect(page.getByTestId("pos-line")).toHaveCount(2)
   await page.getByTestId("pos-clear").click()
+  await expect(page.getByTestId("pos-line")).toHaveCount(0)
 })
 
 test("@desktop a phone number brings the customer back, and the receipt shows the invoice", async ({ browser }) => {
@@ -39,13 +42,16 @@ test("@desktop a phone number brings the customer back, and the receipt shows th
   const name = testCustomer("Regular")
   const phone = testPhone()
   const ring = async () => {
+    await page.keyboard.press("Escape") // what was typed on the ticket stays
     await page.locator(BURGER).click()
+    await openTicket(page)
     await page.getByTestId("pos-tendered").fill("5000")
     await page.getByTestId("pos-charge").click()
     await expect(page.getByTestId("pos-done")).toBeVisible()
   }
 
   await page.goto("/en/cashier/pos")
+  await openTicket(page)
   await page.getByTestId("pos-phone").fill(phone)
   await expect(page.getByTestId("pos-customer-new")).toBeVisible()
   await page.getByTestId("pos-name").fill(name)
@@ -53,6 +59,7 @@ test("@desktop a phone number brings the customer back, and the receipt shows th
   await page.getByTestId("pos-next").click()
 
   // The same caller: name filled in, one past order, their usual.
+  await openTicket(page)
   await page.getByTestId("pos-phone").fill(phone)
   const card = page.getByTestId("pos-customer")
   await expect(card).toContainText("1 paid orders")
@@ -96,6 +103,7 @@ test("@desktop an issued invoice can't be changed or reused, even straight in th
   const name = testCustomer("Invoice")
   await page.goto("/en/cashier/pos")
   await page.locator(BURGER).click()
+  await openTicket(page)
   await page.getByTestId("pos-name").fill(name)
   await page.getByTestId("pos-exact").click()
   await page.getByTestId("pos-charge").click()
@@ -120,6 +128,7 @@ test("@desktop a delivery moves through the dispatch screen", async ({ browser }
   const name = testCustomer("Dispatch")
   await page.goto("/en/cashier/pos")
   await page.locator(BURGER).click()
+  await openTicket(page)
   await page.getByTestId("pos-fulfillment-DELIVERY").click()
   await page.getByTestId("pos-name").fill(name)
   await page.getByTestId("pos-phone").fill(testPhone())

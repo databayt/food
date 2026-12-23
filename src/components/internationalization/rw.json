@@ -403,7 +403,8 @@
       "favourites": "Akunda gutumiza: {items}",
       "addresses": "Aho twamugejejeho",
       "edit": "Hindura amakuru"
-    }
+    },
+    "allMenu": "Menyu yose"
   },
   "admin": {
     "title": "Ubuyobozi",

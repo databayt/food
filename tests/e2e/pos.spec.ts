@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { momoSandbox, ordersFor, staffPage, testCustomer, testPhone } from "./helpers"
+import { momoSandbox, openTicket, ordersFor, staffPage, testCustomer, testPhone } from "./helpers"
 
 /** The counter POS: a ticket in a few taps, cash with change or a MoMo prompt. */
 test("@desktop the counter rings up a cash walk-in straight to the kitchen", async ({ browser }) => {
@@ -9,6 +9,7 @@ test("@desktop the counter rings up a cash walk-in straight to the kitchen", asy
   const burger = cashier.locator('[data-pos-item="classic-beef-burger"]')
   await burger.click()
   await burger.click() // a second tap is quantity 2
+  await openTicket(cashier)
   await expect(cashier.getByTestId("pos-line")).toHaveCount(1)
 
   const name = testCustomer("Counter")
@@ -34,6 +35,7 @@ test("@desktop the counter rings up a cash walk-in straight to the kitchen", asy
 
   // Next ticket starts empty.
   await cashier.getByTestId("pos-next").click()
+  await openTicket(cashier)
   await expect(cashier.getByTestId("pos-line")).toHaveCount(0)
 })
 
@@ -41,6 +43,7 @@ test("@desktop cash short of the total cannot be charged", async ({ browser }) =
   const cashier = await staffPage(browser, "cashier")
   await cashier.goto("/en/cashier/pos")
   await cashier.locator('[data-pos-item="classic-beef-burger"]').click()
+  await openTicket(cashier)
   await cashier.getByTestId("pos-tendered").fill("1000")
   await expect(cashier.getByTestId("pos-change")).toContainText("2,000 RWF")
   await expect(cashier.getByTestId("pos-charge")).toBeDisabled()
@@ -52,6 +55,7 @@ test("@desktop the counter pushes a MoMo prompt and the paid ticket lands in the
   const cashier = await staffPage(browser, "cashier")
   await cashier.goto("/en/cashier/pos")
   await cashier.locator('[data-pos-item="classic-beef-burger"]').click()
+  await openTicket(cashier)
   const name = testCustomer("CounterMoMo")
   await cashier.getByTestId("pos-name").fill(name)
   await cashier.getByTestId("pos-method-MOMO").click()
@@ -66,4 +70,55 @@ test("@desktop the counter pushes a MoMo prompt and the paid ticket lands in the
   const [order] = await ordersFor(name)
   expect(order?.status).toBe("CONFIRMED")
   expect(order?.payment).toMatchObject({ method: "MOMO", status: "PAID", provider: "MTN_MOMO" })
+})
+
+test("@desktop the whole menu fills the screen, a category is one choice away, and the ticket is a dialog", async ({ browser }) => {
+  const till = await staffPage(browser, "cashier")
+  await till.setViewportSize({ width: 1512, height: 861 })
+  await till.goto("/en/cashier/pos", { waitUntil: "networkidle" })
+
+  // Everything at once, under its category's name, from edge to edge.
+  const groups = till.getByTestId("pos-group")
+  const all = await groups.count()
+  expect(all).toBeGreaterThan(1)
+  await expect(groups.first().getByRole("heading")).toBeVisible()
+  const grid = (await till.getByTestId("pos-grid").boundingBox())!
+  expect(grid.x).toBeLessThanOrEqual(16)
+  expect(grid.width).toBeGreaterThan(1450)
+
+  const select = till.getByTestId("pos-category")
+  const second = await select.locator("option").nth(2).textContent()
+  await select.selectOption({ index: 2 })
+  await expect(groups).toHaveCount(1)
+  await expect(groups).toHaveAttribute("aria-label", second!.trim())
+  await select.selectOption("")
+  await expect(groups).toHaveCount(all)
+
+  // The choice and the ticket stay in reach at the end of the menu.
+  await till.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(select).toBeInViewport()
+  await expect(till.getByTestId("pos-ticket")).toHaveCount(0)
+  await till.locator('[data-pos-item="classic-beef-burger"]').click()
+  await expect(till.getByTestId("pos-ticket-bar")).toContainText("Ticket · 1")
+  await openTicket(till)
+  await expect(till.getByTestId("pos-charge")).toBeInViewport({ ratio: 1 })
+  // Straight to the cash: type it, Enter, done.
+  await expect(till.getByTestId("pos-tendered")).toBeFocused()
+  await till.keyboard.press("Escape")
+  await expect(till.getByTestId("pos-ticket")).toHaveCount(0)
+  await expect(till.getByTestId("pos-ticket-bar")).toContainText("Ticket · 1")
+})
+
+test("@desktop on a phone the ticket is a sheet, and nothing runs off the screen", async ({ browser }) => {
+  const till = await staffPage(browser, "cashier")
+  await till.setViewportSize({ width: 390, height: 780 })
+  await till.goto("/ar/cashier/pos", { waitUntil: "networkidle" })
+  expect(await till.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+  // The last item can be scrolled clear of the ticket bar.
+  await till.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  const last = (await till.locator("[data-pos-item]").last().boundingBox())!
+  const bar = (await till.getByTestId("pos-ticket-bar").boundingBox())!
+  expect(last.y + last.height).toBeLessThanOrEqual(bar.y)
+  await openTicket(till)
+  await expect(till.locator("[data-slot=sheet-content]")).toBeVisible()
 })

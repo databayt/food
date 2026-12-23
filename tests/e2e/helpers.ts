@@ -94,3 +94,9 @@ export async function placeOrder(page: Page, name: string, opts: Omit<Parameters
 export async function ordersFor(name: string) {
   return db.order.findMany({ where: { customerName: name }, include: { items: { include: { modifiers: true } }, payment: true, history: { orderBy: { createdAt: "asc" } } } })
 }
+
+/** The till's ticket (customer, payment, Charge) opens from the bar at the bottom. */
+export async function openTicket(page: Page) {
+  await page.getByTestId("pos-ticket-bar").click()
+  await expect(page.getByTestId("pos-ticket")).toBeVisible()
+}

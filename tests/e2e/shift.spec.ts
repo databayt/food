@@ -2,7 +2,7 @@ import { expect, test, type Browser } from "@playwright/test"
 import bcrypt from "bcryptjs"
 
 import { db } from "./db"
-import { testCustomer } from "./helpers"
+import { openTicket, testCustomer } from "./helpers"
 
 /** Its own people, so sales in other specs never land in this drawer. */
 async function person(browser: Browser, role: "CASHIER" | "MANAGER") {
@@ -20,6 +20,7 @@ async function person(browser: Browser, role: "CASHIER" | "MANAGER") {
 }
 
 test("@desktop a drawer is opened, sold from, counted short, approved and locked", async ({ browser }) => {
+  test.slow() // three people and nine server steps
   const { page: cashier, name } = await person(browser, "CASHIER")
   await cashier.goto("/en/cashier/shift")
   await expect(cashier.getByTestId("open-shift")).toBeDisabled()
@@ -31,6 +32,7 @@ test("@desktop a drawer is opened, sold from, counted short, approved and locked
   await cashier.goto("/en/cashier/pos")
   await cashier.waitForLoadState("networkidle")
   await cashier.locator('[data-pos-item="classic-beef-burger"]').click()
+  await openTicket(cashier)
   await cashier.getByTestId("pos-name").fill(testCustomer("Drawer"))
   await cashier.getByTestId("pos-tendered").fill("5000")
   await cashier.getByTestId("pos-charge").click()

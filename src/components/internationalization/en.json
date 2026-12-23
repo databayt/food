@@ -403,7 +403,8 @@
       "favourites": "Usually orders: {items}",
       "addresses": "Delivered before to",
       "edit": "Edit details"
-    }
+    },
+    "allMenu": "All menu"
   },
   "admin": {
     "title": "Admin",
