@@ -12,6 +12,7 @@ import { logout } from "@/components/auth/login/actions"
 import type { Locale } from "@/components/internationalization/config"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
 import { LanguageSwitcher } from "@/components/language-switcher"
+import { ReportIssue } from "@/components/report-issue/report-issue"
 import { Button } from "@/components/ui/button"
 import { can } from "@/lib/permissions"
 import { BRAND_NAME } from "@/lib/site"
@@ -85,6 +86,7 @@ export function StaffShell({
               {userName} · {dict?.enums?.userRole?.[role] ?? role}
             </span>
             {can(role, "admin.view") && <NotificationBell lang={lang} />}
+            <ReportIssue icon />
             <LanguageSwitcher />
             <form action={logout.bind(null, lang)}>
               <Button type="submit" variant="ghost" size="icon" className="rounded-full px-0" aria-label={dict?.common?.signOut ?? "Sign out"}>

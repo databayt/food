@@ -1,6 +1,7 @@
 import type { Locale } from "@/components/internationalization/config"
 import { getDictionary } from "@/components/internationalization/dictionaries"
 import { InstallSheet } from "@/components/pwa/install-sheet"
+import { ReportIssue } from "@/components/report-issue/report-issue"
 import { getRestaurant } from "@/components/restaurant/queries"
 import { SiteHeader } from "@/components/template/site-header"
 
@@ -47,6 +48,9 @@ export async function OrderMenuContent({
             callLabel={dict.common.call}
           />
           <p className="mt-6 text-center text-xs">{dict.common.tagline}</p>
+          <p className="mt-2 text-center">
+            <ReportIssue />
+          </p>
         </footer>
       </main>
       <CartBar lang={lang} menu={menu} />

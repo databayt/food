@@ -5,6 +5,7 @@ import { isLocale } from "@/components/internationalization/config"
 import { getDictionary } from "@/components/internationalization/dictionaries"
 import { CheckoutForm } from "@/components/order/checkout/form"
 import { getMenu } from "@/components/order/menu/queries"
+import { ReportIssue } from "@/components/report-issue/report-issue"
 import { getRestaurant } from "@/components/restaurant/queries"
 import { SiteHeader } from "@/components/template/site-header"
 import { isMomoApiConfigured } from "@/lib/momo/config"
@@ -37,6 +38,9 @@ export default async function CheckoutPage({ params }: PageProps<"/[lang]/order/
           momoApi: r.momoEnabled && isMomoApiConfigured(),
         }}
       />
+      <p className="px-4 pb-8 text-center">
+        <ReportIssue />
+      </p>
     </>
   )
 }

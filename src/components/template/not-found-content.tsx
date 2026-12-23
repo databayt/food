@@ -5,6 +5,7 @@ import Link from "next/link"
 import { BurgerGlyph } from "@/components/atom/icons"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
 import { useLocale } from "@/components/internationalization/use-locale"
+import { ReportIssue } from "@/components/report-issue/report-issue"
 import { Button } from "@/components/ui/button"
 
 export function NotFoundContent() {
@@ -39,6 +40,7 @@ export function ErrorContent({ reset }: { reset: () => void }) {
           <Link href={`/${locale}/order`}>{dict?.common?.backToMenu ?? "Back to menu"}</Link>
         </Button>
       </div>
+      <ReportIssue className="mt-4" />
     </main>
   )
 }

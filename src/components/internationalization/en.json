@@ -1039,7 +1039,10 @@
     "STOCK_DUPLICATE": "Each ingredient can be listed once.",
     "HOURS_INVALID": "Fill in both hours, and make them different.",
     "DATE_INVALID": "Enter a valid date.",
-    "WHATSAPP_NOT_SENT": "WhatsApp could not send it. Check that the restaurant’s phone is connected, then try again."
+    "WHATSAPP_NOT_SENT": "WhatsApp could not send it. Check that the restaurant’s phone is connected, then try again.",
+    "REPORT_TOO_SHORT": "Add a few more words.",
+    "REPORT_NOT_SENT": "We could not send it just now. Please try again in a moment.",
+    "REPORT_NOT_CONNECTED": "Reports cannot be sent right now."
   },
   "pwa": {
     "appDesc": "Order faster. Opens full screen, like an app.",
@@ -1306,5 +1309,13 @@
       "title": "When reports are ready",
       "hint": "Yesterday’s report is announced from this hour, Kigali time. Months and years follow on the first day after."
     }
+  },
+  "report": {
+    "title": "Report an issue",
+    "placeholder": "What went wrong in the app? Leave out names, phone numbers and passwords. For help with an order, contact the restaurant.",
+    "send": "Send",
+    "sending": "Sending…",
+    "sentTitle": "Report sent",
+    "sentBody": "Thank you. We will look into it."
   }
 }

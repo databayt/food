@@ -1039,7 +1039,10 @@
     "STOCK_DUPLICATE": "Buri kigize cyandikwa rimwe.",
     "HOURS_INVALID": "Uzuza amasaha yombi, kandi atandukane.",
     "DATE_INVALID": "Andika itariki yemewe.",
-    "WHATSAPP_NOT_SENT": "WhatsApp ntiyabashije kubyohereza. Reba niba telefoni ya resitora ihujwe, wongere ugerageze."
+    "WHATSAPP_NOT_SENT": "WhatsApp ntiyabashije kubyohereza. Reba niba telefoni ya resitora ihujwe, wongere ugerageze.",
+    "REPORT_TOO_SHORT": "Ongeraho andi magambo make.",
+    "REPORT_NOT_SENT": "Ntibyoherejwe. Ongera ugerageze mu kanya.",
+    "REPORT_NOT_CONNECTED": "Ubu ntibishoboka kohereza ikibazo."
   },
   "pwa": {
     "appDesc": "Tumiza vuba. Ifunguka yuzuye nka porogaramu.",
@@ -1306,5 +1309,13 @@
       "title": "Igihe raporo ziba zabonetse",
       "hint": "Raporo y’ejo itangazwa guhera kuri iyi saha, ku isaha ya Kigali. Iy’ukwezi n’iy’umwaka zitangazwa ku munsi wa mbere ukurikira."
     }
+  },
+  "report": {
+    "title": "Menyesha ikibazo",
+    "placeholder": "Ni iki kitagenze neza muri porogaramu? Ntiwandike amazina, nimero za telefoni cyangwa ijambo ry’ibanga. Niba ukeneye ubufasha kuri komande, vugisha resitora.",
+    "send": "Ohereza",
+    "sending": "Birimo koherezwa…",
+    "sentTitle": "Byoherejwe",
+    "sentBody": "Murakoze. Tugiye kubireba."
   }
 }

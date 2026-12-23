@@ -6,6 +6,7 @@ import { isLocale } from "@/components/internationalization/config"
 import { getDictionary } from "@/components/internationalization/dictionaries"
 import { interpolate } from "@/components/internationalization/interpolate"
 import { WhatsAppFallback } from "@/components/order/whatsapp-fallback"
+import { ReportIssue } from "@/components/report-issue/report-issue"
 import { getRestaurant } from "@/components/restaurant/queries"
 import { SiteHeader } from "@/components/template/site-header"
 import { TrackContent } from "@/components/track/content"
@@ -35,6 +36,9 @@ export default async function TrackPage({ params, searchParams }: PageProps<"/[l
           <Button asChild variant="black" className="mt-6 h-11 rounded-full px-6">
             <Link href={`/${lang}/order`}>{dict.common.backToMenu}</Link>
           </Button>
+          <p className="mt-4">
+            <ReportIssue />
+          </p>
         </main>
       </>
     )
@@ -64,6 +68,9 @@ export default async function TrackPage({ params, searchParams }: PageProps<"/[l
           />
         }
       />
+      <p className="px-4 pb-8 text-center">
+        <ReportIssue />
+      </p>
     </>
   )
 }

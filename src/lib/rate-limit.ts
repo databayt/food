@@ -39,6 +39,8 @@ const TIER_CONFIG = {
   "pair-all": { limit: 60, windowMs: 10 * 60_000, window: "10 m" },
   /** Staff mutations — per user. */
   mutation: { limit: 60, windowMs: 60_000, window: "1 m" },
+  /** "Report an issue" — per client IP; a restaurant's staff share one. The service has its own limit per person. */
+  report: { limit: 20, windowMs: 10 * 60_000, window: "10 m" },
   /** Image uploads — per user. */
   upload: { limit: 10, windowMs: 60_000, window: "1 m" },
 } as const

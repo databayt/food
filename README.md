@@ -192,3 +192,19 @@ Before taking real orders (all in Admin, no code):
 
 Mkan (primary), Restro (AGPL-3.0 — ideas only), TastyIgniter (MIT), Medusa
 (MIT). No code was copied from the references.
+
+## Report an issue
+
+Staff (the bug icon in the header) and guests (a link at the foot of each page) can report a problem with the app. It is the
+hogwarts and bizra pattern: one text box, sent by a server action to the shared report service (`databayt/codebase`, `services/report`),
+which files it here as an issue labelled `report`. Nothing is stored in the restaurant's database.
+
+- **This repository is public, so the issues are too.** `/track/<token>` and `/r/<token>` are private links: `maskPath` in
+  `src/lib/report-service/schema.ts` keeps only the parts of an address it knows. A new page must be added to its list; a test fails until it is.
+- A guest is anonymous. A staff member is sent as id and role, never by name.
+- **To connect it (once, for all restaurants):** make a key and keep it in the Keychain as `report-app-key-food`; add `food` to the service's
+  `APPS` secret with `repo: databayt/food`, origins `https://*.databayt.org` and `http://localhost:*`, and **`shortReports: true`** (without it the
+  service drops a guest's short report and still answers "received"). `scripts/cf-keychain-env.sh` then passes the key to every restaurant. A new
+  restaurant on its own domain needs that domain in `origins`.
+- Until then the form says "Reports cannot be sent right now".
+- Browser tests use a stand-in service; the command is at the top of `tests/e2e/report-issue.spec.ts`. Never point them at the real one: it files public issues.

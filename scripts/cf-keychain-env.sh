@@ -43,9 +43,15 @@ DATABASE_URL_ADAPTER=neon
 NEXT_PUBLIC_BRAND_NAME=$BRAND
 NEXT_PUBLIC_TIME_ZONE=${TIME_ZONE_NAME:-Africa/Kigali}
 S3_PREFIX=$S3_PREFIX
+REPORT_SERVICE_URL=https://report.databayt.org
+REPORT_APP_ID=food
 CONFIG
 
 for VAR in DATABASE_URL DIRECT_URL AUTH_SECRET UPSTASH_REDIS_REST_URL UPSTASH_REDIS_REST_TOKEN AWS_REGION AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_S3_BUCKET NEXT_PUBLIC_CDN_DOMAIN CRON_SECRET EVOLUTION_URL EVOLUTION_API_KEY EVOLUTION_INSTANCE WHATSAPP_WEBHOOK_SECRET; do
   V=$(security find-generic-password -s "$PREFIX$VAR" -w 2>/dev/null || true)
   if [[ -n "$V" ]]; then printf "%s=%s\n" "$VAR" "$V"; fi
 done
+
+# "Report an issue": one key for every restaurant, kept under the report service's own name.
+V=$(security find-generic-password -s report-app-key-food -w 2>/dev/null || true)
+if [[ -n "$V" ]]; then printf "REPORT_APP_KEY=%s\n" "$V"; else echo "warning: no report-app-key-food in the Keychain; reports cannot be sent" >&2; fi
