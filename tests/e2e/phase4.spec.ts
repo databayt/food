@@ -9,7 +9,7 @@ const BURGER = '[data-pos-item="classic-beef-burger"]'
 test("@desktop the three menu views share one order, and search rings an item up", async ({ browser }) => {
   const page = await staffPage(browser, "cashier")
   const bar = page.getByTestId("pos-ticket-bar")
-  await page.goto("/en/cashier/pos")
+  await page.goto("/en/cashier/pos", { waitUntil: "networkidle" }) // an earlier tap can be lost: food#8
   await expect(page.getByTestId("pos-grid")).toHaveAttribute("data-view", "LARGE")
   await page.locator(BURGER).click()
   await expect(bar).toContainText("Ticket · 1")

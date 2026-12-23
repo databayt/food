@@ -54,6 +54,8 @@ export async function getTrackedOrder(token: string, locale: Locale): Promise<Tr
           method: true,
           status: true,
           reference: true,
+          claimedAt: true,
+          claimDeniedAt: true,
           attempts: { orderBy: { createdAt: "desc" }, take: 1, select: { status: true, reason: true, createdAt: true } },
         },
       },
@@ -92,6 +94,7 @@ export async function getTrackedOrder(token: string, locale: Locale): Promise<Tr
       attempt: order.payment.attempts[0]
         ? { ...order.payment.attempts[0], createdAt: order.payment.attempts[0].createdAt.toISOString() }
         : null,
+      claim: order.payment.claimedAt ? { denied: order.payment.claimDeniedAt !== null } : null,
     },
     items: order.items.map((i) => ({
       id: i.id,

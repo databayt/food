@@ -26,6 +26,8 @@ export type TrackedOrder = {
     reference: string | null
     /** Latest MoMo PIN prompt, if one was sent. The payer number is never exposed. */
     attempt: { status: PaymentAttemptStatus; reason: string | null; createdAt: string } | null
+    /** The guest said they paid to the merchant code; `denied` = staff looked and didn't find it. */
+    claim: { denied: boolean } | null
   } | null
   items: {
     id: string

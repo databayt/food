@@ -144,6 +144,24 @@ export async function markPaid(input: unknown): Promise<ActionResponse<null>> {
   return ok(null)
 }
 
+/** The guest says they paid, but the money isn't there: tell them, so they can check and send it again. */
+export async function denyPaymentClaim(input: unknown): Promise<ActionResponse<null>> {
+  const session = await getStaffSession(rolesWith("payment.record"))
+  if (!session) return fail("FORBIDDEN")
+  if (await limited(session.user.id)) return fail("RATE_LIMITED")
+  const parsed = RefundSchema.safeParse(input)
+  if (!parsed.success) return fail("VALIDATION")
+  const { orderId } = parsed.data
+
+  const payment = await db.payment.findUnique({ where: { orderId }, select: { claimedReference: true } })
+  const denied = await db.$transaction(async (tx) => {
+    const { count } = await tx.payment.updateMany({ where: { orderId, status: "PENDING", claimedAt: { not: null }, claimDeniedAt: null }, data: { claimDeniedAt: new Date() } })
+    if (count === 1) await audit(tx, staffActor(session), { action: "payment.claim.deny", entityType: "Order", entityId: orderId, after: { reference: payment?.claimedReference ?? null } })
+    return count === 1
+  })
+  return denied ? ok(null) : fail("STALE_STATE")
+}
+
 /** Mark a paid payment refunded: an approver only, once the order is cancelled. Who took the money stays on the payment. */
 export async function refundPayment(input: unknown): Promise<ActionResponse<null>> {
   const session = await getStaffSession(rolesWith("payment.refund"))

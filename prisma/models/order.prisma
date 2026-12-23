@@ -194,6 +194,11 @@ model Payment {
   paidAt        DateTime?
   refundedAt    DateTime?
   recordedById  String?
+  /// The guest says they sent it to the merchant code. Never proof: a person
+  /// looks for the money, then marks it paid or answers "not found".
+  claimedAt        DateTime?
+  claimedReference String?
+  claimDeniedAt    DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 

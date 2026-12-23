@@ -220,7 +220,7 @@ export async function takeCashCore(actor: PosActor, input: unknown): Promise<Act
     select: { status: true, total: true, fulfillment: true, payment: { select: { id: true } } },
   })
   if (!order?.payment) return fail("NOT_FOUND")
-  const cashNow = order.fulfillment === "PICKUP"
+  const cashNow = order.fulfillment !== "DELIVERY"
   if (cashNow && (tendered ?? 0) < order.total) return fail("TENDER_SHORT", { errors: { tendered: "TENDER_SHORT" } })
 
   // Money may have landed a second ago — settle first.

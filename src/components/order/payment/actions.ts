@@ -7,7 +7,7 @@ import { assertRateLimit, getClientId, RateLimitError } from "@/lib/rate-limit"
 
 import { sendMomoPrompt } from "./prompt"
 import { refreshPendingAttempts } from "./settle"
-import { PayCashSchema, StartMomoSchema } from "./validation"
+import { ClaimPaymentSchema, PayCashSchema, StartMomoSchema } from "./validation"
 
 /** A second tap within this window returns the prompt already on its way. */
 const REUSE_MS = 2 * 60_000
@@ -109,4 +109,26 @@ export async function payCashInstead(input: unknown): Promise<ActionResponse<nul
   if (released) return ok(null)
   const now = await db.order.findUnique({ where: { id: order.id }, select: { status: true } })
   return fail(now?.status === "CANCELLED" ? "INVALID_TRANSITION" : "ALREADY_PAID")
+}
+
+/**
+ * "I have paid", for money sent to the merchant code. It changes no payment
+ * and no total: it asks staff to look, and they mark it paid or not found.
+ */
+export async function claimPayment(input: unknown): Promise<ActionResponse<null>> {
+  const parsed = ClaimPaymentSchema.safeParse(input)
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message === "TOO_LONG" ? "TOO_LONG" : "NOT_FOUND")
+  const { token, reference } = parsed.data
+
+  const blocked = await limited(token)
+  if (blocked) return fail("RATE_LIMITED", { details: blocked })
+
+  const claimed = await db.payment.updateMany({
+    // Awaiting a PIN: no staff screen acts on that order, and no code is shown for it.
+    where: { method: "MOMO", status: "PENDING", order: { publicToken: token, status: { notIn: ["AWAITING_PAYMENT", "CANCELLED"] } } },
+    data: { claimedAt: new Date(), claimedReference: reference, claimDeniedAt: null },
+  })
+  if (claimed.count === 1) return ok(null)
+  const order = await db.order.findUnique({ where: { publicToken: token }, select: { payment: { select: { status: true } } } })
+  return fail(!order ? "NOT_FOUND" : order.payment?.status === "PAID" ? "ALREADY_PAID" : "INVALID_TRANSITION")
 }

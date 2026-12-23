@@ -212,6 +212,14 @@ the money is the restaurant's call), and performance work: nothing was measured 
 - **The notification starting points** listed under phase 6, and what a guest is told when their order is cancelled.
 - **When the business day ends.** Reports use midnight; a restaurant that closes later may want another hour.
 
+## After the first day at the counter (#14, #16, #17)
+
+- **The till** shows the whole menu; the ticket opens as a dialog and asks **Eat here, Take away or Delivery**. It is printed large on the receipt and the
+  kitchen ticket. Eating here from the till has no table; a guest who scans the table's QR code still has one.
+- **Paid to the merchant code.** Nothing tells the app, so the guest taps "I have paid" (with the transaction ID if they like). It is never proof: the cashier's
+  card lights up and chimes until somebody answers "Money received" or "Money not found", and the guest's page shows the answer. "Not found" is in the activity log.
+  Automatic MoMo confirmation needs the restaurant's own MTN merchant keys.
+
 ## Deploy order
 
 **Live since 2026-12-23:** all six phases and "Report an issue", first at TCC, then at Charles. All six migrations ran on both databases, with every count unchanged.

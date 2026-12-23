@@ -18,7 +18,8 @@ export const PosOrderSchema = z
     idempotencyKey: z.uuid(),
     locale: z.enum(i18n.locales),
     lines: z.array(CartLineInputSchema).min(1, "EMPTY_CART").max(MAX_LINES, "TOO_LONG"),
-    fulfillment: z.enum(["PICKUP", "DELIVERY"]),
+    /** DINE_IN at the counter has no table: the guest carries it, or says where they sit in the note. */
+    fulfillment: z.enum(["PICKUP", "DELIVERY", "DINE_IN"]),
     name: z.string().max(60, "NAME_INVALID").optional().transform((v) => (v ? sanitizeInput(v) : "")),
     phone: z.string().max(20, "PHONE_INVALID").optional().transform((v) => v?.trim() ?? ""),
     address: z.string().max(200, "TOO_LONG").optional().transform((v) => (v ? sanitizeInput(v) : "")),

@@ -84,13 +84,15 @@ export function Receipt({
       </p>
       {!kitchen && r.invoiceNumber !== null && <p data-testid="receipt-invoice">{interpolate(t?.invoice ?? "Invoice no. {number}", { number: r.invoiceNumber })}</p>}
       {r.tableLabel && <p className="text-[15px] font-bold">{interpolate(dict?.order?.tableChip ?? "Table {label}", { label: r.tableLabel })}</p>}
-      <p className={cn(kitchen && "text-[15px] font-bold")}>{dict?.enums?.fulfillment?.[r.fulfillment]}</p>
+      <p className={cn("font-bold", kitchen ? "text-[18px]" : "text-[15px]")} data-testid="receipt-service">
+        {t?.service?.[r.fulfillment]}
+      </p>
       {!kitchen && (
         <>
-          {r.customerName && <Row label={t?.customer}>{<bdi>{r.customerName}</bdi>}</Row>}
+          {r.customerName && <Row label={t?.customer}>{<bdi className="font-bold">{r.customerName}</bdi>}</Row>}
           {r.customerPhone && (
             <Row label={t?.phone}>
-              <bdi dir="ltr">{formatLocalPhone(r.customerPhone)}</bdi>
+              <bdi dir="ltr" className="font-bold">{formatLocalPhone(r.customerPhone)}</bdi>
             </Row>
           )}
           {r.deliveryAddress && <Row label={t?.address}>{r.deliveryAddress}</Row>}

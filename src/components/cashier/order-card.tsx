@@ -34,7 +34,7 @@ import { can, fulfillmentScope } from "@/lib/permissions"
 import { BRAND_NAME } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-import { markDispatched, markPaid, refundPayment, transitionOrder } from "./actions"
+import { denyPaymentClaim, markDispatched, markPaid, refundPayment, transitionOrder } from "./actions"
 import { CancelDialog, CancelRequestPanel } from "./cancel"
 import { RiderPicker } from "./rider-picker"
 import { riderMessage, shareOnWhatsApp, type RiderTemplates } from "./rider-message"
@@ -74,6 +74,12 @@ export function OrderCard({
   const dict = useDictionary()
   const [pending, startTransition] = useTransition()
   const [reference, setReference] = useState("")
+  const [paying, setPaying] = useState(false)
+  /** Opens with the ID the guest gave, so nobody types it again. */
+  const openPaying = (open: boolean) => {
+    if (open) setReference(order.claim?.reference ?? "")
+    setPaying(open)
+  }
   const next = nextStatus(order.status)
   const errorText = (code: string) => (dict?.errors as Record<string, string> | undefined)?.[code] ?? code
 
@@ -301,6 +307,33 @@ export function OrderCard({
         <CancelRequestPanel request={order.cancelRequest} paid={order.payment?.status === "PAID"} canDecide={can(role, "order.cancel.approve")} pending={pending} run={run} />
       )}
 
+      {order.claim && can(role, "payment.record") && (
+        <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status" data-testid="payment-claim">
+          <p className="font-semibold text-amber-950">{dict?.cashier?.claim?.title ?? "The guest says it is paid"}</p>
+          {order.claim.reference && (
+            <p className="text-amber-950">
+              {dict?.cashier?.claim?.id ?? "Transaction ID"}: <bdi className="font-semibold">{order.claim.reference}</bdi>
+            </p>
+          )}
+          <p className="text-amber-900">{dict?.cashier?.claim?.hint ?? "Check the MoMo messages before you answer."}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button size="sm" className="rounded-full px-3" disabled={pending} onClick={() => openPaying(true)} data-testid="claim-found">
+              {dict?.cashier?.claim?.found ?? "Money received"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full bg-background px-3"
+              disabled={pending}
+              onClick={() => run(() => denyPaymentClaim({ orderId: order.id }), dict?.cashier?.claim?.told)}
+              data-testid="claim-missing"
+            >
+              {dict?.cashier?.claim?.missing ?? "Money not found"}
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="mt-3 flex items-center justify-between border-t pt-3">
         <span className="text-sm">{dict?.cart?.total ?? "Total"}</span>
         <Price amount={order.total} className="text-lg font-bold text-foreground" />
@@ -336,7 +369,7 @@ export function OrderCard({
           </Button>
         )}
         {paymentPending && order.status !== "CANCELLED" && can(role, "payment.record") && (
-          <AlertDialog>
+          <AlertDialog open={paying} onOpenChange={openPaying}>
             <AlertDialogTrigger asChild>
               <Button variant="outline" size="sm" className="rounded-full" disabled={pending} data-testid="mark-paid">
                 {dict?.cashier?.markPaid ?? "Mark paid"}

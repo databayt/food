@@ -16,6 +16,7 @@ import { ORDER_FLOW, isTerminal } from "@/lib/order/status"
 import { TIME_ZONE } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
+import { PaymentClaim } from "@/components/order/payment/claim"
 import { MomoPanel } from "@/components/order/payment/momo-panel"
 
 import { getOrderStatus } from "./actions"
@@ -102,7 +103,7 @@ export function TrackContent({
   const stepLabel = (step: Step) => (step === "ON_THE_WAY" ? dict?.track?.onTheWay : dict?.enums?.orderStatus?.[step]) ?? step
   const isMomo = order.payment?.method === "MOMO"
   const momoPush =
-    !awaitingPayment && isMomo && momoApi && (order.payment?.status === "PAID" || (!cancelled && order.payment?.status === "PENDING"))
+    !awaitingPayment && isMomo && (order.payment?.status === "PAID" || (momoApi && !cancelled && order.payment?.status === "PENDING"))
   // Never the manual merchant code while awaiting payment: money sent that way
   // can't place an order no staff screen shows.
   const payWithMomo = !awaitingPayment && !momoPush && !cancelled && !!momoCode && isMomo && order.payment?.status === "PENDING"
@@ -149,6 +150,7 @@ export function TrackContent({
         <Priced template={dict?.track?.payAmount ?? "Amount: {price}"} amount={order.total} />
       </p>
       <p className="mt-1 text-sm text-amber-900">{dict?.track?.payHint}</p>
+      {order.payment && <PaymentClaim token={token} claim={order.payment.claim} onChanged={refresh} />}
     </>
   )
 

@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
-import { Banknote, Bike, Check, Loader2, LayoutGrid, LayoutList, Minus, Plus, Printer, Rows3, Search, Smartphone, Store, Trash2, X } from "lucide-react"
+import { Banknote, Bike, Check, Loader2, LayoutGrid, LayoutList, Minus, Plus, Printer, Rows3, Search, ShoppingBag, Smartphone, Trash2, UtensilsCrossed, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { BagGlyph } from "@/components/atom/icons"
@@ -448,17 +448,17 @@ function TicketPanel({
         )}
         {hasBlocking && <p className="text-sm text-destructive">{dict?.errors?.ITEM_UNAVAILABLE}</p>}
 
-        {settings.deliveryEnabled && (
-          <Segmented
-            value={ticket.fulfillment}
-            onChange={(v) => ticket.setFulfillment(v as "PICKUP" | "DELIVERY")}
-            options={[
-              { value: "PICKUP", label: dict?.enums?.fulfillment?.PICKUP ?? "Pickup", icon: <Store className="size-4" /> },
-              { value: "DELIVERY", label: dict?.enums?.fulfillment?.DELIVERY ?? "Delivery", icon: <Bike className="size-4" /> },
-            ]}
-            testId="pos-fulfillment"
-          />
-        )}
+        <Segmented
+          label={t?.service ?? "Here or take away"}
+          value={ticket.fulfillment}
+          onChange={(v) => ticket.setFulfillment(v as "PICKUP" | "DELIVERY" | "DINE_IN")}
+          options={[
+            { value: "DINE_IN", label: dict?.receipt?.service?.DINE_IN ?? "Eat here", icon: <UtensilsCrossed className="size-4" /> },
+            { value: "PICKUP", label: dict?.receipt?.service?.PICKUP ?? "Take away", icon: <ShoppingBag className="size-4" /> },
+            ...(settings.deliveryEnabled ? [{ value: "DELIVERY", label: dict?.receipt?.service?.DELIVERY ?? "Delivery", icon: <Bike className="size-4" /> }] : []),
+          ]}
+          testId="pos-fulfillment"
+        />
 
         <div className="grid gap-2 sm:grid-cols-2">
           <Field error={errorText(errors.name)}>
@@ -619,7 +619,7 @@ function MomoWait({
   const attempt = result.attempt
   const waiting = attempt?.status === "PENDING"
   const canResend = !waiting || now - new Date(attempt.createdAt).getTime() > RESEND_AFTER_MS
-  const pickup = result.fulfillment === "PICKUP"
+  const pickup = result.fulfillment !== "DELIVERY"
   const errorText = (code?: string) => (code ? ((dict?.errors as Record<string, string> | undefined)?.[code] ?? code) : undefined)
 
   useVisiblePoll(

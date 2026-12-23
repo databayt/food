@@ -12,14 +12,14 @@ export type TicketFields = { name: string; phone: string; address: string; note:
 
 type TicketState = TicketFields & {
   lines: CartLine[]
-  fulfillment: "PICKUP" | "DELIVERY"
+  fulfillment: "PICKUP" | "DELIVERY" | "DINE_IN"
   /** Idempotency key of the ticket being charged — a retry can't ring it up twice. */
   chargeKey: string | null
   add: (line: Omit<CartLine, "key">) => void
   setQuantity: (key: string, quantity: number) => void
   remove: (key: string) => void
   setField: (field: keyof TicketFields, value: string) => void
-  setFulfillment: (fulfillment: "PICKUP" | "DELIVERY") => void
+  setFulfillment: (fulfillment: "PICKUP" | "DELIVERY" | "DINE_IN") => void
   /** The key for this charge attempt (minted once, reused on retries). */
   takeChargeKey: () => string
   /** Charging failed for good (cancelled prompt): the next try is a new order. */

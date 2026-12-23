@@ -53,7 +53,7 @@ export const cashierOrderSelect = {
   total: true,
   cancelReason: true,
   cancellationRequests: { where: { status: "PENDING" }, take: 1, select: { id: true, reason: true, requestedByName: true } },
-  payment: { select: { method: true, status: true, reference: true, provider: true } },
+  payment: { select: { method: true, status: true, reference: true, provider: true, claimedAt: true, claimedReference: true, claimDeniedAt: true } },
   history: { where: { event: "STATUS" }, orderBy: { createdAt: "desc" }, take: 1, select: { from: true, note: true, actor: { select: { name: true } } } },
   items: itemSelect,
 } as const
@@ -61,11 +61,14 @@ export const cashierOrderSelect = {
 type CashierOrderRow = Prisma.OrderGetPayload<{ select: typeof cashierOrderSelect }>
 
 export function toCashierOrder(o: CashierOrderRow, locale: Locale): CashierOrder {
-  const { rider, cancellationRequests, history, ...rest } = o
+  const { rider, cancellationRequests, history, payment, ...rest } = o
+  const claimed = payment?.status === "PENDING" && payment.claimedAt !== null && payment.claimDeniedAt === null
   const last = history[0]
   const request = cancellationRequests[0]
   return {
     ...rest,
+    payment: payment && { method: payment.method, status: payment.status, reference: payment.reference, provider: payment.provider },
+    claim: claimed ? { reference: payment.claimedReference } : null,
     riderName: rider?.name ?? null,
     previous: last?.from ?? null,
     // A till has no person: its name is at the start of the note (lib/pos/actor.ts).

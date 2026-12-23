@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { Bug, Check, Loader2, X } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
+import { interpolate } from "@/components/internationalization/interpolate"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
 import { useLocale } from "@/components/internationalization/use-locale"
 import { Button } from "@/components/ui/button"
@@ -37,10 +38,13 @@ export function ReportIssue({ icon = false, className }: { icon?: boolean; class
   const [error, setError] = useState<string | null>(null)
   const [pending, start] = useTransition()
   const frame = useVisibleFrame(open)
+  // Said, not cut: a pasted text used to lose its end without a word.
+  const length = text.trim().length
+  const tooLong = length > REPORT_LIMITS.maxChars
   const message = (code: string) => (dict?.errors as Record<string, string> | undefined)?.[code] ?? dict?.errors?.GENERIC ?? code
 
   function send(website: string) {
-    if (pending) return
+    if (pending || tooLong) return
     if (!meetsFloor(text)) return setError("REPORT_TOO_SHORT")
     setError(null)
     start(async () => {
@@ -111,7 +115,7 @@ export function ReportIssue({ icon = false, className }: { icon?: boolean; class
                 )}
                 <DialogTitle className={isMobile ? "text-base sm:text-base" : undefined}>{t?.title}</DialogTitle>
                 {isMobile ? (
-                  <Button type="submit" variant="black" size="icon" className="size-11 rounded-full px-0" disabled={pending || !meetsFloor(text)} aria-label={pending ? t?.sending : t?.send} data-testid="report-send">
+                  <Button type="submit" variant="black" size="icon" className="size-11 rounded-full px-0" disabled={pending || tooLong || !meetsFloor(text)} aria-label={pending ? t?.sending : t?.send} data-testid="report-send">
                     {pending ? <Loader2 className="animate-spin" /> : <Check />}
                   </Button>
                 ) : (
@@ -134,7 +138,6 @@ export function ReportIssue({ icon = false, className }: { icon?: boolean; class
                   e.preventDefault()
                   e.currentTarget.form?.requestSubmit()
                 }}
-                maxLength={REPORT_LIMITS.maxChars}
                 placeholder={t?.placeholder}
                 aria-label={t?.title}
                 aria-invalid={error ? true : undefined}
@@ -146,13 +149,13 @@ export function ReportIssue({ icon = false, className }: { icon?: boolean; class
               <div aria-hidden className="absolute -start-[9999px] size-0 overflow-hidden">
                 <input name="website" tabIndex={-1} autoComplete="off" />
               </div>
-              {error && (
+              {(tooLong || error) && (
                 <p role="alert" className={cn("text-sm text-destructive", isMobile && "shrink-0 px-5 pb-[max(1rem,env(safe-area-inset-bottom))]")}>
-                  {message(error)}
+                  {tooLong ? interpolate(t?.tooLong ?? "Too long: {count} of {max}", { count: length, max: REPORT_LIMITS.maxChars }) : message(error ?? "GENERIC")}
                 </p>
               )}
               {!isMobile && (
-                <Button type="submit" variant="black" className="h-11 rounded-full" disabled={pending} data-testid="report-send">
+                <Button type="submit" variant="black" className="h-11 rounded-full" disabled={pending || tooLong} data-testid="report-send">
                   {pending && <Loader2 className="animate-spin" />}
                   {pending ? t?.sending : t?.send}
                 </Button>

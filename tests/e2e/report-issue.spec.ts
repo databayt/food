@@ -62,6 +62,12 @@ test.describe.serial("@desktop report an issue", () => {
     await page.getByTestId("report-send").click()
     await expect(page.getByRole("dialog").getByRole("alert")).toHaveText("Add a few more words.")
 
+    // A long paste is refused aloud, never cut.
+    await text.fill("long text ".repeat(250))
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText("2499 of 2000")
+    await expect(page.getByTestId("report-send")).toBeDisabled()
+    expect((await text.inputValue()).length).toBe(2_500)
+
     await text.fill("The drawer page is blank")
     status = 500
     await page.getByTestId("report-send").click()

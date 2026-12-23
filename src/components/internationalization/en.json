@@ -176,7 +176,7 @@
     "payTitle": "Pay with MTN MoMo",
     "payAmount": "Amount: {price}",
     "payCode": "Merchant code",
-    "payHint": "Send the amount to this code. The restaurant confirms your payment.",
+    "payHint": "Send the amount to this code, then tap “I have paid”.",
     "copy": "Copy",
     "copied": "Copied",
     "pickupAt": "Pickup at",
@@ -202,7 +202,14 @@
     "payCashInstead": "Pay cash instead",
     "paidPlaced": "Paid — your order is placed!",
     "withRider": "On the way with {name}",
-    "table": "Table {label}"
+    "table": "Table {label}",
+    "claim": {
+      "paid": "I have paid",
+      "reference": "MoMo transaction ID (optional)",
+      "hint": "The ID is in the SMS from MTN. It helps the restaurant find your payment.",
+      "waiting": "Thank you. The restaurant is checking your payment. This page tells you when it is confirmed.",
+      "denied": "The restaurant could not find this payment. Check the transaction ID and send it again, or call them."
+    }
   },
   "auth": {
     "title": "Staff sign in",
@@ -336,6 +343,14 @@
       "coming": "Being prepared",
       "done": "Finished today",
       "empty": "Nothing here."
+    },
+    "claim": {
+      "title": "The guest says it is paid",
+      "id": "Transaction ID",
+      "hint": "Find the money in the MoMo messages before you answer.",
+      "found": "Money received",
+      "missing": "Money not found",
+      "told": "The guest was told"
     }
   },
   "kitchen": {
@@ -404,7 +419,8 @@
       "addresses": "Delivered before to",
       "edit": "Edit details"
     },
-    "allMenu": "All menu"
+    "allMenu": "All menu",
+    "service": "Here or take away"
   },
   "admin": {
     "title": "Admin",
@@ -696,7 +712,8 @@
         "stock_recipe": "Recipe changed",
         "stock_rules": "Stock rules changed",
         "stock_supplier_create": "Supplier added",
-        "stock_supplier_update": "Supplier changed"
+        "stock_supplier_update": "Supplier changed",
+        "payment_claim_deny": "Guest payment not found"
       }
     },
     "reports": {
@@ -915,7 +932,7 @@
     "fulfillment": {
       "PICKUP": "Pickup",
       "DELIVERY": "Delivery",
-      "DINE_IN": "Table"
+      "DINE_IN": "Eat here"
     },
     "userRole": {
       "ADMIN": "Admin",
@@ -1141,7 +1158,12 @@
     "received": "Received",
     "toPay": "To pay",
     "cancelled": "CANCELLED",
-    "status": "Order status"
+    "status": "Order status",
+    "service": {
+      "PICKUP": "Take away",
+      "DINE_IN": "Eat here",
+      "DELIVERY": "Delivery"
+    }
   },
   "customers": {
     "title": "Customers",
@@ -1317,6 +1339,7 @@
     "send": "Send",
     "sending": "Sending…",
     "sentTitle": "Report sent",
-    "sentBody": "Thank you. We will look into it."
+    "sentBody": "Thank you. We will look into it.",
+    "tooLong": "That is too long: {count} of {max} characters. Shorten it, or send it in parts."
   }
 }

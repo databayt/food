@@ -1,0 +1,91 @@
+import { expect, test } from "@playwright/test"
+
+import { generateTrackingToken } from "../../src/lib/order/token"
+import { db, openTicket, ordersFor, staffPage, testCustomer, testPhone } from "./helpers"
+
+const momoOrder = (label: string, status: "NEW" | "CANCELLED" | "AWAITING_PAYMENT" = "NEW") => {
+  const publicToken = generateTrackingToken()
+  return db.order.create({
+    data: {
+      publicToken, idempotencyKey: publicToken, status, fulfillment: "PICKUP", customerName: testCustomer(label), subtotal: 6_000, deliveryFee: 0, total: 6_000, placedAt: status === "AWAITING_PAYMENT" ? null : new Date(),
+      items: { create: { names: { en: "Claim burger" }, unitPrice: 6_000, quantity: 1, lineTotal: 6_000 } },
+      payment: { create: { method: "MOMO", amount: 6_000 } },
+    },
+  })
+}
+
+/** Money sent to the merchant code: the guest says so, a person looks, and the guest gets an answer. */
+test("@desktop a guest says they paid, is told it wasn't found, then that it is confirmed", async ({ browser }) => {
+  const order = await momoOrder("Claim")
+  const payment = () => db.payment.findUniqueOrThrow({ where: { orderId: order.id } })
+  const cashier = await staffPage(browser, "cashier")
+  await cashier.goto("/en/cashier")
+  const card = cashier.locator(`[data-testid="cashier-order"][data-number="${order.number}"]`)
+  await expect(card).toBeVisible({ timeout: 20_000 })
+  await expect(card.getByTestId("payment-claim")).toHaveCount(0)
+
+  const guest = await (await browser.newContext({ viewport: { width: 360, height: 766 } })).newPage()
+  await guest.goto(`/en/track/${order.publicToken}`, { waitUntil: "networkidle" })
+  // With MTN's prompt switched on, the code sits behind a link.
+  const manual = guest.getByText("Or pay with the merchant code instead")
+  if (await manual.isVisible()) await manual.click()
+  await guest.getByTestId("claim-reference").fill("WRONG-1")
+  await guest.getByTestId("claim-paid").click()
+  await expect(guest.getByTestId("claim-waiting")).toBeVisible()
+  // Saying it is not paying it.
+  expect(await payment()).toMatchObject({ status: "PENDING", claimedReference: "WRONG-1", paidAt: null })
+
+  await expect(card.getByTestId("payment-claim")).toContainText("WRONG-1", { timeout: 20_000 })
+  await card.getByTestId("claim-missing").click()
+  await expect(card.getByTestId("payment-claim")).toHaveCount(0)
+  await expect(guest.getByTestId("claim-denied")).toBeVisible({ timeout: 25_000 })
+  expect(await db.auditLog.count({ where: { entityId: order.id, action: "payment.claim.deny" } })).toBe(1)
+
+  // A second try, and this time the money is there. The ID is already filled in.
+  await guest.getByTestId("claim-reference").fill("16543210987")
+  await guest.getByTestId("claim-paid").click()
+  await expect(card.getByTestId("payment-claim")).toContainText("16543210987", { timeout: 20_000 })
+  await card.getByTestId("claim-found").click()
+  await cashier.getByTestId("confirm-paid").click()
+  await expect(guest.getByTestId("momo-paid")).toContainText("16543210987", { timeout: 25_000 })
+  await expect(guest.getByTestId("claim-paid")).toHaveCount(0)
+  expect(await payment()).toMatchObject({ status: "PAID", reference: "16543210987", provider: null })
+})
+
+test("@desktop a cancelled order, or one waiting for its PIN, offers no such button", async ({ page }) => {
+  for (const status of ["CANCELLED", "AWAITING_PAYMENT"] as const) {
+    const order = await momoOrder(`No claim ${status.slice(0, 4)}`, status)
+    await page.goto(`/en/track/${order.publicToken}`, { waitUntil: "networkidle" })
+    await expect(page.getByTestId("order-number")).toBeVisible()
+    await expect(page.getByTestId("claim-paid")).toHaveCount(0)
+  }
+})
+
+test("@desktop the till asks here or take away, and it is printed with the customer", async ({ browser }) => {
+  const till = await staffPage(browser, "cashier")
+  const receipt = till.getByTestId("receipt")
+  for (const [value, text] of [["DINE_IN", "Eat here"], ["PICKUP", "Take away"]] as const) {
+    const name = testCustomer(text)
+    const phone = testPhone()
+    await till.goto("/en/cashier/pos", { waitUntil: "networkidle" })
+    await till.locator('[data-pos-item="classic-beef-burger"]').click()
+    await openTicket(till)
+    await till.getByTestId(`pos-fulfillment-${value}`).click()
+    await till.getByTestId("pos-phone").fill(phone)
+    await till.getByTestId("pos-name").fill(name)
+    await till.getByTestId("pos-exact").click()
+    await till.getByTestId("pos-charge").click()
+    await expect(till.getByTestId("pos-done")).toBeVisible()
+    const [order] = await ordersFor(name)
+    // Paid at the counter, like any walk-in, with no table.
+    expect(order).toMatchObject({ fulfillment: value, tableId: null, status: "CONFIRMED", payment: { status: "PAID", method: "CASH" } })
+
+    await till.goto(`/en/cashier/receipt/${order!.id}`)
+    await expect(till.getByTestId("receipt-service")).toHaveText(text)
+    await expect(receipt).toContainText(name)
+    await expect(receipt).toContainText(phone.replace(/\D/g, "").slice(-4))
+    await till.goto(`/en/cashier/receipt/${order!.id}?copy=kitchen`)
+    await expect(till.getByTestId("receipt-service")).toHaveText(text)
+    await expect(receipt).not.toContainText(name)
+  }
+})

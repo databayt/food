@@ -18,6 +18,8 @@ type Options<T> = {
   remind?: boolean
   /** Not here yet (e.g. unpaid): no chime now, so it chimes when it really arrives. */
   pending?: (order: T) => boolean
+  /** Something new about an order already here (e.g. the guest says they paid): it chimes once for each different answer. */
+  news?: (order: T) => string | null
 }
 
 /**
@@ -29,12 +31,12 @@ type Options<T> = {
 export function useLiveQueue<T extends { id: string }>(
   initial: T[],
   fetcher: () => Promise<ActionResponse<T[]>>,
-  { waiting, remind = false, pending = () => false }: Options<T> = {}
+  { waiting, remind = false, pending = () => false, news = () => null }: Options<T> = {}
 ) {
   const [orders, setOrders] = useState(initial)
   const [offline, setOffline] = useState(false)
   const [fresh, setFresh] = useState<Set<string>>(new Set())
-  const known = useRef(new Set(initial.filter((o) => !pending(o)).map((o) => o.id)))
+  const known = useRef(new Set(initial.filter((o) => !pending(o)).flatMap((o) => [o.id, `${o.id}:${news(o)}`])))
 
   const refresh = async () => {
     try {
@@ -44,8 +46,8 @@ export function useLiveQueue<T extends { id: string }>(
         return
       }
       const here = res.data.filter((o) => !pending(o))
-      const arrived = here.filter((o) => !known.current.has(o.id)).map((o) => o.id)
-      here.forEach((o) => known.current.add(o.id))
+      const arrived = here.filter((o) => !known.current.has(o.id) || (news(o) !== null && !known.current.has(`${o.id}:${news(o)}`))).map((o) => o.id)
+      here.forEach((o) => known.current.add(o.id).add(`${o.id}:${news(o)}`))
       if (arrived.length > 0) {
         setFresh((prev) => new Set([...prev, ...arrived]))
         playChime()

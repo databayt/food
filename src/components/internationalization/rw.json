@@ -176,7 +176,7 @@
     "payTitle": "Ishyura na MTN MoMo",
     "payAmount": "Amafaranga: {price}",
     "payCode": "Kode y'umucuruzi",
-    "payHint": "Ohereza amafaranga kuri iyi kode. Resitora yemeza ubwishyu bwawe.",
+    "payHint": "Ohereza amafaranga kuri iyi kode, hanyuma ukande “Namaze kwishyura”.",
     "copy": "Koporora",
     "copied": "Byakoporowe",
     "pickupAt": "Aho kubifatira",
@@ -202,7 +202,14 @@
     "payCashInstead": "Nzishyura mu ntoki",
     "paidPlaced": "Wishyuye — komande yawe yoherejwe!",
     "withRider": "Iri mu nzira na {name}",
-    "table": "Ameza {label}"
+    "table": "Ameza {label}",
+    "claim": {
+      "paid": "Namaze kwishyura",
+      "reference": "Nimero y’ubwishyu bwa MoMo (si ngombwa)",
+      "hint": "Iyo nimero iri mu butumwa bugufi bwa MTN. Ifasha resitora kubona ubwishyu bwawe.",
+      "waiting": "Murakoze. Resitora irimo kugenzura ubwishyu bwawe. Uru rupapuro rurakumenyesha nibwemezwa.",
+      "denied": "Resitora ntiyabonye ubu bwishyu. Reba nimero y’ubwishyu wongere uyohereze, cyangwa uyihamagare."
+    }
   },
   "auth": {
     "title": "Kwinjira kw'abakozi",
@@ -336,6 +343,14 @@
       "coming": "Birategurwa",
       "done": "Byarangiye uyu munsi",
       "empty": "Nta kintu gihari."
+    },
+    "claim": {
+      "title": "Umukiriya avuga ko yishyuye",
+      "id": "Nimero y’ubwishyu",
+      "hint": "Banza urebe amafaranga mu butumwa bwa MoMo mbere yo gusubiza.",
+      "found": "Amafaranga yageze",
+      "missing": "Amafaranga ntabonetse",
+      "told": "Umukiriya yamenyeshejwe"
     }
   },
   "kitchen": {
@@ -404,7 +419,8 @@
       "addresses": "Aho twamugejejeho",
       "edit": "Hindura amakuru"
     },
-    "allMenu": "Menyu yose"
+    "allMenu": "Menyu yose",
+    "service": "Hano cyangwa gutwara"
   },
   "admin": {
     "title": "Ubuyobozi",
@@ -696,7 +712,8 @@
         "stock_recipe": "Ibigize byahinduwe",
         "stock_rules": "Amategeko y’ububiko yahinduwe",
         "stock_supplier_create": "Utugemurira yongewemo",
-        "stock_supplier_update": "Utugemurira yahinduwe"
+        "stock_supplier_update": "Utugemurira yahinduwe",
+        "payment_claim_deny": "Ubwishyu bw’umukiriya ntibwabonetse"
       }
     },
     "reports": {
@@ -915,7 +932,7 @@
     "fulfillment": {
       "PICKUP": "Kuza kubifata",
       "DELIVERY": "Kukugezaho",
-      "DINE_IN": "Ameza"
+      "DINE_IN": "Kurira hano"
     },
     "userRole": {
       "ADMIN": "Umuyobozi",
@@ -1141,7 +1158,12 @@
     "received": "Yakiriwe",
     "toPay": "Bisigaye kwishyurwa",
     "cancelled": "BYAHAGARITSWE",
-    "status": "Aho komande igeze"
+    "status": "Aho komande igeze",
+    "service": {
+      "PICKUP": "Gutwara",
+      "DINE_IN": "Kurira hano",
+      "DELIVERY": "Kukugezaho"
+    }
   },
   "customers": {
     "title": "Abakiriya",
@@ -1317,6 +1339,7 @@
     "send": "Ohereza",
     "sending": "Birimo koherezwa…",
     "sentTitle": "Byoherejwe",
-    "sentBody": "Murakoze. Tugiye kubireba."
+    "sentBody": "Murakoze. Tugiye kubireba.",
+    "tooLong": "Ni birebire cyane: inyuguti {count} kuri {max}. Bigabanye, cyangwa wohereze mu bice."
   }
 }

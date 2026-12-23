@@ -38,9 +38,10 @@ export function CashierContent({ lang, initial, riders = [], role }: { lang: Loc
   const dict = useDictionary()
   const now = useNow()
   const { orders, offline, fresh, acknowledge, refresh } = useLiveQueue(initial, () => fetchCashierQueue(lang), {
-    waiting: (list) => list.filter((o) => o.status === "NEW").length,
+    waiting: (list) => list.filter((o) => o.status === "NEW" || (o.claim && can(role, "payment.record"))).length,
     remind: true,
     pending: (o) => o.status === "AWAITING_PAYMENT",
+    news: (o) => (o.claim && can(role, "payment.record") ? `paid ${o.claim.reference ?? ""}` : null),
   })
   const [tab, setTab] = useState<Column["key"]>("NEW")
 
