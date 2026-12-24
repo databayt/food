@@ -18,10 +18,11 @@ async function perLocale(path: (l: Locale) => string): Promise<Record<Locale, Qr
   return Object.fromEntries(entries) as Record<Locale, QrCode>
 }
 
-export default async function QrPage({ params }: PageProps<"/[lang]/admin/qr">) {
+export default async function QrPage({ params, searchParams }: PageProps<"/[lang]/admin/qr">) {
   const { lang } = await params
   if (!isLocale(lang)) notFound()
   await requireRole(lang, rolesWith("tables.manage"))
+  const { kind } = await searchParams
   const rows = await db.table.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] })
   const [codes, tables] = await Promise.all([
     perLocale(() => "/order"),
@@ -29,5 +30,5 @@ export default async function QrPage({ params }: PageProps<"/[lang]/admin/qr">) 
       rows.map(async (t): Promise<QrTable> => ({ id: t.id, label: t.label, codes: await perLocale(() => `/order?t=${t.code}`) }))
     ),
   ])
-  return <QrContent codes={codes} tables={tables} />
+  return <QrContent codes={codes} tables={tables} initialMode={kind === "tables" ? "tables" : "takeaway"} />
 }

@@ -625,7 +625,12 @@
       "kind": "QR type",
       "takeaway": "Takeaway",
       "tables": "Tables",
-      "noTables": "No active tables. Add one under Tables."
+      "noTables": "No active tables. Add one under Tables.",
+      "format": "Printer",
+      "roll": "Receipt printer",
+      "a6": "A6 cards",
+      "printOne": "Print this one",
+      "printAll": "Print all"
     },
     "tables": {
       "title": "Tables",
@@ -641,7 +646,8 @@
       "regenerateTitle": "Regenerate this table's code?",
       "regenerateBody": "The QR code already printed for table {label} will stop working. Print and place the new one.",
       "regenerateConfirm": "Regenerate",
-      "regenerated": "New code ready. Print the QR again."
+      "regenerated": "New code ready. Print the QR again.",
+      "printQr": "Print QR codes"
     },
     "riders": {
       "title": "Riders",

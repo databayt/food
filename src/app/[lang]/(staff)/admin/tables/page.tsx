@@ -11,5 +11,5 @@ export default async function TablesPage({ params }: PageProps<"/[lang]/admin/ta
   if (!isLocale(lang)) notFound()
   await requireRole(lang, rolesWith("tables.manage"))
   const tables = await db.table.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] })
-  return <TablesContent tables={tables.map((t) => ({ id: t.id, label: t.label, code: t.code, sortOrder: t.sortOrder, active: t.active }))} />
+  return <TablesContent lang={lang} tables={tables.map((t) => ({ id: t.id, label: t.label, code: t.code, sortOrder: t.sortOrder, active: t.active }))} />
 }

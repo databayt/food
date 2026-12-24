@@ -1,8 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { Loader2, Plus, RefreshCw } from "lucide-react"
+import Link from "next/link"
+import { Loader2, Plus, QrCode, RefreshCw } from "lucide-react"
 
+import type { Locale } from "@/components/internationalization/config"
 import { interpolate } from "@/components/internationalization/interpolate"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
 import {
@@ -32,7 +34,7 @@ export type TableRow = {
   active: boolean
 }
 
-export function TablesContent({ tables }: { tables: TableRow[] }) {
+export function TablesContent({ lang, tables }: { lang: Locale; tables: TableRow[] }) {
   const dict = useDictionary()
   const t = dict?.admin?.tables
   const [adding, setAdding] = useState(false)
@@ -41,12 +43,22 @@ export function TablesContent({ tables }: { tables: TableRow[] }) {
     <main id="main-content" className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold sm:text-2xl lg:text-3xl">{t?.title}</h1>
-        {!adding && (
-          <Button variant="black" className="rounded-full" onClick={() => setAdding(true)}>
-            <Plus />
-            {t?.add}
-          </Button>
-        )}
+        <div className="flex flex-wrap justify-end gap-2">
+          {tables.some((row) => row.active) && (
+            <Button asChild variant="outline" className="rounded-full">
+              <Link href={`/${lang}/admin/qr?kind=tables`} data-testid="tables-print-qr">
+                <QrCode />
+                {t?.printQr}
+              </Link>
+            </Button>
+          )}
+          {!adding && (
+            <Button variant="black" className="rounded-full" onClick={() => setAdding(true)}>
+              <Plus />
+              {t?.add}
+            </Button>
+          )}
+        </div>
       </div>
       <p>{t?.hint}</p>
       {adding && <TableCard row={{ id: null, label: "", code: null, sortOrder: (tables.length + 1) * 10, active: true }} onSaved={() => setAdding(false)} />}

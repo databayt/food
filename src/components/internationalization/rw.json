@@ -625,7 +625,12 @@
       "kind": "Ubwoko bwa QR",
       "takeaway": "Kujyana",
       "tables": "Ameza",
-      "noTables": "Nta meza akora. Ongeramo imwe muri Ameza."
+      "noTables": "Nta meza akora. Ongeramo imwe muri Ameza.",
+      "format": "Printeri",
+      "roll": "Printeri y'inyemezabuguzi",
+      "a6": "Amakarita ya A6",
+      "printOne": "Capa iyi gusa",
+      "printAll": "Capa zose"
     },
     "tables": {
       "title": "Ameza",
@@ -641,7 +646,8 @@
       "regenerateTitle": "Gukora kode nshya y'iyi meza?",
       "regenerateBody": "Kode ya QR yacapwe ku meza {label} ntizongera gukora. Capa kandi ushyire nshya.",
       "regenerateConfirm": "Kora nshya",
-      "regenerated": "Kode nshya irateguye. Ongera ucape QR."
+      "regenerated": "Kode nshya irateguye. Ongera ucape QR.",
+      "printQr": "Capa kode za QR"
     },
     "riders": {
       "title": "Abamotari",
