@@ -41,7 +41,7 @@ export function ReceiptContent({ lang, result, restaurant, copy }: { lang: Local
         <Printer />
         {dict?.pos?.print ?? "Print receipt"}
       </Button>
-      <div className="mx-auto w-full max-w-[80mm] rounded-lg border bg-white p-4 shadow-xs">
+      <div className="mx-auto w-full max-w-[58mm] rounded-lg border bg-white px-[7mm] py-4 shadow-xs">
         <Receipt lang={lang} result={result} restaurant={restaurant} copy={copy} preview />
       </div>
     </main>

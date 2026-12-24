@@ -162,6 +162,9 @@ body {
 /* Rwandan franc sign (R₣), drawn from public/rwf.png as a mask so it takes
    the surrounding text colour and scales with the font size. */
 .rwf-sign {
+  /* The sign is a masked background, and browsers print none unless told. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
   display: inline-block;
   width: 1.3em;
   height: 0.81em;

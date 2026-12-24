@@ -108,3 +108,38 @@ test("@desktop a receipt keeps its phone line when nobody gave a number", async 
   await expect(till.getByTestId("receipt")).toContainText("Phone—")
   if (process.env.E2E_SHOT) await till.getByTestId("receipt").screenshot({ path: process.env.E2E_SHOT })
 })
+
+/** Charles's printer marks 48 mm of its 58 mm paper; what lies beyond is lost. */
+test("@desktop nothing on a receipt runs past what a 58 mm printer can mark", async ({ browser }) => {
+  const till = await staffPage(browser, "cashier")
+  const name = `${testCustomer("Bartholomew")} Niyonshuti-Uwimana Mukamurenzi`.slice(0, 60)
+  await till.goto("/en/cashier/pos", { waitUntil: "networkidle" })
+  const burger = till.locator('[data-pos-item="classic-beef-burger"]')
+  for (let i = 0; i < 12; i++) await burger.click()
+  await openTicket(till)
+  await till.getByTestId("pos-name").fill(name)
+  await till.getByTestId("pos-phone").fill(testPhone())
+  await till.getByTestId("pos-tendered").fill("100000")
+  await till.getByTestId("pos-charge").click()
+  await expect(till.getByTestId("pos-done")).toBeVisible()
+  if (process.env.E2E_SHOT) await till.pdf({ path: process.env.E2E_SHOT.replace(".png", "-till.pdf"), width: "58mm", height: "200mm" })
+  const [order] = await ordersFor(name)
+  for (const [lang, copy] of [["en", "customer"], ["en", "kitchen"], ["en", "internal"], ["ar", "customer"], ["rw", "customer"]] as const) {
+    await till.emulateMedia({ media: "screen" })
+    await till.goto(`/${lang}/cashier/receipt/${order!.id}?copy=${copy}`)
+    await till.emulateMedia({ media: "print" })
+    const box = await till.getByTestId("receipt").evaluate((el) => {
+      const mm = 96 / 25.4
+      const outer = el.getBoundingClientRect()
+      // Everything with ink; the 1px text for screen readers has none.
+      const over = [...el.querySelectorAll<HTMLElement>("*")]
+        .filter((n) => !n.closest(".sr-only, style"))
+        .flatMap((n) => [...n.getClientRects()].filter((r) => r.right > outer.right + 0.5 || r.left < outer.left - 0.5).map(() => n.textContent))
+      return { width: outer.width / mm, over }
+    })
+    expect(box.width, `${lang} ${copy}`).toBeLessThanOrEqual(43.1)
+    expect(box.over, `${lang} ${copy}`).toEqual([])
+    if (process.env.E2E_SHOT) await till.pdf({ path: process.env.E2E_SHOT.replace(".png", `-${lang}-${copy}.pdf`), width: "58mm", height: "200mm" })
+    if (process.env.E2E_SHOT) await till.getByTestId("receipt").screenshot({ path: process.env.E2E_SHOT.replace(".png", `-${lang}-${copy}.png`) })
+  }
+})

@@ -8,6 +8,7 @@ import { localeConfig } from "@/components/internationalization/config"
 import { interpolate } from "@/components/internationalization/interpolate"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
 import { formatLocalPhone } from "@/lib/order/phone"
+import { rollPrintCss } from "@/lib/print"
 import { TIME_ZONE } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
@@ -17,13 +18,12 @@ import type { PosResult } from "./types"
 export type ReceiptRestaurant = { name: string; address: string | null; phone: string | null }
 
 /**
- * 80 mm till receipt in three copies: the customer's, the kitchen's (what to
- * cook: no phone, address or money, like the kitchen screen) and an internal
- * one. Printed with window.print(); the print stylesheet
- * hides everything but `.pos-receipt`, so it works on any thermal printer
- * the tablet's browser can reach. Transitions are off in print — shadcn
- * buttons animate `visibility` and would otherwise print mid-fade — and the
- * text is pure black (grey comes out faint on thermal paper).
+ * Till receipt, laid out for 58 mm paper (see lib/print), in three copies: the
+ * customer's, the kitchen's (what to cook: no phone, address or money, like
+ * the kitchen screen) and an internal one. Printed with window.print(); the
+ * print stylesheet hides everything but `.pos-receipt`, so it works on any
+ * thermal printer the tablet's browser can reach. The text is pure black
+ * (grey comes out faint on thermal paper).
  */
 export function Receipt({
   lang,
@@ -64,7 +64,7 @@ export function Receipt({
       data-copy={copy}
     >
       {/* i18n-exempt — print stylesheet, not copy */}
-      <style>{`@media print { @page { size: 80mm auto; margin: 4mm } * { transition: none !important; animation: none !important } body * { visibility: hidden } .pos-receipt, .pos-receipt * { visibility: visible; color: #000 !important } .pos-receipt { position: absolute; inset: 0 auto auto 0; width: 72mm } }`}</style>
+      <style>{rollPrintCss(".pos-receipt")}</style>
       {!kitchen && (
         <>
           <p className="text-center text-[15px] font-bold">{restaurant.name}</p>
@@ -78,9 +78,11 @@ export function Receipt({
       )}
       {copy !== "customer" && <p className="text-center font-bold">{t?.copies?.[copy]}</p>}
       {result.status === "CANCELLED" && <p className="my-1 border-2 border-black text-center text-[15px] font-bold">{t?.cancelled ?? "CANCELLED"}</p>}
-      <p className={cn("mt-2 flex justify-between gap-2 border-t border-dashed border-black pt-1 font-bold", kitchen && "text-[18px]")}>
-        <span>{interpolate(dict?.track?.title ?? "Order #{number}", { number: r.number })}</span>
-        <bdi className="text-[12px]">{when}</bdi>
+      <p className={cn("mt-2 border-t border-dashed border-black pt-1 font-bold", kitchen ? "text-[18px]" : "text-[14px]")}>
+        {interpolate(dict?.track?.title ?? "Order #{number}", { number: r.number })}
+      </p>
+      <p data-testid="receipt-time">
+        <bdi>{when}</bdi>
       </p>
       {!kitchen && r.invoiceNumber !== null && <p data-testid="receipt-invoice">{interpolate(t?.invoice ?? "Invoice no. {number}", { number: r.invoiceNumber })}</p>}
       {r.tableLabel && <p className="text-[15px] font-bold">{interpolate(dict?.order?.tableChip ?? "Table {label}", { label: r.tableLabel })}</p>}
@@ -104,13 +106,15 @@ export function Receipt({
       <ul className={cn("my-1 border-y border-dashed border-black py-1", kitchen && "space-y-1 text-[15px]")}>
         {r.items.map((i) => (
           <li key={i.id}>
-            <div className={cn("flex justify-between gap-2", kitchen && "font-bold")}>
-              <span>
+            <div className={cn("flex items-start justify-between gap-2", kitchen && "font-bold")}>
+              <span className="min-w-0 break-words">
                 {i.quantity}× <bdi>{i.name}</bdi>
                 {!kitchen && i.quantity > 1 && (
                   <>
                     {" "}
-                    (<Price amount={i.lineTotal / i.quantity} />)
+                    <span className="whitespace-nowrap">
+                      (<Price amount={i.lineTotal / i.quantity} />)
+                    </span>
                   </>
                 )}
               </span>
@@ -164,9 +168,10 @@ export function Receipt({
 
 function Row({ label, className, children }: { label?: string; className?: string; children: ReactNode }) {
   return (
-    <p className={cn("flex justify-between gap-2", className)}>
-      <span className="shrink-0">{label}</span>
-      <span className="text-end">{children}</span>
+    // Too long for one line: the value moves under its label instead of off the paper.
+    <p className={cn("flex flex-wrap justify-between gap-x-2", className)}>
+      <span>{label}</span>
+      <span className="ms-auto max-w-full break-words text-end">{children}</span>
     </p>
   )
 }
