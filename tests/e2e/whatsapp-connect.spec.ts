@@ -29,7 +29,7 @@ test.describe.serial("@desktop connect WhatsApp", () => {
   test.afterAll(() => new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve())))
 
   test("a cashier sees that it isn't linked, but can't link it", async ({ browser }) => {
-    const page = await staffPage(browser, "CASHIER")
+    const page = await staffPage(browser, "cashier")
     await page.goto("/en/cashier/inbox")
     await expect(page.getByTestId("inbox-banner")).toBeVisible()
     await expect(page.getByTestId("whatsapp-connect")).toHaveCount(0)
@@ -37,7 +37,7 @@ test.describe.serial("@desktop connect WhatsApp", () => {
   })
 
   test("an admin scans the code and the banner goes away", async ({ browser }) => {
-    const page = await staffPage(browser, "ADMIN")
+    const page = await staffPage(browser, "admin")
     await page.goto("/en/cashier/inbox")
     await expect(async () => {
       await page.getByTestId("whatsapp-connect").click({ timeout: 2_000 })
