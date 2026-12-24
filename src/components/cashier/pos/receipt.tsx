@@ -89,12 +89,13 @@ export function Receipt({
       </p>
       {!kitchen && (
         <>
-          {r.customerName && <Row label={t?.customer}>{<bdi className="font-bold">{r.customerName}</bdi>}</Row>}
-          {r.customerPhone && (
-            <Row label={t?.phone}>
-              <bdi dir="ltr" className="font-bold">{formatLocalPhone(r.customerPhone)}</bdi>
-            </Row>
-          )}
+          {/* Always printed: a dash says nobody asked, a missing line says nothing. */}
+          <Row label={t?.customer}>
+            <bdi className="font-bold">{r.customerName || "—"}</bdi>
+          </Row>
+          <Row label={t?.phone}>
+            <bdi dir="ltr" className="font-bold">{r.customerPhone ? formatLocalPhone(r.customerPhone) : "—"}</bdi>
+          </Row>
           {r.deliveryAddress && <Row label={t?.address}>{r.deliveryAddress}</Row>}
           {r.cashierName && <Row label={t?.cashier}>{<bdi>{r.cashierName}</bdi>}</Row>}
           {internal && <Row label={t?.status}>{dict?.enums?.orderStatus?.[result.status]}</Row>}

@@ -84,8 +84,27 @@ test("@desktop the till asks here or take away, and it is printed with the custo
     await expect(till.getByTestId("receipt-service")).toHaveText(text)
     await expect(receipt).toContainText(name)
     await expect(receipt).toContainText(phone.replace(/\D/g, "").slice(-4))
+    await expect(receipt).toContainText("Classic Beef Burger")
+    await expect(receipt).toContainText("RWF")
+    await expect(receipt).toContainText(/\d{1,2}\/\d{1,2}\/\d{2,4}, \d{1,2}:\d{2}/) // date and time
     await till.goto(`/en/cashier/receipt/${order!.id}?copy=kitchen`)
     await expect(till.getByTestId("receipt-service")).toHaveText(text)
     await expect(receipt).not.toContainText(name)
   }
+})
+
+test("@desktop a receipt keeps its phone line when nobody gave a number", async ({ browser }) => {
+  const till = await staffPage(browser, "cashier")
+  const name = testCustomer("No phone")
+  await till.goto("/en/cashier/pos", { waitUntil: "networkidle" })
+  await till.locator('[data-pos-item="classic-beef-burger"]').click()
+  await openTicket(till)
+  await till.getByTestId("pos-name").fill(name)
+  await till.getByTestId("pos-exact").click()
+  await till.getByTestId("pos-charge").click()
+  await expect(till.getByTestId("pos-done")).toBeVisible()
+  const [order] = await ordersFor(name)
+  await till.goto(`/en/cashier/receipt/${order!.id}`)
+  await expect(till.getByTestId("receipt")).toContainText("Phone—")
+  if (process.env.E2E_SHOT) await till.getByTestId("receipt").screenshot({ path: process.env.E2E_SHOT })
 })
