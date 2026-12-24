@@ -308,7 +308,15 @@
       "send": "Send",
       "failed": "Not sent",
       "sendFailed": "Not sent from here: the WhatsApp chat opened instead.",
-      "placeholder": "Reply to {name}"
+      "placeholder": "Reply to {name}",
+      "connect": {
+        "button": "Connect WhatsApp",
+        "title": "Connect the restaurant's WhatsApp",
+        "note": "Customers' messages to that number will arrive in this inbox, and order updates will be sent from it.",
+        "step1": "On the restaurant's phone, open WhatsApp.",
+        "step2": "Go to Settings, then Linked devices, then Link a device.",
+        "step3": "Point the phone at this code. It renews by itself."
+      }
     },
     "requestCancel": "Request cancellation",
     "requestCancelBody": "A manager decides. The order stays as it is until then.",

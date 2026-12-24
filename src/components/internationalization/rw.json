@@ -308,7 +308,15 @@
       "send": "Ohereza",
       "failed": "Ntibyoherejwe",
       "sendFailed": "Ntibyoherejwe hano: WhatsApp yafunguwe.",
-      "placeholder": "Subiza {name}"
+      "placeholder": "Subiza {name}",
+      "connect": {
+        "button": "Huza WhatsApp",
+        "title": "Huza WhatsApp ya resitora",
+        "note": "Ubutumwa abakiriya bohereza kuri iyo nimero buzagera hano, kandi amakuru ya komande azoherezwa avuye kuri yo.",
+        "step1": "Fungura WhatsApp kuri telefoni ya resitora.",
+        "step2": "Jya muri Settings, hanyuma Linked devices, hanyuma Link a device.",
+        "step3": "Erekeza telefoni kuri iyi kode. Irihindura ubwayo."
+      }
     },
     "requestCancel": "Saba guhagarika",
     "requestCancelBody": "Umuyobozi ni we ufata icyemezo. Komande iguma uko iri kugeza icyo gihe.",

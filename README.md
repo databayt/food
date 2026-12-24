@@ -179,9 +179,9 @@ Before taking real orders (all in Admin, no code):
   Once the keys are in, checkout becomes one press: **Pay with MoMo** sends the PIN prompt on
   submit; the `*/5` cron (`/api/cron/settle`) settles or expires unpaid orders.
 - **WhatsApp** — Evolution API runs at `evo.databayt.org` (Hetzner twenty-1, `infra/evolution`),
-  instance `charles`, webhook already registered. Pair the restaurant's phone: run
-  `pnpm wa:pair /tmp/wa-qr.png` with the `EVOLUTION_*` env and scan the QR within 60 s
-  (WhatsApp → Linked devices). Until then every message falls back to a `wa.me` link.
+  instance `charles`, webhook already registered. Link the restaurant's phone: an owner or admin opens
+  the cashier inbox, presses **Connect WhatsApp** and scans the QR (WhatsApp → Linked devices);
+  `pnpm wa:pair` does the same from a terminal. Until then every message falls back to a `wa.me` link.
   Replies and order messages only: never broadcasts (an unofficial client gets bulk senders banned).
 - **Riders, tables, devices** — add the motari in Admin → Riders, the tables in Admin → Tables
   (print the per-table QR sheet from Admin → QR), and pair each till in Admin → Devices.

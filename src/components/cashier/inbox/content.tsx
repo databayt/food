@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils"
 import type { InboxContact, InboxList, InboxThread } from "@/lib/whatsapp/inbox"
 
 import { fetchInbox, fetchThread, sendReply } from "./actions"
+import { ConnectWhatsApp } from "./connect"
 
 const POLL_MS = 5_000
 
@@ -24,7 +25,7 @@ function label(c: { name: string | null; phone: string }) {
 }
 
 /** WhatsApp inbox: contacts (unread first) and the open thread, both on a 5 s poll. */
-export function InboxContent({ lang, initial }: { lang: Locale; initial: InboxList }) {
+export function InboxContent({ lang, initial, canConnect }: { lang: Locale; initial: InboxList; canConnect: boolean }) {
   const dict = useDictionary()
   const t = dict?.cashier?.inbox
   const [list, setList] = useState(initial)
@@ -76,10 +77,13 @@ export function InboxContent({ lang, initial }: { lang: Locale; initial: InboxLi
     <main id="main-content" className="mx-auto max-w-5xl px-4 py-4">
       <h1 className="mb-3 text-2xl font-extrabold sm:text-2xl lg:text-3xl">{t?.title}</h1>
       {!connected && (
-        <p className="mb-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status" data-testid="inbox-banner">
-          <WifiOff className="mt-0.5 size-4 shrink-0" />
-          {list.connection === "not_configured" ? t?.notConfigured : list.connection === "unreachable" ? t?.unreachable : t?.notPaired}
-        </p>
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <p className="flex min-w-60 flex-1 items-start gap-2" role="status" data-testid="inbox-banner">
+            <WifiOff className="mt-0.5 size-4 shrink-0" />
+            {list.connection === "not_configured" ? t?.notConfigured : list.connection === "unreachable" ? t?.unreachable : t?.notPaired}
+          </p>
+          {canConnect && (list.connection === "close" || list.connection === "connecting") && <ConnectWhatsApp />}
+        </div>
       )}
       {offline && <p className="mb-3 text-sm text-destructive">{dict?.staff?.reconnecting}</p>}
 

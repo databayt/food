@@ -76,3 +76,10 @@ export async function instanceStatus(): Promise<InstanceState> {
   const state = (r.json as { instance?: { state?: string } } | null)?.instance?.state
   return state === "open" || state === "connecting" ? state : "close"
 }
+
+/** A fresh "Linked devices" QR as an image. WhatsApp retires each one in under a minute; `null` = paired already, or none yet. */
+export async function linkQr(): Promise<{ ok: boolean; qr: string | null }> {
+  const r = await call("GET", (i) => `/instance/connect/${i}`)
+  const image = (r.json as { base64?: unknown } | null)?.base64
+  return { ok: r.ok, qr: r.ok && typeof image === "string" && image.startsWith("data:image/") ? image : null }
+}
