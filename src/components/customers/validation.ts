@@ -5,6 +5,8 @@ import { sanitizeInput, sanitizeMultiline } from "@/lib/sanitization"
 
 export const LookupSchema = z.object({ phone: z.string().trim().max(20), locale: z.enum(i18n.locales) })
 
+export const SuggestSchema = z.string().max(60)
+
 const text = (max: number) => z.string().trim().max(max, "TOO_LONG").transform((v) => sanitizeMultiline(v) || null)
 
 /** The phone is the customer's identity, so it isn't editable here. */

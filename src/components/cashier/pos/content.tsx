@@ -25,12 +25,14 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { useNow } from "@/hooks/use-now"
 import { useVisiblePoll } from "@/hooks/use-visible-poll"
 import type { ActionResponse } from "@/lib/action-response"
+import type { Suggestion } from "@/lib/customers"
 import { formatLocalPhone } from "@/lib/order/phone"
 import { MAX_QUANTITY } from "@/lib/order/pricing"
 import { cn } from "@/lib/utils"
 
 import { createPosOrder, fetchPosPayment, posCancelPayment, posTakeCash } from "./actions"
 import { CustomerCard, useCustomerLookup, type Found } from "./customer"
+import { CustomerFields, Field } from "./customer-fields"
 import { MenuGrid } from "./menu-grid"
 import { Receipt } from "./receipt"
 import type { ReceiptCopy } from "./receipt-copy"
@@ -85,7 +87,7 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
   const [query, setQuery] = useState("")
   const [availableOnly, setAvailableOnly] = useState(false)
   const { view, setView } = usePosView()
-  const { found, lookup } = useCustomerLookup(lang)
+  const { found, lookup, pick } = useCustomerLookup(lang)
   const [sheetItem, setSheetItem] = useState<MenuItemView | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [ticketOpen, setTicketOpen] = useState(false)
@@ -182,6 +184,7 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
       lang={lang}
       found={found}
       lookup={lookup}
+      pick={pick}
       settings={settings}
       method={method}
       setMethod={setMethod}
@@ -354,6 +357,7 @@ function TicketPanel({
   lang,
   found,
   lookup,
+  pick,
   settings,
   method,
   setMethod,
@@ -371,6 +375,7 @@ function TicketPanel({
   lang: Locale
   found: Found | null
   lookup: (phone: string, force?: boolean) => Promise<void>
+  pick: (customer: Suggestion) => void
   settings: PosSettings
   method: Method
   setMethod: (m: Method) => void
@@ -460,36 +465,13 @@ function TicketPanel({
           testId="pos-fulfillment"
         />
 
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Field error={errorText(errors.name)}>
-            <Input
-              value={ticket.name}
-              onChange={(e) => ticket.setField("name", e.target.value)}
-              maxLength={60}
-              className="h-11"
-              placeholder={t?.name ?? "Name (optional)"}
-              aria-label={t?.name ?? "Name (optional)"}
-              data-testid="pos-name"
-            />
-          </Field>
-          <Field error={errorText(errors.phone)}>
-            <Input
-              value={ticket.phone}
-              onChange={(e) => {
-                ticket.setField("phone", e.target.value)
-                void lookup(e.target.value)
-              }}
-              type="tel"
-              inputMode="tel"
-              dir="ltr"
-              maxLength={20}
-              className="h-11"
-              placeholder={isDelivery || method === "MOMO" ? (t?.phone ?? "Phone") : (t?.phoneOptional ?? "Phone (optional)")}
-              aria-label={t?.phone ?? "Phone"}
-              data-testid="pos-phone"
-            />
-          </Field>
-        </div>
+        <CustomerFields
+          lookup={lookup}
+          pick={pick}
+          phoneNeeded={isDelivery || method === "MOMO"}
+          nameError={errorText(errors.name)}
+          phoneError={errorText(errors.phone)}
+        />
         <CustomerCard lang={lang} found={found} onEdited={() => void lookup(ticket.phone, true)} />
         {isDelivery && (
           <Field error={errorText(errors.address)}>
@@ -833,19 +815,6 @@ function Segmented({
           {o.label}
         </button>
       ))}
-    </div>
-  )
-}
-
-function Field({ error, children }: { error?: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1">
-      {children}
-      {error && (
-        <p className="text-xs font-medium text-destructive" role="alert">
-          {error}
-        </p>
-      )}
     </div>
   )
 }

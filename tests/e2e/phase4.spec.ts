@@ -50,7 +50,7 @@ test("@desktop a phone number brings the customer back, and the receipt shows th
     await expect(page.getByTestId("pos-done")).toBeVisible()
   }
 
-  await page.goto("/en/cashier/pos")
+  await page.goto("/en/cashier/pos", { waitUntil: "networkidle" }) // food#8
   await openTicket(page)
   await page.getByTestId("pos-phone").fill(phone)
   await expect(page.getByTestId("pos-customer-new")).toBeVisible()
@@ -208,4 +208,84 @@ test("@desktop a minute turning over while the queue loads doesn't rebuild the p
   await page.getByTestId("orders-view-dispatch").click()
   await page.waitForURL("**/cashier/dispatch")
   expect(errors.filter((e) => /hydrat/i.test(e))).toEqual([])
+})
+
+test("@desktop typing in either box lists customers, and choosing one fills both", async ({ browser }) => {
+  const page = await staffPage(browser, "cashier")
+  const name = testCustomer("Typeahead")
+  const phone = testPhone()
+  const e164 = normalizeRwandaPhone(phone)!
+  await db.customer.create({ data: { name, phone: e164 } })
+  try {
+    const nameBox = page.getByTestId("pos-name")
+    const phoneBox = page.getByTestId("pos-phone")
+    const option = page.getByTestId("pos-suggestion").filter({ hasText: name })
+    await page.goto("/en/cashier/pos", { waitUntil: "networkidle" })
+    await openTicket(page)
+
+    // One digit is enough, and more digits narrow it down.
+    await phoneBox.pressSequentially("0")
+    await expect(option).toBeVisible()
+    // Nothing cuts the last one off.
+    await expect(page.getByTestId("pos-suggestion").last()).toBeInViewport({ ratio: 1 })
+    const top = await page.getByTestId("pos-suggestion").last().evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 4))
+    })
+    expect(top).toBe(true)
+    if (process.env.E2E_SHOT) await page.screenshot({ path: process.env.E2E_SHOT })
+    await phoneBox.pressSequentially(phone.replace(/\D/g, "").slice(1, 9))
+    await expect(page.getByTestId("pos-suggestion")).toHaveCount(1)
+    await option.click()
+    await expect(nameBox).toHaveValue(name)
+    await expect(phoneBox).toHaveValue(phone)
+    await expect(page.getByTestId("pos-suggestions")).toHaveCount(0)
+    await expect(page.getByTestId("pos-customer")).toContainText(name)
+
+    // By name, with the keyboard only.
+    await phoneBox.fill("")
+    await nameBox.fill("")
+    await nameBox.pressSequentially(name.slice(0, -1))
+    await expect(option).toBeVisible()
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("Enter")
+    await expect(phoneBox).toHaveValue(phone)
+    await expect(nameBox).toHaveValue(name)
+
+    // Escape closes the list, not the ticket; a name nobody has is left alone.
+    await nameBox.fill(name.slice(0, -1))
+    await expect(option).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(page.getByTestId("pos-suggestions")).toHaveCount(0)
+    await expect(page.getByTestId("pos-ticket")).toBeVisible()
+    await nameBox.fill(`${name} someone new`)
+    await expect(page.getByTestId("pos-suggestions")).toHaveCount(0)
+    await expect(nameBox).toHaveValue(`${name} someone new`)
+  } finally {
+    await db.customer.deleteMany({ where: { phone: e164 } })
+    await page.context().close()
+  }
+})
+
+test("@desktop on a phone the customer list is tapped, not typed", async ({ browser }) => {
+  const page = await staffPage(browser, "cashier")
+  await page.setViewportSize({ width: 390, height: 780 })
+  const name = testCustomer("Tap")
+  const phone = testPhone()
+  const e164 = normalizeRwandaPhone(phone)!
+  await db.customer.create({ data: { name, phone: e164 } })
+  try {
+    await page.goto("/en/cashier/pos", { waitUntil: "networkidle" })
+    await openTicket(page)
+    await page.getByTestId("pos-name").pressSequentially(name)
+    const option = page.getByTestId("pos-suggestion").filter({ hasText: name })
+    await expect(option).toBeInViewport({ ratio: 1 })
+    if (process.env.E2E_SHOT) await page.screenshot({ path: process.env.E2E_SHOT.replace(".png", "-phone.png") })
+    await option.click()
+    await expect(page.getByTestId("pos-phone")).toHaveValue(phone)
+    await expect(page.getByTestId("pos-ticket")).toBeVisible()
+  } finally {
+    await db.customer.deleteMany({ where: { phone: e164 } })
+    await page.context().close()
+  }
 })

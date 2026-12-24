@@ -46,3 +46,30 @@ export function retention(buyers: number, returning: number): number | null {
 /** Stored when a guest leaves the name empty (order/checkout/actions.ts): a real name replaces it. */
 const PLACEHOLDER = /^Guest ··\d{4}$/
 export const isUnnamed = (name: string) => name === "" || PLACEHOLDER.test(name)
+
+/** One customer in the till's type-ahead. */
+export type Suggestion = { id: string; name: string; phone: string }
+
+/** "+250788123456" → "0788123456": what a cashier types. */
+export const localDigits = (e164: string) => e164.replace(/^\+?250/, "0")
+
+export type CustomerSearch = { by: "phone"; digits: string } | { by: "name"; text: string }
+
+/** Digits look for a number and anything else for a name, in whichever box they are typed. Null = nothing typed. */
+export function parseCustomerSearch(raw: string): CustomerSearch | null {
+  const text = raw.trim()
+  if (!text) return null
+  if (!/^[+\d\s\-().]+$/.test(text)) return { by: "name", text }
+  const digits = text.replace(/\D/g, "")
+  return digits ? { by: "phone", digits: digits.startsWith("250") ? localDigits(digits) : digits } : null
+}
+
+/** From this many digits on, the middle or the end of a number finds it too. */
+export const INNER_DIGITS = 3
+
+/** The same test as `suggestCustomers` in customers/queries.ts, so the list narrows before the server answers. */
+export function matchesSearch(search: CustomerSearch, c: Suggestion): boolean {
+  if (search.by === "name") return c.name.toLowerCase().includes(search.text.toLowerCase())
+  const local = localDigits(c.phone)
+  return local.startsWith(search.digits) || (search.digits.length >= INNER_DIGITS && local.includes(search.digits))
+}

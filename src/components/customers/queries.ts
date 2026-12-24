@@ -2,7 +2,7 @@ import "server-only"
 
 import type { Locale } from "@/components/internationalization/config"
 import { Prisma, type FulfillmentType } from "@/generated/prisma/client"
-import { daysAgo, FREQUENT_DAYS, FREQUENT_ORDERS, INACTIVE_DAYS, isUnnamed, NEW_DAYS, retention, type Segment } from "@/lib/customers"
+import { daysAgo, FREQUENT_DAYS, FREQUENT_ORDERS, INACTIVE_DAYS, INNER_DIGITS, isUnnamed, NEW_DAYS, retention, type CustomerSearch, type Segment, type Suggestion } from "@/lib/customers"
 import { db } from "@/lib/db"
 import { snapshotName } from "@/lib/order/localize"
 import { normalizeRwandaPhone } from "@/lib/order/phone"
@@ -71,6 +71,25 @@ export async function listCustomers(f: { q: string; segment: Segment; page: numb
   ])
   const counts = sum!
   return { rows, total: count?.n ?? 0, counts, retention: retention(counts.TOP, counts.RETURNING) }
+}
+
+/** As many as the list shows without scrolling: another digit is quicker than looking further down. */
+const SUGGESTIONS = 6
+
+/** Who the cashier may be typing: a match at the start first, then whoever ordered last. */
+export async function suggestCustomers(search: CustomerSearch): Promise<Suggestion[]> {
+  const typed = (search.by === "phone" ? search.digits : search.text).replace(/[\\%_]/g, "\\$&")
+  const starts = `${typed}%`
+  const inside = `%${typed}%`
+  const local = Prisma.sql`regexp_replace(phone, '^[+]250', '0')`
+  const [where, first] =
+    search.by === "name"
+      ? [Prisma.sql`name ILIKE ${inside}`, Prisma.sql`name ILIKE ${starts}`]
+      : [Prisma.sql`${local} LIKE ${search.digits.length >= INNER_DIGITS ? inside : starts}`, Prisma.sql`${local} LIKE ${starts}`]
+  const rows = await db.$queryRaw<Suggestion[]>`
+    SELECT id, name, phone FROM customers WHERE ${where}
+    ORDER BY (${first}) DESC, "lastOrderAt" DESC, id LIMIT ${SUGGESTIONS}`
+  return rows.map((r) => ({ ...r, name: isUnnamed(r.name) ? "" : r.name })).filter((r) => search.by === "phone" || r.name)
 }
 
 /** Most ordered, from what was sold (the item may since have been renamed or removed). */

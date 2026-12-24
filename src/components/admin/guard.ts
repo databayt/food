@@ -5,14 +5,14 @@ import { revalidatePath, revalidateTag } from "next/cache"
 import { getStaffSession, type StaffSession } from "@/lib/auth"
 import { MENU_TAG, RESTAURANT_TAG } from "@/lib/cache-tags"
 import { rolesWith, type Permission } from "@/lib/permissions"
-import { assertRateLimit, RateLimitError } from "@/lib/rate-limit"
+import { assertRateLimit, RateLimitError, type RateLimitTier } from "@/lib/rate-limit"
 
 /** Admin action preamble: a role with `permission` + per-user rate limit. */
-export async function adminGuard(permission: Permission): Promise<{ session: StaffSession } | { error: "FORBIDDEN" | "RATE_LIMITED" }> {
+export async function adminGuard(permission: Permission, tier: RateLimitTier = "mutation"): Promise<{ session: StaffSession } | { error: "FORBIDDEN" | "RATE_LIMITED" }> {
   const session = await getStaffSession(rolesWith(permission))
   if (!session) return { error: "FORBIDDEN" }
   try {
-    await assertRateLimit("mutation", session.user.id)
+    await assertRateLimit(tier, session.user.id)
   } catch (error) {
     if (error instanceof RateLimitError) return { error: "RATE_LIMITED" }
     throw error

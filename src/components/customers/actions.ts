@@ -5,12 +5,13 @@ import { toLocale } from "@/components/internationalization/config"
 import { fieldErrors } from "@/components/order/checkout/validation"
 import { fail, ok, type ActionResponse } from "@/lib/action-response"
 import { auditUpdate, staffActor } from "@/lib/audit"
+import { parseCustomerSearch, type Suggestion } from "@/lib/customers"
 import { db } from "@/lib/db"
 import { normalizeRwandaPhone } from "@/lib/order/phone"
 
-import { findKnownCustomer } from "./queries"
+import { findKnownCustomer, suggestCustomers } from "./queries"
 import type { KnownCustomer } from "./types"
-import { CustomerSchema, LookupSchema } from "./validation"
+import { CustomerSchema, LookupSchema, SuggestSchema } from "./validation"
 
 /** Who is calling? Staff only: this is never reachable from guest checkout. Null = a new customer. */
 export async function lookupCustomer(input: unknown): Promise<ActionResponse<KnownCustomer | null>> {
@@ -20,6 +21,16 @@ export async function lookupCustomer(input: unknown): Promise<ActionResponse<Kno
   const phone = parsed.success ? normalizeRwandaPhone(parsed.data.phone) : null
   if (!parsed.success || !phone) return fail("PHONE_INVALID")
   return ok(await findKnownCustomer(phone, toLocale(parsed.data.locale)))
+}
+
+/** Type-ahead at the till, from the first character. Its own rate limit: typing must not use up the one for selling. */
+export async function searchCustomers(input: unknown): Promise<ActionResponse<Suggestion[]>> {
+  const guard = await adminGuard("customers.lookup", "suggest")
+  if ("error" in guard) return fail(guard.error)
+  const parsed = SuggestSchema.safeParse(input)
+  if (!parsed.success) return fail("VALIDATION")
+  const search = parseCustomerSearch(parsed.data)
+  return ok(search ? await suggestCustomers(search) : [])
 }
 
 /** Correct a customer's details. Past orders keep the name they were placed with. */

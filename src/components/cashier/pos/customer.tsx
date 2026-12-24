@@ -11,7 +11,8 @@ import { interpolate } from "@/components/internationalization/interpolate"
 import { useDictionary } from "@/components/internationalization/use-dictionary"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { normalizeRwandaPhone } from "@/lib/order/phone"
+import { parseCustomerSearch, type Suggestion } from "@/lib/customers"
+import { formatLocalPhone, normalizeRwandaPhone } from "@/lib/order/phone"
 import { TIME_ZONE } from "@/lib/site"
 
 import { useTicket } from "./use-ticket"
@@ -50,7 +51,17 @@ export function useCustomerLookup(lang: Locale) {
       // Offline: selling goes on without the card.
     }
   }
-  return { found, lookup }
+  /** Chosen from the list: both boxes at once, over whatever was half typed. */
+  const pick = (c: Suggestion) => {
+    const ticket = useTicket.getState()
+    ticket.setField("phone", formatLocalPhone(c.phone))
+    // No name on file: keep one the cashier typed, but not digits typed there to find them.
+    if (c.name || parseCustomerSearch(ticket.name)?.by === "phone") ticket.setField("name", c.name)
+    filled.current = c.name || null
+    setFound(null)
+    void lookup(c.phone, true)
+  }
+  return { found, lookup, pick }
 }
 
 export function CustomerCard({ lang, found, onEdited }: { lang: Locale; found: Found | null; onEdited: () => void }) {
