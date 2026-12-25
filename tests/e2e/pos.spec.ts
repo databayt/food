@@ -39,6 +39,31 @@ test("@desktop the counter rings up a cash walk-in straight to the kitchen", asy
   await expect(cashier.getByTestId("pos-line")).toHaveCount(0)
 })
 
+test("@desktop exact cash needs no amount typed", async ({ browser }) => {
+  const cashier = await staffPage(browser, "cashier")
+  await cashier.goto("/en/cashier/pos")
+  await cashier.locator('[data-pos-item="classic-beef-burger"]').click()
+  await openTicket(cashier)
+  const name = testCustomer("ExactCash")
+  await cashier.getByTestId("pos-name").fill(name)
+  const received = cashier.getByTestId("pos-tendered")
+  await expect(received).toHaveValue("")
+  await expect(received).toHaveAttribute("placeholder", "3000")
+  await expect(cashier.getByTestId("pos-charge")).toBeEnabled()
+
+  // A held-down Enter is not a charge; a pressed one is.
+  await received.dispatchEvent("keydown", { key: "Enter", repeat: true })
+  await expect(cashier.getByTestId("pos-charge")).toBeEnabled()
+  expect(await ordersFor(name)).toHaveLength(0)
+  await received.press("Enter")
+
+  await expect(cashier.getByTestId("pos-done")).toBeVisible()
+  await expect(cashier.getByTestId("pos-change-due")).toHaveCount(0)
+  const [order] = await ordersFor(name)
+  expect(order).toMatchObject({ status: "CONFIRMED", total: 3000 })
+  expect(order?.payment).toMatchObject({ method: "CASH", status: "PAID" })
+})
+
 test("@desktop cash short of the total cannot be charged", async ({ browser }) => {
   const cashier = await staffPage(browser, "cashier")
   await cashier.goto("/en/cashier/pos")

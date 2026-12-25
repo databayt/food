@@ -99,7 +99,8 @@ export function PosContent({ lang, menu, settings }: { lang: Locale; menu: MenuV
   const errorText = (code?: string) => (code ? ((dict?.errors as Record<string, string> | undefined)?.[code] ?? code) : undefined)
 
   const cashNow = method === "CASH" && !isDelivery
-  const tendered = cash === "" ? 0 : Number(cash)
+  // Left empty, the guest paid the exact price; a number is only for working out change.
+  const tendered = cash === "" ? total : Number(cash)
   const change = tendered - total
   const canCharge = hydrated && count > 0 && !hasBlocking && !pending && (!cashNow || tendered >= total)
   const searching = query.trim() !== ""
@@ -541,14 +542,15 @@ function TicketPanel({
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault()
-                      onEnter()
+                      // The Enter that opened the ticket, still held down, must not charge it.
+                      if (!e.repeat) onEnter()
                     }
                   }}
                   inputMode="numeric"
                   enterKeyHint="done"
                   dir="ltr"
                   className="h-12 min-w-0 flex-1 bg-transparent text-end text-xl font-bold tabular-nums outline-none"
-                  placeholder="0"
+                  placeholder={String(total)}
                   data-testid="pos-tendered"
                 />
               </label>
